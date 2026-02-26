@@ -1,0 +1,20 @@
+[benchmark]
+dataset = "data/benchmark_50_questions.json"
+results_dir = "results"
+max_cases = 0   # 0 means all
+
+[models]
+list = [
+    "qwen3:14b",
+]
+
+[agents]
+list = [
+    "Din",
+    "DinKnowledge",
+    "ReactAgent",
+]
+
+[reporting]
+save_json = true
+print_summary = true

@@ -1,0 +1,33 @@
+[project]
+name = "text-to-sql-benchmark"
+version = "0.1.0"
+description = "Standalone benchmark for Text-to-SQL agents"
+requires-python = "==3.12.3"
+dependencies = [
+    "psycopg2-binary>=2.9.10",
+    "python-dotenv>=1.1.0",
+    "sqlglot>=27.28.1",
+    "pydantic>=2.0",
+]
+
+[tool.uv.sources]
+inconfidente-agent = { path = "../inconfidente_agent", editable = true }
+
+[project.scripts]
+text-to-sql-bench = "text_to_sql_benchmark.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 79
+
+[tool.ruff.lint]
+extend-select = ["E501"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "ruff>=0.13.2",
+]

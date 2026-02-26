@@ -1,0 +1,183 @@
+"""CLI entry point for the benchmark."""
+
+import argparse
+import logging
+import sys
+from datetime import datetime
+from pathlib import Path
+
+
+def cmd_run(args):
+    """Execute the benchmark."""
+    from text_to_sql_benchmark.config import (
+        load_config,
+    )
+    from text_to_sql_benchmark.dataset import (
+        load_dataset,
+    )
+    from text_to_sql_benchmark.db import (
+        BenchmarkDBConnection,
+    )
+    from text_to_sql_benchmark.agents import (
+        resolve_agents,
+    )
+    from text_to_sql_benchmark.evaluation import (
+        TextToSQLBenchmark,
+    )
+    from text_to_sql_benchmark.reporting import (
+        print_summary,
+        save_results,
+    )
+
+    config = load_config(
+        config_path=args.config,
+        env_path=args.env,
+    )
+
+    models = (
+        args.models.split(",")
+        if args.models
+        else config.models
+    )
+    agent_names = (
+        args.agents.split(",")
+        if args.agents
+        else config.agents
+    )
+    max_cases = (
+        args.max_cases
+        if args.max_cases is not None
+        else config.max_cases
+    )
+    dataset_path = args.dataset or config.dataset_path
+
+    test_cases = load_dataset(dataset_path)
+    agent_classes = resolve_agents(agent_names)
+
+    db = BenchmarkDBConnection(
+        user=config.db.user,
+        password=config.db.password,
+        host=config.db.host,
+        port=config.db.port,
+        database=config.db.database,
+    )
+
+    benchmark = TextToSQLBenchmark(
+        test_cases=test_cases,
+        db_connection=db,
+        models=models,
+        agent_classes=agent_classes,
+    )
+
+    benchmark.run(max_cases=max_cases)
+    report_data = benchmark.get_report_data()
+
+    if config.print_summary:
+        print_summary(report_data)
+
+    if config.save_json:
+        timestamp = datetime.now().strftime(
+            "%Y%m%d_%H%M%S"
+        )
+        results_dir = Path(config.results_dir)
+        output_path = (
+            results_dir
+            / f"benchmark_results_{timestamp}.json"
+        )
+        save_results(report_data, str(output_path))
+
+    db.close()
+
+
+def cmd_view(args):
+    """View results from a JSON file."""
+    import json
+    from text_to_sql_benchmark.reporting import (
+        print_summary,
+    )
+
+    path = Path(args.file)
+    if not path.exists():
+        print(f"File not found: {args.file}")
+        sys.exit(1)
+
+    with open(path) as f:
+        report_data = json.load(f)
+
+    print_summary(report_data)
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="text-to-sql-bench",
+        description=(
+            "Text-to-SQL Benchmark Evaluation Tool"
+        ),
+    )
+    parser.add_argument(
+        "-v", "--verbose",
+        action="store_true",
+        help="Enable debug logging",
+    )
+
+    subparsers = parser.add_subparsers(
+        dest="command", required=True
+    )
+
+    # --- run ---
+    run_parser = subparsers.add_parser(
+        "run", help="Run the benchmark"
+    )
+    run_parser.add_argument(
+        "--config", default="config.toml",
+        help="Path to config.toml",
+    )
+    run_parser.add_argument(
+        "--env", default=".env",
+        help="Path to .env file",
+    )
+    run_parser.add_argument(
+        "--models",
+        help="Comma-separated model names "
+             "(overrides config)",
+    )
+    run_parser.add_argument(
+        "--agents",
+        help="Comma-separated agent names "
+             "(overrides config)",
+    )
+    run_parser.add_argument(
+        "--max-cases", type=int, default=None,
+        help="Max test cases per combination",
+    )
+    run_parser.add_argument(
+        "--dataset",
+        help="Path to dataset JSON "
+             "(overrides config)",
+    )
+    run_parser.set_defaults(func=cmd_run)
+
+    # --- view ---
+    view_parser = subparsers.add_parser(
+        "view", help="View results from JSON file"
+    )
+    view_parser.add_argument(
+        "file", help="Path to results JSON file",
+    )
+    view_parser.set_defaults(func=cmd_view)
+
+    args = parser.parse_args()
+
+    logging.basicConfig(
+        level=(
+            logging.DEBUG
+            if args.verbose
+            else logging.INFO
+        ),
+        format=(
+            "%(asctime)s %(levelname)s "
+            "%(name)s: %(message)s"
+        ),
+    )
+
+    args.func(args)
