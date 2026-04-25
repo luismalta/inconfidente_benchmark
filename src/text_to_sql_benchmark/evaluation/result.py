@@ -1,6 +1,6 @@
 """Data structures for evaluation results."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 
@@ -29,3 +29,8 @@ class EvaluationResult:
     expected_result: Optional[str]
     exact_match: bool
     execution_match: bool
+    component_f1_overall: float = 0.0
+    component_f1_breakdown: dict = field(
+        default_factory=dict
+    )
+    row_f1: float = 0.0

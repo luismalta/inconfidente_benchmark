@@ -3,10 +3,15 @@ test cases and collects results."""
 
 import logging
 from dataclasses import asdict
+from typing import Optional
 
 from text_to_sql_benchmark.evaluation.metrics import (
+    check_component_f1,
     check_exact_match,
     check_execution_match,
+    check_row_f1,
+    get_parse_failure_stats,
+    reset_parse_failure_stats,
 )
 from text_to_sql_benchmark.evaluation.result import (
     DIFFICULTY_LEVEL_MAP,
@@ -19,9 +24,10 @@ logger = logging.getLogger(__name__)
 class TextToSQLBenchmark:
     """Main benchmark orchestrator.
 
-    Runs each test case against each model+agent
-    combination, computes EM and EX metrics, and
-    collects structured results.
+    Iterates over models × agents × agent_params × cases.
+    Pre-computes every gold SQL once at the start of ``run()``
+    so that gold and generated results are always compared
+    against the same DB snapshot (mitigates T7 in the plan).
     """
 
     def __init__(
@@ -38,6 +44,46 @@ class TextToSQLBenchmark:
         self.agent_classes = agent_classes or []
         self.agent_params = agent_params or [{}]
         self.results: list[EvaluationResult] = []
+        self._gold_cache: dict = {}
+
+    def _precompute_gold_results(
+        self, cases: list[dict]
+    ) -> dict[str, Optional[tuple]]:
+        """Run every gold SQL once and cache (cols, rows).
+
+        Generated SQLs are later compared against this snapshot
+        rather than against a fresh execution per case, so any DB
+        churn during the run cannot drift gold vs generated apart.
+        """
+        cache: dict[str, Optional[tuple]] = {}
+        if self.db is None:
+            for case in cases:
+                cache[case["id"]] = None
+            return cache
+
+        for case in cases:
+            tid = case["id"]
+            try:
+                cols, rows = (
+                    self.db.execute_query_with_columns(
+                        case["gold_sql"]
+                    )
+                )
+                cache[tid] = (cols, rows)
+            except Exception as e:
+                logger.error(
+                    "Gold SQL failed for %s: %s",
+                    tid, e,
+                )
+                cache[tid] = None
+        logger.info(
+            "Pre-computed %d gold results",
+            sum(
+                1 for v in cache.values()
+                if v is not None
+            ),
+        )
+        return cache
 
     def evaluate_case(
         self,
@@ -48,11 +94,9 @@ class TextToSQLBenchmark:
     ) -> EvaluationResult:
         """Evaluate a single test case.
 
-        1. Instantiate agent with model + params
-        2. Run agent.run_workflow(question)
-        3. Extract generated SQL from state["query"]
-        4. Execute both SQLs against DB
-        5. Compute EM and EX
+        Reads the cached gold result; only the generated SQL is
+        executed against the live DB.  Computes EM, EX with
+        answer_spec, plus component F1 and row F1.
         """
         question = case["input"]
         expected_sql = case["gold_sql"]
@@ -67,6 +111,7 @@ class TextToSQLBenchmark:
             k: v for k, v in params.items()
             if k != "label"
         }
+        answer_spec = case.get("answer_spec")
 
         logger.info(
             "Evaluating %s | model=%s | agent=%s "
@@ -81,42 +126,48 @@ class TextToSQLBenchmark:
             response = agent.run_workflow(question)
             generated_sql = response.get("query", "")
 
-            generated_result = None
-            expected_result = None
-
-            if self.db and generated_sql:
+            generated_payload = None
+            generated_result_repr = None
+            if self.db is not None and generated_sql:
                 try:
-                    generated_result = str(
-                        self.db.execute_query(
+                    cols, rows = (
+                        self.db.execute_query_with_columns(
                             generated_sql
                         )
                     )
+                    generated_payload = (cols, rows)
+                    generated_result_repr = str(rows)
                 except Exception as e:
                     logger.error(
                         "Error executing generated SQL "
                         "for %s: %s", test_id, e,
                     )
 
-            if self.db:
-                try:
-                    expected_result = str(
-                        self.db.execute_query(
-                            expected_sql
-                        )
-                    )
-                except Exception as e:
-                    logger.error(
-                        "Error executing gold SQL "
-                        "for %s: %s", test_id, e,
-                    )
+            expected_payload = self._gold_cache.get(
+                test_id
+            )
+            expected_result_repr = (
+                str(expected_payload[1])
+                if expected_payload is not None
+                else None
+            )
 
             em = check_exact_match(
                 generated_sql, expected_sql
             )
             ex = check_execution_match(
-                generated_result,
-                expected_result,
+                generated_payload,
+                expected_payload,
                 gold_sql=expected_sql,
+                answer_spec=answer_spec,
+            )
+            comp_f1 = check_component_f1(
+                generated_sql, expected_sql
+            )
+            row_f1 = check_row_f1(
+                generated_payload,
+                expected_payload,
+                answer_spec=answer_spec,
             )
 
             return EvaluationResult(
@@ -128,10 +179,18 @@ class TextToSQLBenchmark:
                 question=question,
                 generated_sql=generated_sql,
                 expected_sql=expected_sql,
-                generated_result=generated_result,
-                expected_result=expected_result,
+                generated_result=generated_result_repr,
+                expected_result=expected_result_repr,
                 exact_match=em,
                 execution_match=ex,
+                component_f1_overall=comp_f1.get(
+                    "overall", 0.0
+                ),
+                component_f1_breakdown={
+                    k: v for k, v in comp_f1.items()
+                    if k != "overall"
+                },
+                row_f1=row_f1,
             )
 
         except Exception as e:
@@ -168,6 +227,11 @@ class TextToSQLBenchmark:
             self.test_cases[:max_cases]
             if max_cases > 0
             else self.test_cases
+        )
+
+        reset_parse_failure_stats()
+        self._gold_cache = self._precompute_gold_results(
+            cases
         )
 
         total = (
@@ -216,7 +280,8 @@ class TextToSQLBenchmark:
 
         Returns dict with: overall_metrics,
         metrics_by_model, metrics_by_agent,
-        metrics_by_combination, detailed_results.
+        metrics_by_combination, detailed_results, and
+        metadata (parse failure counts).
         """
         by_model: dict[str, list] = {}
         by_agent: dict[str, list] = {}
@@ -256,22 +321,24 @@ class TextToSQLBenchmark:
             "detailed_results": [
                 asdict(r) for r in self.results
             ],
+            "metadata": {
+                "parse_failure_counts": (
+                    get_parse_failure_stats()
+                ),
+            },
         }
 
 
 def calculate_metrics(
     results: list[EvaluationResult],
 ) -> dict:
-    """Calculate aggregate metrics from results.
-
-    Returns dict with exact_match_score,
-    execution_accuracy_score, total_cases,
-    and metrics_by_level.
-    """
+    """Calculate aggregate metrics from results."""
     if not results:
         return {
             "exact_match_score": 0.0,
             "execution_accuracy_score": 0.0,
+            "component_f1_score": 0.0,
+            "row_f1_score": 0.0,
             "total_cases": 0,
             "metrics_by_level": {},
         }
@@ -283,6 +350,10 @@ def calculate_metrics(
     ex_count = sum(
         1 for r in results if r.execution_match
     )
+    comp_f1_sum = sum(
+        r.component_f1_overall for r in results
+    )
+    row_f1_sum = sum(r.row_f1 for r in results)
 
     levels: dict[str, list] = {}
     for r in results:
@@ -299,17 +370,26 @@ def calculate_metrics(
             1 for r in level_results
             if r.execution_match
         )
+        lcf = sum(
+            r.component_f1_overall
+            for r in level_results
+        )
+        lrf = sum(
+            r.row_f1 for r in level_results
+        )
         metrics_by_level[level] = {
             "exact_match_score": lem / lt,
             "execution_accuracy_score": lex / lt,
+            "component_f1_score": lcf / lt,
+            "row_f1_score": lrf / lt,
             "total_cases": lt,
         }
 
     return {
         "exact_match_score": em_count / total,
-        "execution_accuracy_score": (
-            ex_count / total
-        ),
+        "execution_accuracy_score": ex_count / total,
+        "component_f1_score": comp_f1_sum / total,
+        "row_f1_score": row_f1_sum / total,
         "total_cases": total,
         "metrics_by_level": metrics_by_level,
     }
