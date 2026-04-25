@@ -4,6 +4,16 @@ import sys
 from pathlib import Path
 
 
+def _fmt_metrics(m: dict) -> str:
+    """Format the four scalar scores for one metrics dict."""
+    return (
+        f"EM={m['exact_match_score']:.2%} "
+        f"EX={m['execution_accuracy_score']:.2%} "
+        f"CompF1={m.get('component_f1_score', 0.0):.2%} "
+        f"RowF1={m.get('row_f1_score', 0.0):.2%}"
+    )
+
+
 def _build_summary(report_data: dict) -> str:
     """Build a formatted benchmark summary string."""
     metrics = report_data["overall_metrics"]
@@ -21,20 +31,38 @@ def _build_summary(report_data: dict) -> str:
         f"Execution Match (EX): "
         f"{metrics['execution_accuracy_score']:.2%}"
     )
+    lines.append(
+        "Component F1: "
+        f"{metrics.get('component_f1_score', 0.0):.2%}"
+    )
+    lines.append(
+        f"Row F1: "
+        f"{metrics.get('row_f1_score', 0.0):.2%}"
+    )
+
+    parse_counts = (
+        report_data.get("metadata", {})
+        .get("parse_failure_counts")
+    )
+    if parse_counts:
+        nonzero = {
+            k: v for k, v in parse_counts.items()
+            if v
+        }
+        if nonzero:
+            lines.append(
+                "sqlglot parse failures: " + ", ".join(
+                    f"{k}={v}" for k, v in nonzero.items()
+                )
+            )
 
     if metrics["metrics_by_level"]:
         lines.append("\nBy Difficulty Level:")
         for level, lm in (
             metrics["metrics_by_level"].items()
         ):
-            lines.append(f"  {level}:")
             lines.append(
-                f"    EM: "
-                f"{lm['exact_match_score']:.2%}"
-            )
-            lines.append(
-                f"    EX: "
-                f"{lm['execution_accuracy_score']:.2%}"
+                f"  {level}: {_fmt_metrics(lm)}"
             )
 
     if report_data.get("metrics_by_model"):
@@ -44,9 +72,7 @@ def _build_summary(report_data: dict) -> str:
             report_data["metrics_by_model"].items()
         ):
             lines.append(
-                f"  {model}: "
-                f"EM={m['exact_match_score']:.2%} "
-                f"EX={m['execution_accuracy_score']:.2%}"
+                f"  {model}: {_fmt_metrics(m)}"
             )
 
     if report_data.get("metrics_by_agent"):
@@ -56,9 +82,7 @@ def _build_summary(report_data: dict) -> str:
             report_data["metrics_by_agent"].items()
         ):
             lines.append(
-                f"  {agent}: "
-                f"EM={m['exact_match_score']:.2%} "
-                f"EX={m['execution_accuracy_score']:.2%}"
+                f"  {agent}: {_fmt_metrics(m)}"
             )
 
     if report_data.get("metrics_by_combination"):
@@ -70,9 +94,7 @@ def _build_summary(report_data: dict) -> str:
             ].items()
         ):
             lines.append(
-                f"  {combo}: "
-                f"EM={m['exact_match_score']:.2%} "
-                f"EX={m['execution_accuracy_score']:.2%}"
+                f"  {combo}: {_fmt_metrics(m)}"
             )
 
     lines.append("=" * 60 + "\n")
