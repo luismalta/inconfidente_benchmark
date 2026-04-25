@@ -7,6 +7,7 @@ from typing import Optional
 DIFFICULTY_LEVEL_MAP = {
     "easy": "Easy",
     "medium": "Medium",
+    "advanced": "Advanced",
     "hard": "Advanced",
     "extra_hard": "Advanced",
 }
@@ -19,6 +20,7 @@ class EvaluationResult:
     test_id: str
     model: str
     agent: str
+    params_label: str
     level: str
     question: str
     generated_sql: Optional[str]

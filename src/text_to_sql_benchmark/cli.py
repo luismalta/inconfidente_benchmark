@@ -34,6 +34,26 @@ def cmd_run(args):
         env_path=args.env,
     )
 
+    log_path = None
+    log_handler = None
+    if getattr(args, "log_file", None):
+        log_path = args.log_file
+    elif config.save_log:
+        timestamp = datetime.now().strftime(
+            "%Y%m%d_%H%M%S"
+        )
+        results_dir = Path(config.results_dir)
+        log_path = str(
+            results_dir
+            / f"benchmark_log_{timestamp}.log"
+        )
+
+    if log_path:
+        log_handler = setup_file_logging(
+            log_path,
+            verbose=getattr(args, "verbose", False),
+        )
+
     models = (
         args.models.split(",")
         if args.models
@@ -67,6 +87,7 @@ def cmd_run(args):
         db_connection=db,
         models=models,
         agent_classes=agent_classes,
+        agent_params=config.agent_params,
     )
 
     benchmark.run(max_cases=max_cases)
@@ -74,6 +95,12 @@ def cmd_run(args):
 
     if config.print_summary:
         print_summary(report_data)
+
+    if log_path:
+        print_summary(report_data, file=log_path)
+        logging.getLogger(__name__).info(
+            "Execution log saved to %s", log_path
+        )
 
     if config.save_json:
         timestamp = datetime.now().strftime(
@@ -155,6 +182,11 @@ def main():
         help="Path to dataset JSON "
              "(overrides config)",
     )
+    run_parser.add_argument(
+        "--log-file",
+        help="Path to save execution log file "
+             "(overrides default)",
+    )
     run_parser.set_defaults(func=cmd_run)
 
     # --- view ---
@@ -181,3 +213,27 @@ def main():
     )
 
     args.func(args)
+
+
+def setup_file_logging(
+    log_path: str,
+    verbose: bool = False,
+) -> logging.FileHandler:
+    """Add a FileHandler to the root logger."""
+    Path(log_path).parent.mkdir(
+        parents=True, exist_ok=True
+    )
+    handler = logging.FileHandler(
+        log_path, encoding="utf-8"
+    )
+    handler.setLevel(
+        logging.DEBUG if verbose else logging.INFO
+    )
+    handler.setFormatter(
+        logging.Formatter(
+            "%(asctime)s %(levelname)s "
+            "%(name)s: %(message)s"
+        )
+    )
+    logging.getLogger().addHandler(handler)
+    return handler

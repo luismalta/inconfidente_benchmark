@@ -30,11 +30,13 @@ class TextToSQLBenchmark:
         db_connection=None,
         models: list[str] = None,
         agent_classes: list = None,
+        agent_params: list[dict] = None,
     ):
         self.test_cases = test_cases
         self.db = db_connection
         self.models = models or []
         self.agent_classes = agent_classes or []
+        self.agent_params = agent_params or [{}]
         self.results: list[EvaluationResult] = []
 
     def evaluate_case(
@@ -42,10 +44,11 @@ class TextToSQLBenchmark:
         case: dict,
         model: str,
         agent_class,
+        params: dict,
     ) -> EvaluationResult:
         """Evaluate a single test case.
 
-        1. Instantiate agent with model+temperature
+        1. Instantiate agent with model + params
         2. Run agent.run_workflow(question)
         3. Extract generated SQL from state["query"]
         4. Execute both SQLs against DB
@@ -59,15 +62,21 @@ class TextToSQLBenchmark:
             difficulty, difficulty
         )
         agent_name = agent_class.__name__
+        params_label = params.get("label", "default")
+        agent_kwargs = {
+            k: v for k, v in params.items()
+            if k != "label"
+        }
 
         logger.info(
-            "Evaluating %s | model=%s | agent=%s",
-            test_id, model, agent_name,
+            "Evaluating %s | model=%s | agent=%s "
+            "| params=%s",
+            test_id, model, agent_name, params_label,
         )
 
         try:
             agent = agent_class(
-                model=model, temperature=0.1
+                model=model, **agent_kwargs
             )
             response = agent.run_workflow(question)
             generated_sql = response.get("query", "")
@@ -105,13 +114,16 @@ class TextToSQLBenchmark:
                 generated_sql, expected_sql
             )
             ex = check_execution_match(
-                generated_result, expected_result
+                generated_result,
+                expected_result,
+                gold_sql=expected_sql,
             )
 
             return EvaluationResult(
                 test_id=test_id,
                 model=model,
                 agent=agent_name,
+                params_label=params_label,
                 level=level,
                 question=question,
                 generated_sql=generated_sql,
@@ -131,6 +143,7 @@ class TextToSQLBenchmark:
                 test_id=test_id,
                 model=model,
                 agent=agent_name,
+                params_label=params_label,
                 level=level,
                 question=question,
                 generated_sql=None,
@@ -160,13 +173,16 @@ class TextToSQLBenchmark:
         total = (
             len(self.models)
             * len(self.agent_classes)
+            * len(self.agent_params)
             * len(cases)
         )
         logger.info(
             "Starting benchmark: %d models x "
-            "%d agents x %d cases = %d evaluations",
+            "%d agents x %d param sets x "
+            "%d cases = %d evaluations",
             len(self.models),
             len(self.agent_classes),
+            len(self.agent_params),
             len(cases),
             total,
         )
@@ -174,18 +190,24 @@ class TextToSQLBenchmark:
         current = 0
         for model in self.models:
             for agent_class in self.agent_classes:
-                for case in cases:
-                    current += 1
-                    logger.info(
-                        "[%d/%d] %s | %s + %s",
-                        current, total,
-                        case["id"], model,
-                        agent_class.__name__,
-                    )
-                    result = self.evaluate_case(
-                        case, model, agent_class
-                    )
-                    self.results.append(result)
+                for params in self.agent_params:
+                    for case in cases:
+                        current += 1
+                        logger.info(
+                            "[%d/%d] %s | %s + %s "
+                            "(%s)",
+                            current, total,
+                            case["id"], model,
+                            agent_class.__name__,
+                            params.get(
+                                "label", "default"
+                            ),
+                        )
+                        result = self.evaluate_case(
+                            case, model,
+                            agent_class, params,
+                        )
+                        self.results.append(result)
 
         return calculate_metrics(self.results)
 
@@ -207,7 +229,10 @@ class TextToSQLBenchmark:
             by_agent.setdefault(
                 r.agent, []
             ).append(r)
-            combo = f"{r.model}|{r.agent}"
+            combo = (
+                f"{r.model}|{r.agent}"
+                f"|{r.params_label}"
+            )
             by_combo.setdefault(
                 combo, []
             ).append(r)

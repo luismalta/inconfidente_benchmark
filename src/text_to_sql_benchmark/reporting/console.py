@@ -1,74 +1,105 @@
 """Console output for benchmark results."""
 
+import sys
+from pathlib import Path
 
-def print_summary(report_data: dict):
-    """Print a formatted benchmark summary."""
+
+def _build_summary(report_data: dict) -> str:
+    """Build a formatted benchmark summary string."""
     metrics = report_data["overall_metrics"]
+    lines: list[str] = []
 
-    print("\n" + "=" * 60)
-    print("BENCHMARK RESULTS SUMMARY")
-    print("=" * 60)
-    print(f"Total Cases: {metrics['total_cases']}")
-    print(
+    lines.append("\n" + "=" * 60)
+    lines.append("BENCHMARK RESULTS SUMMARY")
+    lines.append("=" * 60)
+    lines.append(f"Total Cases: {metrics['total_cases']}")
+    lines.append(
         f"Exact Match (EM): "
         f"{metrics['exact_match_score']:.2%}"
     )
-    print(
+    lines.append(
         f"Execution Match (EX): "
         f"{metrics['execution_accuracy_score']:.2%}"
     )
 
     if metrics["metrics_by_level"]:
-        print("\nBy Difficulty Level:")
+        lines.append("\nBy Difficulty Level:")
         for level, lm in (
             metrics["metrics_by_level"].items()
         ):
-            print(f"  {level}:")
-            print(
+            lines.append(f"  {level}:")
+            lines.append(
                 f"    EM: "
                 f"{lm['exact_match_score']:.2%}"
             )
-            print(
+            lines.append(
                 f"    EX: "
                 f"{lm['execution_accuracy_score']:.2%}"
             )
 
     if report_data.get("metrics_by_model"):
-        print("\n" + "-" * 60)
-        print("BY MODEL:")
+        lines.append("\n" + "-" * 60)
+        lines.append("BY MODEL:")
         for model, m in (
             report_data["metrics_by_model"].items()
         ):
-            print(
+            lines.append(
                 f"  {model}: "
                 f"EM={m['exact_match_score']:.2%} "
                 f"EX={m['execution_accuracy_score']:.2%}"
             )
 
     if report_data.get("metrics_by_agent"):
-        print("\n" + "-" * 60)
-        print("BY AGENT:")
+        lines.append("\n" + "-" * 60)
+        lines.append("BY AGENT:")
         for agent, m in (
             report_data["metrics_by_agent"].items()
         ):
-            print(
+            lines.append(
                 f"  {agent}: "
                 f"EM={m['exact_match_score']:.2%} "
                 f"EX={m['execution_accuracy_score']:.2%}"
             )
 
     if report_data.get("metrics_by_combination"):
-        print("\n" + "-" * 60)
-        print("BY MODEL + AGENT:")
+        lines.append("\n" + "-" * 60)
+        lines.append("BY MODEL + AGENT + PARAMS:")
         for combo, m in (
             report_data[
                 "metrics_by_combination"
             ].items()
         ):
-            print(
+            lines.append(
                 f"  {combo}: "
                 f"EM={m['exact_match_score']:.2%} "
                 f"EX={m['execution_accuracy_score']:.2%}"
             )
 
-    print("=" * 60 + "\n")
+    lines.append("=" * 60 + "\n")
+    return "\n".join(lines)
+
+
+def print_summary(
+    report_data: dict,
+    file: str | None = None,
+):
+    """Print a formatted benchmark summary.
+
+    Parameters
+    ----------
+    report_data:
+        The report dictionary produced by the benchmark.
+    file:
+        Optional file path. When provided, the summary
+        is appended to this file instead of printed to
+        stdout.
+    """
+    text = _build_summary(report_data)
+    if file is None:
+        sys.stdout.write(text)
+    else:
+        Path(file).parent.mkdir(
+            parents=True, exist_ok=True
+        )
+        with open(file, "a", encoding="utf-8") as f:
+            f.write(text)
