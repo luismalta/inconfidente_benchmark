@@ -33,18 +33,8 @@ label = "temp0.0"
 temperature = 0.0
 num_predict = 10_000
 
-[[agent_params]]
-label = "temp0.1"
-temperature = 0.1
-num_predict = 10_000
-
-[[agent_params]]
-label = "temp0.3"
-temperature = 0.3
-num_predict = 10_000
-
-[[agent_params]]
-label = "temp0.2"
-temperature = 0.2
-num_predict = 10_000
+# Additional [[agent_params]] entries can be appended here when
+# running parameter sweeps. The temperature sweep was removed
+# because EX std across temps 0.0-0.3 measured under 0.04 in the
+# v1 benchmark, so the extra cost was not buying signal.
 
