@@ -5,16 +5,46 @@ max_cases = 0   # 0 means all
 
 [models]
 list = [
-    "qwen3:14b",
+#    "qwen3:14b",
+#    "qwen2.5-coder:14b",
+#    "qwen3-coder:30b",
+#    "deepseek-coder-v2:16b",
+#    "deepseek-r1:14b",
+#    "gpt-oss:20b",
+#   "ministral-3:14b",
+#    "a-kore/Arctic-Text2SQL-R1-7B:latest",
+#    "gemma4:26b"
+    "inconfidente_new:latest"
 ]
 
 [agents]
 list = [
     "Din",
-    "DinKnowledge",
     "ReactAgent",
 ]
 
 [reporting]
 save_json = true
 print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "temp0.0"
+temperature = 0.0
+num_predict = 10_000
+
+[[agent_params]]
+label = "temp0.1"
+temperature = 0.1
+num_predict = 10_000
+
+[[agent_params]]
+label = "temp0.3"
+temperature = 0.3
+num_predict = 10_000
+
+[[agent_params]]
+label = "temp0.2"
+temperature = 0.2
+num_predict = 10_000
+

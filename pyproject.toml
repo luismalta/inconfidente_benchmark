@@ -8,6 +8,11 @@ dependencies = [
     "python-dotenv>=1.1.0",
     "sqlglot>=27.28.1",
     "pydantic>=2.0",
+    "matplotlib>=3.10.8",
+    "seaborn>=0.13.2",
+    "rich>=14.3.3",
+    "statsmodels>=0.14.6",
+    "inconfidente-agent",
 ]
 
 [tool.uv.sources]
