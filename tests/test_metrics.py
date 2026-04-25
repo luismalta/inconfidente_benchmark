@@ -1,12 +1,17 @@
 """Tests for evaluation metrics."""
 
+import unicodedata
 from decimal import Decimal
 
 from text_to_sql_benchmark.evaluation.metrics import (
-    normalize_sql,
-    normalize_result,
+    check_component_f1,
     check_exact_match,
     check_execution_match,
+    check_row_f1,
+    get_parse_failure_stats,
+    normalize_result,
+    normalize_sql,
+    reset_parse_failure_stats,
 )
 
 
@@ -195,14 +200,222 @@ class TestNormalizeResult:
         assert "10.5" in result
 
     def test_string_list(self):
+        """ints are canonicalised to floats; the test asserts on
+        the canonical form."""
         result = normalize_result("[(1,), (2,)]")
-        assert result == str(sorted([(1,), (2,)]))
+        assert result == "[(1.0,), (2.0,)]"
 
     def test_list_sorted(self):
         result = normalize_result(
             [(3, "c"), (1, "a"), (2, "b")]
         )
-        expected = str(
-            sorted([(3, "c"), (1, "a"), (2, "b")])
+        assert result == (
+            "[(1.0, 'a'), (2.0, 'b'), (3.0, 'c')]"
         )
-        assert result == expected
+
+    def test_int_float_collapse(self):
+        """int and float of the same value normalise equal (T3)."""
+        assert normalize_result(
+            [(100,)]
+        ) == normalize_result([(100.0,)])
+        assert normalize_result(
+            [(100,)]
+        ) == normalize_result([(Decimal("100"),)])
+
+    def test_string_strip_and_nfc(self):
+        """Trailing whitespace + NFD Unicode collapse to NFC (T4)."""
+        nfd = unicodedata.normalize("NFD", "São João")
+        assert (
+            normalize_result([(nfd,)])
+            == normalize_result([("São João",)])
+        )
+        assert (
+            normalize_result([("Barroso ",)])
+            == normalize_result([("Barroso",)])
+        )
+
+    def test_float_precision_collapse(self):
+        """0.1 + 0.2 collapses to 0.3 within 6 decimals (T3)."""
+        assert (
+            normalize_result([(0.1 + 0.2,)])
+            == normalize_result([(0.3,)])
+        )
+
+
+class TestExecutionMatchAnswerSpec:
+    """answer_spec contract checks (T8, T9)."""
+
+    def test_required_columns_subset_passes(self):
+        """Generated has extra column; required matches → True."""
+        gen = (
+            ["valor", "extra"],
+            [(100.0, "x"), (200.0, "y")],
+        )
+        gold = (
+            ["valor"],
+            [(100.0,), (200.0,)],
+        )
+        assert check_execution_match(
+            gen, gold,
+            answer_spec={
+                "required_columns": ["valor"]
+            },
+        ) is True
+
+    def test_required_columns_missing_fails(self):
+        gen = (["other"], [(1,)])
+        gold = (["valor"], [(1,)])
+        assert check_execution_match(
+            gen, gold,
+            answer_spec={
+                "required_columns": ["valor"]
+            },
+        ) is False
+
+    def test_numeric_tolerance_accepts_small_drift(self):
+        gen = [(100.001,)]
+        gold = [(100.0,)]
+        assert check_execution_match(
+            gen, gold,
+            answer_spec={"numeric_tolerance": 0.01},
+        ) is True
+
+    def test_numeric_tolerance_rejects_large_drift(self):
+        gen = [(110.0,)]
+        gold = [(100.0,)]
+        assert check_execution_match(
+            gen, gold,
+            answer_spec={"numeric_tolerance": 0.01},
+        ) is False
+
+    def test_explicit_row_order_ordered(self):
+        """row_order='ordered' forces order even without ORDER BY."""
+        assert check_execution_match(
+            [(1,), (2,)], [(2,), (1,)],
+            answer_spec={"row_order": "ordered"},
+        ) is False
+
+    def test_explicit_row_order_irrelevant(self):
+        """row_order='irrelevant' overrides gold ORDER BY."""
+        assert check_execution_match(
+            [(2,), (1,)], [(1,), (2,)],
+            gold_sql="SELECT v FROM t ORDER BY v",
+            answer_spec={"row_order": "irrelevant"},
+        ) is True
+
+
+class TestComponentF1:
+
+    def test_identical_queries(self):
+        sql = (
+            "SELECT a, b FROM t "
+            "WHERE c = 1 GROUP BY a "
+            "ORDER BY a LIMIT 10"
+        )
+        f1 = check_component_f1(sql, sql)
+        assert f1["overall"] == 1.0
+        assert f1["select"] == 1.0
+        assert f1["where"] == 1.0
+        assert f1["group_by"] == 1.0
+        assert f1["order_by"] == 1.0
+
+    def test_where_differs(self):
+        f1 = check_component_f1(
+            "SELECT a FROM t WHERE x = 1",
+            "SELECT a FROM t WHERE y = 2",
+        )
+        assert f1["select"] == 1.0
+        assert f1["from"] == 1.0
+        assert f1["where"] == 0.0
+        assert f1["overall"] < 1.0
+        assert f1["overall"] > 0.0
+
+    def test_unparseable_returns_zero(self):
+        f1 = check_component_f1(
+            "GIBBERISH NOT SQL",
+            "SELECT 1",
+        )
+        assert f1["overall"] == 0.0
+
+
+class TestRowF1:
+
+    def test_identical_rows(self):
+        rows = [(1, "a"), (2, "b"), (3, "c")]
+        assert check_row_f1(rows, rows) == 1.0
+
+    def test_partial_overlap_top_n(self):
+        gen = [(i,) for i in range(7)]
+        gold = [(i,) for i in range(10)]
+        f1 = check_row_f1(gen, gold)
+        # P=7/7=1.0, R=7/10=0.7, F1=2*0.7/1.7
+        assert abs(f1 - 0.8235294117647) < 1e-6
+
+    def test_no_overlap(self):
+        assert check_row_f1(
+            [(99,)], [(1,)]
+        ) == 0.0
+
+    def test_symmetry(self):
+        a = [(1,), (2,), (3,)]
+        b = [(1,), (2,), (4,)]
+        assert (
+            check_row_f1(a, b)
+            == check_row_f1(b, a)
+        )
+
+    def test_order_insensitive(self):
+        assert check_row_f1(
+            [(3,), (1,), (2,)],
+            [(1,), (2,), (3,)],
+        ) == 1.0
+
+    def test_required_columns_projection(self):
+        gen = (
+            ["valor", "extra"],
+            [(1.0, "junk"), (2.0, "junk")],
+        )
+        gold = (["valor"], [(1.0,), (2.0,)])
+        assert check_row_f1(
+            gen, gold,
+            answer_spec={
+                "required_columns": ["valor"]
+            },
+        ) == 1.0
+
+
+class TestExactMatchAliases:
+    """T2: alias normalisation in component extraction."""
+
+    def test_select_alias_difference(self):
+        assert check_exact_match(
+            "SELECT SUM(valor) AS total FROM t",
+            "SELECT SUM(valor) AS valor_total FROM t",
+        ) is True
+
+    def test_table_qualifier_dropped_single_table(self):
+        """When there's a single table, ``d.col`` and ``col``
+        should be treated as equal."""
+        assert check_exact_match(
+            "SELECT d.valor FROM detalhes_despesa d "
+            "WHERE d.municipio = 'X'",
+            "SELECT valor FROM detalhes_despesa "
+            "WHERE municipio = 'X'",
+        ) is True
+
+
+class TestParseFailureCounter:
+
+    def test_failure_counted(self):
+        reset_parse_failure_stats()
+        # Force normalize_sql to fail by giving it a string
+        # sqlglot can't parse.
+        normalize_sql(") not sql (")
+        stats = get_parse_failure_stats()
+        assert stats["normalize_sql"] >= 1
+
+    def test_reset_clears_counts(self):
+        normalize_sql(") not sql (")
+        reset_parse_failure_stats()
+        stats = get_parse_failure_stats()
+        assert all(v == 0 for v in stats.values())
