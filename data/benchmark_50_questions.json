@@ -15,7 +15,7 @@
       "item_despesa",
       "fatura_despesa"
     ],
-    "description": "Benchmark v2 para avaliação de agentes text-to-SQL no domínio de finanças públicas municipais da região do Campo das Vertentes, Minas Gerais. Mudanças em relação à v1: 5 perguntas Easy reescritas para incluir ORDER/LIMIT/agregação composta; 6 novas perguntas multi-tabela (J1-J6) cobrindo item_despesa e fatura_despesa; tiebreakers explícitos em ORDER BY com risco de empate; answer_spec opcional anotado em perguntas onde a projeção de colunas importa."
+    "description": "Benchmark v2 para avaliação de agentes text-to-SQL no domínio de finanças públicas municipais da região do Campo das Vertentes, Minas Gerais. Mudanças em relação à v1: 5 perguntas Easy reescritas para incluir ORDER/LIMIT/agregação composta; 6 novas perguntas multi-tabela (J1-J6) cobrindo item_despesa e fatura_despesa; tiebreakers explícitos em ORDER BY com risco de empate; answer_spec opcional anotado em perguntas onde a projeção de colunas importa. Test Suite Accuracy fixtures (Zhong et al. 2020) added for E1, M10 and J2 as a pilot — expand coverage incrementally."
   },
   "benchmark_questions": [
     {
@@ -32,6 +32,15 @@
       ],
       "tables": [
         "receita"
+      ],
+      "test_suite": [
+        {
+          "name": "tied_top_5_municipios",
+          "description": "Two municipios tie at the same total. Models that don't include the secondary ASC tiebreaker by municipio name pick a non-deterministic order and the gold result diverges.",
+          "setup_sql": [
+            "CREATE TABLE receita (  municipio TEXT,  valor REAL);INSERT INTO receita VALUES ('A', 100), ('A', 100),('B', 150),('C', 50), ('C', 50),('D', 80),('E', 70),('F', 60),('G', 30);"
+          ]
+        }
       ]
     },
     {
@@ -419,7 +428,23 @@
         ],
         "row_order": "ordered",
         "numeric_tolerance": 0.0001
-      }
+      },
+      "test_suite": [
+        {
+          "name": "limit_with_tiebreaker",
+          "description": "Three rows share the same valor; the gold tiebreaker is numero ASC. Models without the tiebreaker pick rows non-deterministically.",
+          "setup_sql": [
+            "CREATE TABLE detalhes_despesa (  numero TEXT,  beneficiario TEXT,  valor REAL,  municipio TEXT,  ano TEXT);INSERT INTO detalhes_despesa VALUES ('001', 'A', 100, 'Resende Costa', '2025'),('002', 'B', 100, 'Resende Costa', '2025'),('003', 'C', 100, 'Resende Costa', '2025'),('004', 'D', 50, 'Resende Costa', '2025'),('005', 'E', 40, 'Resende Costa', '2025'),('006', 'F', 30, 'Resende Costa', '2025'),('007', 'G', 25, 'Resende Costa', '2025'),('008', 'H', 20, 'Resende Costa', '2025'),('009', 'I', 15, 'Resende Costa', '2025'),('010', 'J', 10, 'Resende Costa', '2025'),('011', 'K', 5,  'Resende Costa', '2025'),('012', 'L', 999,'Outro',          '2025'),('013', 'M', 999,'Resende Costa', '2024');"
+          ]
+        },
+        {
+          "name": "fewer_than_n_matches",
+          "description": "Only 3 matching rows: the LIMIT 10 still returns exactly 3, models that hardcode a different LIMIT or miss WHERE break.",
+          "setup_sql": [
+            "CREATE TABLE detalhes_despesa (  numero TEXT,  beneficiario TEXT,  valor REAL,  municipio TEXT,  ano TEXT);INSERT INTO detalhes_despesa VALUES ('A1', 'X', 30, 'Resende Costa', '2025'),('A2', 'Y', 20, 'Resende Costa', '2025'),('A3', 'Z', 10, 'Resende Costa', '2025'),('B1', 'O', 99, 'Outro',          '2025');"
+          ]
+        }
+      ]
     },
     {
       "id": "M11",
@@ -1006,7 +1031,16 @@
         "required_columns": [
           "total_com_fatura"
         ]
-      }
+      },
+      "test_suite": [
+        {
+          "name": "no_invoices_distinct",
+          "description": "Some despesas have multiple faturas; COUNT must use DISTINCT or the count is inflated.",
+          "setup_sql": [
+            "CREATE TABLE detalhes_despesa (  numero TEXT, ano TEXT, municipio TEXT);CREATE TABLE fatura_despesa (  numero_despesa TEXT,  ano_despesa TEXT,  municipio TEXT,  nota_fiscal TEXT);INSERT INTO detalhes_despesa VALUES ('1', '2025', 'Tiradentes'),('2', '2025', 'Tiradentes'),('3', '2025', 'Tiradentes'),('4', '2024', 'Tiradentes'),('5', '2025', 'Outro');INSERT INTO fatura_despesa VALUES ('1', '2025', 'Tiradentes', 'NF1'),('1', '2025', 'Tiradentes', 'NF2'),('2', '2025', 'Tiradentes', 'NF3');"
+          ]
+        }
+      ]
     },
     {
       "id": "J3",
