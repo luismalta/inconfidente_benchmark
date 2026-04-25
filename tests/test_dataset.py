@@ -7,8 +7,6 @@ from pathlib import Path
 import pytest
 from text_to_sql_benchmark.dataset.schema import (
     BenchmarkQuestion,
-    BenchmarkDataset,
-    BenchmarkMetadata,
 )
 from text_to_sql_benchmark.dataset.loader import (
     load_dataset,
@@ -48,9 +46,7 @@ class TestBenchmarkQuestion:
         assert q.tables == []
 
     def test_all_difficulties(self):
-        for diff in [
-            "easy", "medium", "hard", "extra_hard"
-        ]:
+        for diff in ["easy", "medium", "advanced"]:
             q = BenchmarkQuestion(
                 id="T1",
                 difficulty=diff,
@@ -58,6 +54,46 @@ class TestBenchmarkQuestion:
                 gold_sql="SELECT 1",
             )
             assert q.difficulty == diff
+
+    def test_answer_spec_optional(self):
+        q = BenchmarkQuestion(
+            id="E1",
+            difficulty="easy",
+            input="Test?",
+            gold_sql="SELECT 1",
+        )
+        assert q.answer_spec is None
+        assert q.test_suite == []
+
+    def test_answer_spec_populated(self):
+        q = BenchmarkQuestion(
+            id="E1",
+            difficulty="easy",
+            input="Test?",
+            gold_sql="SELECT 1",
+            answer_spec={
+                "required_columns": ["valor"],
+                "numeric_tolerance": 0.01,
+                "row_order": "ordered",
+            },
+        )
+        assert q.answer_spec.required_columns == [
+            "valor"
+        ]
+        assert q.answer_spec.numeric_tolerance == 0.01
+        assert q.answer_spec.row_order == "ordered"
+
+    def test_answer_spec_invalid_row_order(self):
+        with pytest.raises(Exception):
+            BenchmarkQuestion(
+                id="E1",
+                difficulty="easy",
+                input="Test?",
+                gold_sql="SELECT 1",
+                answer_spec={
+                    "row_order": "bogus"
+                },
+            )
 
 
 class TestLoadDataset:
