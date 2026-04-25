@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 class BenchmarkQuestion(BaseModel):
     id: str
     difficulty: str = Field(
-        ..., pattern=r"^(easy|medium|hard|extra_hard)$"
+        ..., pattern=r"^(easy|medium|advanced)$"
     )
     input: str
     gold_sql: str
