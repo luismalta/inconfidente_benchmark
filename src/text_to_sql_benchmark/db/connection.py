@@ -71,6 +71,36 @@ class BenchmarkDBConnection:
         finally:
             cursor.close()
 
+    def execute_query_with_columns(
+        self, sql: str
+    ) -> tuple[list[str], list]:
+        """Execute SQL and return both column names and rows.
+
+        Column names come from cursor.description and are needed
+        by the comparator when answer_spec.required_columns is
+        set, so projection can happen by name instead of position.
+        """
+        if self.connection is None:
+            raise ConnectionError(
+                "No database connection available"
+            )
+
+        cursor = self.connection.cursor()
+        try:
+            cursor.execute(sql)
+            rows = cursor.fetchall()
+            cols = (
+                [d[0] for d in cursor.description]
+                if cursor.description
+                else []
+            )
+            return cols, rows
+        except Exception as e:
+            self.connection.rollback()
+            raise e
+        finally:
+            cursor.close()
+
     def close(self):
         """Close the database connection."""
         if self.connection:

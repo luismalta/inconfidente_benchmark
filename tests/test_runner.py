@@ -101,7 +101,8 @@ class TestBenchmarkEvaluateCase:
         )
 
         result = benchmark.evaluate_case(
-            case, "m", mock_agent_class
+            case, "m", mock_agent_class,
+            {"label": "default"},
         )
 
         assert result.test_id == "E1"
@@ -130,7 +131,8 @@ class TestBenchmarkEvaluateCase:
         )
 
         result = benchmark.evaluate_case(
-            case, "m", mock_agent_class
+            case, "m", mock_agent_class,
+            {"label": "default"},
         )
 
         assert result.exact_match is False
@@ -163,7 +165,8 @@ class TestBenchmarkEvaluateCase:
         )
 
         result = benchmark.evaluate_case(
-            case, "m", mock_agent_class
+            case, "m", mock_agent_class,
+            {"label": "default"},
         )
 
         assert result.exact_match is True
