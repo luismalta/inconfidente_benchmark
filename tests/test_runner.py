@@ -88,6 +88,9 @@ class TestBenchmarkEvaluateCase:
         mock_db.execute_query_with_columns.return_value = (
             ["v"], [(1,)]
         )
+        mock_db.execute_query_timed.return_value = (
+            ["v"], [(1,)], 0.001
+        )
 
         case = {
             "id": "E1",
@@ -195,6 +198,9 @@ class TestBenchmarkEvaluateCase:
         mock_db.execute_query_with_columns.return_value = (
             ["v"], [(1,)]
         )
+        mock_db.execute_query_timed.return_value = (
+            ["v"], [(1,)], 0.001
+        )
 
         cases = [
             {
@@ -240,6 +246,9 @@ class TestBenchmarkEvaluateCase:
         mock_db.execute_query_with_columns.return_value = (
             ["v"], [(1,)]
         )
+        mock_db.execute_query_timed.return_value = (
+            ["v"], [(1,)], 0.001
+        )
 
         cases = [
             {
@@ -265,7 +274,7 @@ class TestBenchmarkEvaluateCase:
         called_sqls = [
             c.args[0]
             for c in (
-                mock_db.execute_query_with_columns
+                mock_db.execute_query_timed
                 .call_args_list
             )
         ]
@@ -326,6 +335,9 @@ class TestBenchmarkEvaluateCase:
         mock_db.execute_query.return_value = [(1,)]
         mock_db.execute_query_with_columns.return_value = (
             ["v"], [(1,)]
+        )
+        mock_db.execute_query_timed.return_value = (
+            ["v"], [(1,)], 0.001
         )
 
         cases = [

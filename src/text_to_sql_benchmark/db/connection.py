@@ -1,6 +1,7 @@
 """Database connection for benchmark query execution."""
 
 import logging
+from typing import Optional
 
 import psycopg2
 
@@ -80,26 +81,66 @@ class BenchmarkDBConnection:
         by the comparator when answer_spec.required_columns is
         set, so projection can happen by name instead of position.
         """
+        cols, rows, _ = self.execute_query_timed(
+            sql, repeats=1
+        )
+        return cols, rows
+
+    def execute_query_timed(
+        self, sql: str, repeats: int = 1
+    ) -> tuple[list[str], list, float]:
+        """Execute ``sql`` ``repeats`` times and return
+        ``(cols, rows, median_seconds)``.
+
+        ``rows``/``cols`` come from the last successful
+        execution.  Used by VES (BIRD-style efficiency score) —
+        ``repeats=1`` gives the legacy single-shot behavior.
+        """
         if self.connection is None:
             raise ConnectionError(
                 "No database connection available"
             )
 
-        cursor = self.connection.cursor()
-        try:
-            cursor.execute(sql)
-            rows = cursor.fetchall()
-            cols = (
-                [d[0] for d in cursor.description]
-                if cursor.description
-                else []
-            )
-            return cols, rows
-        except Exception as e:
-            self.connection.rollback()
-            raise e
-        finally:
-            cursor.close()
+        import statistics
+        import time
+
+        if repeats < 1:
+            repeats = 1
+
+        rows: list = []
+        cols: list[str] = []
+        times: list[float] = []
+        last_exc: Optional[Exception] = None
+        for _ in range(repeats):
+            cursor = self.connection.cursor()
+            try:
+                t0 = time.perf_counter()
+                cursor.execute(sql)
+                fetched = cursor.fetchall()
+                t1 = time.perf_counter()
+                rows = fetched
+                cols = (
+                    [
+                        d[0]
+                        for d in cursor.description
+                    ]
+                    if cursor.description
+                    else []
+                )
+                times.append(t1 - t0)
+            except Exception as e:
+                self.connection.rollback()
+                last_exc = e
+                break
+            finally:
+                cursor.close()
+
+        if last_exc is not None:
+            raise last_exc
+        median = (
+            statistics.median(times) if times else 0.0
+        )
+        return cols, rows, median
 
     def close(self):
         """Close the database connection."""

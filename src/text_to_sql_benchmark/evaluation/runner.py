@@ -10,6 +10,7 @@ from text_to_sql_benchmark.evaluation.metrics import (
     check_exact_match,
     check_execution_match,
     check_row_f1,
+    compute_ves,
     get_parse_failure_stats,
     reset_parse_failure_stats,
 )
@@ -40,6 +41,7 @@ class TextToSQLBenchmark:
         models: list[str] = None,
         agent_classes: list = None,
         agent_params: list[dict] = None,
+        ves_repeats: int = 1,
     ):
         self.test_cases = test_cases
         self.db = db_connection
@@ -48,6 +50,8 @@ class TextToSQLBenchmark:
         self.agent_params = agent_params or [{}]
         self.results: list[EvaluationResult] = []
         self._gold_cache: dict = {}
+        self._gold_times: dict[str, float] = {}
+        self.ves_repeats = max(1, int(ves_repeats))
 
     def _precompute_gold_results(
         self, cases: list[dict]
@@ -57,8 +61,10 @@ class TextToSQLBenchmark:
         Generated SQLs are later compared against this snapshot
         rather than against a fresh execution per case, so any DB
         churn during the run cannot drift gold vs generated apart.
+        Also captures the median gold execution time for VES.
         """
         cache: dict[str, Optional[tuple]] = {}
+        self._gold_times = {}
         if self.db is None:
             for case in cases:
                 cache[case["id"]] = None
@@ -67,12 +73,14 @@ class TextToSQLBenchmark:
         for case in cases:
             tid = case["id"]
             try:
-                cols, rows = (
-                    self.db.execute_query_with_columns(
-                        case["gold_sql"]
+                cols, rows, gold_time = (
+                    self.db.execute_query_timed(
+                        case["gold_sql"],
+                        repeats=self.ves_repeats,
                     )
                 )
                 cache[tid] = (cols, rows)
+                self._gold_times[tid] = gold_time
             except Exception as e:
                 logger.error(
                     "Gold SQL failed for %s: %s",
@@ -131,11 +139,13 @@ class TextToSQLBenchmark:
 
             generated_payload = None
             generated_result_repr = None
+            generated_time_s = 0.0
             if self.db is not None and generated_sql:
                 try:
-                    cols, rows = (
-                        self.db.execute_query_with_columns(
-                            generated_sql
+                    cols, rows, generated_time_s = (
+                        self.db.execute_query_timed(
+                            generated_sql,
+                            repeats=self.ves_repeats,
                         )
                     )
                     generated_payload = (cols, rows)
@@ -177,6 +187,12 @@ class TextToSQLBenchmark:
                 generated_sql,
                 case.get("test_suite") or [],
             )
+            gold_time_s = self._gold_times.get(
+                test_id, 0.0
+            )
+            ves = compute_ves(
+                ex, gold_time_s, generated_time_s
+            )
 
             return EvaluationResult(
                 test_id=test_id,
@@ -203,6 +219,11 @@ class TextToSQLBenchmark:
                 test_suite_per_fixture=list(
                     ts_per_fixture
                 ),
+                gold_execution_time_s=gold_time_s,
+                generated_execution_time_s=(
+                    generated_time_s
+                ),
+                ves=ves,
             )
 
         except Exception as e:
@@ -368,6 +389,7 @@ def calculate_metrics(
             "row_f1_score": 0.0,
             "test_suite_accuracy_score": 0.0,
             "test_suite_n_eligible": 0,
+            "ves_score": 0.0,
             "total_cases": 0,
             "metrics_by_level": {},
         }
@@ -384,6 +406,7 @@ def calculate_metrics(
     )
     row_f1_sum = sum(r.row_f1 for r in results)
     ts_score, ts_n = _ts_score(results)
+    ves_sum = sum(getattr(r, "ves", 0.0) for r in results)
 
     levels: dict[str, list] = {}
     for r in results:
@@ -408,6 +431,10 @@ def calculate_metrics(
             r.row_f1 for r in level_results
         )
         lts, ltsn = _ts_score(level_results)
+        lves = sum(
+            getattr(r, "ves", 0.0)
+            for r in level_results
+        )
         metrics_by_level[level] = {
             "exact_match_score": lem / lt,
             "execution_accuracy_score": lex / lt,
@@ -415,6 +442,7 @@ def calculate_metrics(
             "row_f1_score": lrf / lt,
             "test_suite_accuracy_score": lts,
             "test_suite_n_eligible": ltsn,
+            "ves_score": lves / lt,
             "total_cases": lt,
         }
 
@@ -425,6 +453,7 @@ def calculate_metrics(
         "row_f1_score": row_f1_sum / total,
         "test_suite_accuracy_score": ts_score,
         "test_suite_n_eligible": ts_n,
+        "ves_score": ves_sum / total,
         "total_cases": total,
         "metrics_by_level": metrics_by_level,
     }

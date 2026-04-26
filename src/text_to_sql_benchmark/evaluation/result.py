@@ -40,3 +40,7 @@ class EvaluationResult:
     test_suite_per_fixture: list = field(
         default_factory=list
     )
+    # VES (BIRD-style efficiency score)
+    gold_execution_time_s: float = 0.0
+    generated_execution_time_s: float = 0.0
+    ves: float = 0.0

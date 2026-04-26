@@ -657,6 +657,29 @@ def check_component_f1(
 # ---------------------------------------------------------------------------
 
 
+def compute_ves(
+    ex_match: bool,
+    gold_time_s: float,
+    gen_time_s: float,
+    cap: float = 4.0,
+) -> float:
+    """Valid Efficiency Score (BIRD, Li et al. 2023).
+
+    ``VES = EX × sqrt(T_gold / T_gen)``, clamped to ``[0, cap]``.
+    A failing query contributes 0; equal timings contribute 1; a
+    16× faster query maxes out at the default cap of 4.
+    """
+    if not ex_match:
+        return 0.0
+    if gen_time_s is None or gen_time_s <= 0:
+        gen_time_s = 1e-6
+    if gold_time_s is None or gold_time_s <= 0:
+        gold_time_s = 1e-6
+    return min(
+        math.sqrt(gold_time_s / gen_time_s), cap
+    )
+
+
 def check_row_f1(
     generated_result,
     expected_result,

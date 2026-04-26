@@ -8,6 +8,7 @@ from text_to_sql_benchmark.evaluation.metrics import (
     check_exact_match,
     check_execution_match,
     check_row_f1,
+    compute_ves,
     get_parse_failure_stats,
     normalize_result,
     normalize_sql,
@@ -402,6 +403,34 @@ class TestExactMatchAliases:
             "SELECT valor FROM detalhes_despesa "
             "WHERE municipio = 'X'",
         ) is True
+
+
+class TestVES:
+
+    def test_zero_when_ex_fails(self):
+        assert compute_ves(False, 1.0, 0.5) == 0.0
+
+    def test_one_when_times_equal(self):
+        assert compute_ves(True, 1.0, 1.0) == 1.0
+
+    def test_two_when_gen_is_4x_faster(self):
+        # sqrt(4.0/1.0) = 2.0
+        assert (
+            compute_ves(True, 4.0, 1.0) == 2.0
+        )
+
+    def test_clamped_at_cap(self):
+        # gen 100x faster: sqrt(100) = 10, cap at 4.
+        assert (
+            compute_ves(
+                True, 100.0, 1.0
+            ) == 4.0
+        )
+
+    def test_zero_gen_treated_as_eps(self):
+        # gen_time=0 should not divide by zero.
+        v = compute_ves(True, 1.0, 0.0)
+        assert v == 4.0
 
 
 class TestParseFailureCounter:
