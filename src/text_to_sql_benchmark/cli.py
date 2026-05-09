@@ -115,6 +115,17 @@ def cmd_run(args):
 
     db.close()
 
+    if getattr(args, "analyze", False):
+        from text_to_sql_benchmark.reporting import (
+            print_analysis,
+        )
+        print_analysis(
+            benchmark.results,
+            plots=getattr(args, "plots", False),
+            output_dir=getattr(args, "output_dir", None)
+            or ".",
+        )
+
 
 def cmd_view(args):
     """View results from a JSON file."""
@@ -132,6 +143,69 @@ def cmd_view(args):
         report_data = json.load(f)
 
     print_summary(report_data)
+
+
+def cmd_analyze(args):
+    """Analyze results from a JSON file."""
+    import json
+    from text_to_sql_benchmark.evaluation.result import (
+        EvaluationResult,
+    )
+    from text_to_sql_benchmark.reporting import (
+        print_analysis,
+    )
+
+    path = Path(args.file)
+    if not path.exists():
+        print(f"File not found: {args.file}")
+        sys.exit(1)
+
+    with open(path) as f:
+        data = json.load(f)
+
+    raw = data.get("detailed_results", [])
+    results = [
+        EvaluationResult(
+            test_id=r["test_id"],
+            model=r["model"],
+            agent=r["agent"],
+            params_label=r["params_label"],
+            level=r["level"],
+            question=r["question"],
+            generated_sql=r.get("generated_sql"),
+            expected_sql=r["expected_sql"],
+            generated_result=r.get("generated_result"),
+            expected_result=r.get("expected_result"),
+            exact_match=r["exact_match"],
+            execution_match=r["execution_match"],
+            component_f1_overall=r.get(
+                "component_f1_overall", 0.0
+            ),
+            component_f1_breakdown=r.get(
+                "component_f1_breakdown", {}
+            ),
+            row_f1=r.get("row_f1", 0.0),
+            test_suite_match=r.get("test_suite_match"),
+            test_suite_per_fixture=r.get(
+                "test_suite_per_fixture", []
+            ),
+            gold_execution_time_s=r.get(
+                "gold_execution_time_s", 0.0
+            ),
+            generated_execution_time_s=r.get(
+                "generated_execution_time_s", 0.0
+            ),
+            ves=r.get("ves", 0.0),
+        )
+        for r in raw
+    ]
+
+    output_dir = getattr(args, "output_dir", None) or "."
+    print_analysis(
+        results,
+        plots=getattr(args, "plots", False),
+        output_dir=output_dir,
+    )
 
 
 def main():
@@ -187,6 +261,16 @@ def main():
         help="Path to save execution log file "
              "(overrides default)",
     )
+    run_parser.add_argument(
+        "--analyze",
+        action="store_true",
+        help="Print analysis tables after the run",
+    )
+    run_parser.add_argument(
+        "--plots",
+        action="store_true",
+        help="Generate plots (requires matplotlib)",
+    )
     run_parser.set_defaults(func=cmd_run)
 
     # --- view ---
@@ -197,6 +281,26 @@ def main():
         "file", help="Path to results JSON file",
     )
     view_parser.set_defaults(func=cmd_view)
+
+    # --- analyze ---
+    analyze_parser = subparsers.add_parser(
+        "analyze",
+        help="Analyze results from a saved JSON file",
+    )
+    analyze_parser.add_argument(
+        "file", help="Path to results JSON file",
+    )
+    analyze_parser.add_argument(
+        "--plots",
+        action="store_true",
+        help="Generate plots (requires matplotlib)",
+    )
+    analyze_parser.add_argument(
+        "--output-dir",
+        default=".",
+        help="Directory for plot output files",
+    )
+    analyze_parser.set_defaults(func=cmd_analyze)
 
     args = parser.parse_args()
 

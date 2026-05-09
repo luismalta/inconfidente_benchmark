@@ -179,3 +179,177 @@ def print_summary(
         )
         with open(file, "a", encoding="utf-8") as f:
             f.write(text)
+
+
+def print_analysis(results, plots=False, output_dir=None):
+    """Print detailed analysis of benchmark results.
+
+    Parameters
+    ----------
+    results:
+        List of EvaluationResult objects.
+    plots:
+        If True, generate and save matplotlib plots
+        (config_ranking.png and model_agent_heatmap.png).
+    output_dir:
+        Directory for saving plots. Defaults to ".".
+    """
+    from text_to_sql_benchmark.reporting.analysis import (
+        by_model,
+        by_agent,
+        by_difficulty,
+        by_config,
+        error_quadrants,
+        plot_config_ranking,
+        plot_model_agent_heatmap,
+    )
+
+    try:
+        from rich.console import Console
+        from rich.table import Table
+    except ImportError:
+        raise ImportError(
+            "rich is required for print_analysis. "
+            "Install with: uv add rich"
+        )
+
+    if output_dir is None:
+        output_dir = "."
+
+    console = Console()
+
+    if not results:
+        console.print("[yellow]No results to analyze.[/yellow]")
+        return
+
+    # By Model Table
+    console.print("\n[bold]By Model[/bold]")
+    model_data = by_model(results)
+    table = Table(title="Model Performance")
+    table.add_column("Model", style="cyan")
+    table.add_column("EM%", justify="right")
+    table.add_column("EX%", justify="right")
+    table.add_column("N", justify="right")
+    for row in model_data:
+        table.add_row(
+            row["model"],
+            f"{row['em']:.1%}",
+            f"{row['ex']:.1%}",
+            str(row["n"]),
+        )
+    console.print(table)
+
+    # By Agent Table
+    console.print("\n[bold]By Agent[/bold]")
+    agent_data = by_agent(results)
+    table = Table(title="Agent Performance")
+    table.add_column("Agent", style="cyan")
+    table.add_column("EM%", justify="right")
+    table.add_column("EX%", justify="right")
+    table.add_column("N", justify="right")
+    for row in agent_data:
+        table.add_row(
+            row["agent"],
+            f"{row['em']:.1%}",
+            f"{row['ex']:.1%}",
+            str(row["n"]),
+        )
+    console.print(table)
+
+    # By Difficulty Table
+    console.print("\n[bold]By Difficulty[/bold]")
+    difficulty_data = by_difficulty(results)
+    table = Table(title="Difficulty Level Performance")
+    table.add_column("Level", style="cyan")
+    table.add_column("EM%", justify="right")
+    table.add_column("EX%", justify="right")
+    table.add_column("N", justify="right")
+    for row in difficulty_data:
+        table.add_row(
+            row["level"],
+            f"{row['em']:.1%}",
+            f"{row['ex']:.1%}",
+            str(row["n"]),
+        )
+    console.print(table)
+
+    # By Config (Ranking) Table
+    console.print("\n[bold]By Config (Ranking)[/bold]")
+    config_data = by_config(results)
+    table = Table(title="Configuration Ranking by EX%")
+    table.add_column("Config", style="cyan")
+    table.add_column("EM%", justify="right")
+    table.add_column("EX%", justify="right")
+    table.add_column("N", justify="right")
+    for row in config_data:
+        table.add_row(
+            row["config"],
+            f"{row['em']:.1%}",
+            f"{row['ex']:.1%}",
+            str(row["n"]),
+        )
+    console.print(table)
+
+    # Error Quadrants Table
+    console.print("\n[bold]Error Quadrants[/bold]")
+    quadrants_data = error_quadrants(results)
+    table = Table(
+        title="Error Quadrants per Configuration"
+    )
+    table.add_column("Config", style="cyan")
+    table.add_column("EM+EX", justify="right")
+    table.add_column("EM-only", justify="right")
+    table.add_column("EX-only", justify="right")
+    table.add_column("Neither", justify="right")
+    for row in quadrants_data:
+        em_and_ex_str = (
+            f"{row['em_and_ex']} ({row['em_and_ex_pct']:.1%})"
+        )
+        em_only_str = (
+            f"{row['em_only']} ({row['em_only_pct']:.1%})"
+        )
+        ex_only_str = (
+            f"{row['ex_only']} ({row['ex_only_pct']:.1%})"
+        )
+        neither_str = (
+            f"{row['neither']} ({row['neither_pct']:.1%})"
+        )
+        table.add_row(
+            row["config"],
+            em_and_ex_str,
+            em_only_str,
+            ex_only_str,
+            neither_str,
+        )
+    console.print(table)
+
+    # Generate plots if requested
+    if plots:
+        console.print("\n[bold]Generating plots...[/bold]")
+        try:
+            plot_path = plot_config_ranking(
+                config_data, output_dir
+            )
+            console.print(
+                f"[green]Config ranking plot saved to: "
+                f"{plot_path}[/green]"
+            )
+        except (ImportError, ValueError) as e:
+            console.print(
+                f"[red]Failed to generate config ranking "
+                f"plot: {e}[/red]"
+            )
+
+        try:
+            plot_path = plot_model_agent_heatmap(
+                results, output_dir
+            )
+            console.print(
+                f"[green]Model-agent heatmap saved to: "
+                f"{plot_path}[/green]"
+            )
+        except (ImportError, ValueError) as e:
+            console.print(
+                f"[red]Failed to generate model-agent "
+                f"heatmap: {e}[/red]"
+            )

@@ -6,7 +6,7 @@
     "distribution": {
       "easy": 15,
       "medium": 18,
-      "advanced": 23
+      "hard": 23
     },
     "database": "inconfidente",
     "tables": [
@@ -534,7 +534,7 @@
     },
     {
       "id": "H1",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quais despesas de São João del Rei em 2025 possuem mais de 10 itens associados? Mostre o número da despesa, o beneficiário, o valor e a quantidade de itens.",
       "gold_sql": "SELECT d.numero, d.beneficiario, d.valor, COUNT(i.surrogate_key) AS qtd_itens\nFROM detalhes_despesa d\nJOIN item_despesa i ON d.numero = i.numero_despesa AND d.ano = i.ano_despesa AND d.municipio = i.municipio\nWHERE d.municipio = 'São João del Rei' AND d.ano = '2025'\nGROUP BY d.numero, d.beneficiario, d.valor\nHAVING COUNT(i.surrogate_key) > 10\nORDER BY qtd_itens DESC, d.numero ASC;",
       "sql_components": [
@@ -562,7 +562,7 @@
     },
     {
       "id": "H2",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para cada município, qual é o beneficiário com maior número de despesas em 2025? Mostre os 10 primeiros.",
       "gold_sql": "SELECT municipio, beneficiario, total_despesas\nFROM (\n    SELECT municipio, beneficiario, COUNT(*) AS total_despesas,\n        ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY COUNT(*) DESC, beneficiario ASC) AS rn\n    FROM detalhes_despesa\n    WHERE ano = '2025'\n    GROUP BY municipio, beneficiario\n) ranked\nWHERE rn = 1\nORDER BY total_despesas DESC, municipio ASC\nLIMIT 10;",
       "sql_components": [
@@ -590,7 +590,7 @@
     },
     {
       "id": "H3",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Liste as 10 despesas de maior valor de Tiradentes que possuem notas fiscais emitidas em 2025, mostrando o número da despesa, o valor, o número da nota fiscal e a data de emissão.",
       "gold_sql": "SELECT d.numero, d.valor, f.nota_fiscal, f.data_emissao\nFROM detalhes_despesa d\nJOIN fatura_despesa f ON d.numero = f.numero_despesa AND d.ano = f.ano_despesa AND d.municipio = f.municipio\nWHERE d.municipio = 'Tiradentes' AND d.ano = '2025'\nORDER BY d.valor DESC, d.numero ASC, f.nota_fiscal ASC\nLIMIT 10;",
       "sql_components": [
@@ -616,7 +616,7 @@
     },
     {
       "id": "H4",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quais beneficiários receberam pagamentos tanto em Tiradentes quanto em São João del Rei em 2025? Mostre o valor total em cada município para os 10 maiores.",
       "gold_sql": "SELECT t.beneficiario, t.total as total_tiradentes, s.total as total_sjdr\nFROM (\n    SELECT beneficiario, SUM(valor) as total\n    FROM detalhes_despesa\n    WHERE municipio = 'Tiradentes' AND ano = '2025'\n    GROUP BY beneficiario\n) t\nJOIN (\n    SELECT beneficiario, SUM(valor) as total\n    FROM detalhes_despesa\n    WHERE municipio = 'São João del Rei' AND ano = '2025'\n    GROUP BY beneficiario\n) s ON t.beneficiario = s.beneficiario\nORDER BY t.total + s.total DESC\nLIMIT 10;",
       "sql_components": [
@@ -635,7 +635,7 @@
     },
     {
       "id": "H5",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quantas despesas foram empenhadas mas não foram liquidadas em 2025? Mostre a quantidade por município.",
       "gold_sql": "SELECT municipio, COUNT(*) as nao_liquidadas\nFROM detalhes_despesa\nWHERE ano = '2025' AND data_empenho IS NOT NULL AND data_liquidacao IS NULL\nGROUP BY municipio\nORDER BY nao_liquidadas DESC;",
       "sql_components": [
@@ -653,7 +653,7 @@
     },
     {
       "id": "H6",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para cada função de despesa, qual o município que mais gastou em 2025? Mostre as 10 funções com maior valor.",
       "gold_sql": "SELECT funcao, municipio, valor_total\nFROM (\n    SELECT funcao, municipio, SUM(valor) AS valor_total,\n        ROW_NUMBER() OVER (PARTITION BY funcao ORDER BY SUM(valor) DESC, municipio ASC) AS rn\n    FROM detalhes_despesa\n    WHERE ano = '2025'\n    GROUP BY funcao, municipio\n) ranked\nWHERE rn = 1\nORDER BY valor_total DESC, funcao ASC\nLIMIT 10;",
       "sql_components": [
@@ -674,7 +674,7 @@
     },
     {
       "id": "H7",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quantas despesas possuem valor superior à média geral e foram liquidadas no mesmo dia do empenho em 2025?",
       "gold_sql": "SELECT COUNT(*) as total,\n    AVG(valor) as valor_medio_dessas\nFROM detalhes_despesa\nWHERE ano = '2025'\n    AND data_empenho = data_liquidacao\n    AND valor > (SELECT AVG(valor) FROM detalhes_despesa WHERE ano = '2025');",
       "sql_components": [
@@ -700,7 +700,7 @@
     },
     {
       "id": "H8",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quais são os 10 municípios com maior valor médio por item de despesa?",
       "gold_sql": "SELECT municipio, AVG(total) AS valor_medio_item, COUNT(*) AS qtd_itens\nFROM item_despesa\nGROUP BY municipio\nORDER BY valor_medio_item DESC, municipio ASC\nLIMIT 10;",
       "sql_components": [
@@ -728,7 +728,7 @@
     },
     {
       "id": "H9",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Qual a proporção de despesas com pagamento realizado por município em 2025? Mostre o total de despesas, as pagas e o percentual.",
       "gold_sql": "SELECT municipio,\n    COUNT(*) as total_despesas,\n    COUNT(data_pagamento) as despesas_pagas,\n    ROUND(COUNT(data_pagamento)::numeric / COUNT(*) * 100, 2) as percentual_pago\nFROM detalhes_despesa\nWHERE ano = '2025'\nGROUP BY municipio\nORDER BY percentual_pago DESC;",
       "sql_components": [
@@ -747,7 +747,7 @@
     },
     {
       "id": "H10",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quais beneficiários receberam recursos de mais de 3 funções diferentes em Prados no ano de 2025? Mostre o número de funções e o valor total.",
       "gold_sql": "SELECT beneficiario, COUNT(DISTINCT funcao) AS funcoes_diferentes, SUM(valor) AS valor_total\nFROM detalhes_despesa\nWHERE municipio = 'Prados' AND ano = '2025'\nGROUP BY beneficiario\nHAVING COUNT(DISTINCT funcao) > 3\nORDER BY funcoes_diferentes DESC, beneficiario ASC\nLIMIT 10;",
       "sql_components": [
@@ -767,7 +767,7 @@
     },
     {
       "id": "H11",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Qual categoria econômica possui despesas em todos os municípios em 2025?",
       "gold_sql": "SELECT categoria_economica, COUNT(DISTINCT municipio) as qtd_municipios\nFROM detalhes_despesa\nWHERE ano = '2025'\nGROUP BY categoria_economica\nHAVING COUNT(DISTINCT municipio) = (SELECT COUNT(DISTINCT municipio) FROM detalhes_despesa WHERE ano = '2025')\nORDER BY categoria_economica;",
       "sql_components": [
@@ -785,7 +785,7 @@
     },
     {
       "id": "H12",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para as despesas de Carrancas em 2025 que possuem itens associados, mostre o número da despesa, o beneficiário, o valor da despesa, a quantidade de itens e a soma dos itens. Ordene pela quantidade de itens.",
       "gold_sql": "SELECT d.numero, d.beneficiario, d.valor AS valor_despesa, COUNT(i.surrogate_key) AS qtd_itens, SUM(i.total) AS soma_itens\nFROM detalhes_despesa d\nJOIN item_despesa i ON d.numero = i.numero_despesa AND d.ano = i.ano_despesa AND d.municipio = i.municipio\nWHERE d.municipio = 'Carrancas' AND d.ano = '2025'\nGROUP BY d.numero, d.beneficiario, d.valor\nORDER BY qtd_itens DESC, d.numero ASC\nLIMIT 10;",
       "sql_components": [
@@ -805,7 +805,7 @@
     },
     {
       "id": "H13",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Quais beneficiários receberam pagamentos em mais de 10 municípios distintos em 2025?",
       "gold_sql": "SELECT beneficiario,\n    COUNT(DISTINCT municipio) as qtd_municipios,\n    SUM(valor) as valor_total,\n    COUNT(*) as qtd_despesas\nFROM detalhes_despesa\nWHERE ano = '2025'\nGROUP BY beneficiario\nHAVING COUNT(DISTINCT municipio) > 10\nORDER BY qtd_municipios DESC;",
       "sql_components": [
@@ -824,7 +824,7 @@
     },
     {
       "id": "X1",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Compare a receita total e a despesa total por município em 2024. Mostre o saldo (receita menos despesa) e ordene pelo saldo de forma decrescente. Limite aos 10 primeiros.",
       "gold_sql": "SELECT \n    r.municipio,\n    r.receita_total,\n    COALESCE(d.despesa_total, 0) AS despesa_total,\n    r.receita_total - COALESCE(d.despesa_total, 0) AS saldo\nFROM (\n    SELECT municipio, SUM(valor) AS receita_total\n    FROM receita\n    WHERE EXTRACT(YEAR FROM data) = 2024\n    GROUP BY municipio\n) r\nLEFT JOIN (\n    SELECT municipio, SUM(valor) AS despesa_total\n    FROM detalhes_despesa\n    WHERE ano = '2024'\n    GROUP BY municipio\n) d ON r.municipio = d.municipio\nORDER BY saldo DESC, r.municipio ASC\nLIMIT 10;",
       "sql_components": [
@@ -847,7 +847,7 @@
     },
     {
       "id": "X2",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para cada mês de 2025, mostre os 3 municípios com maior valor total de despesas, incluindo o ranking.",
       "gold_sql": "SELECT mes, municipio, valor_total, ranking\nFROM (\n    SELECT \n        EXTRACT(MONTH FROM data_empenho) AS mes,\n        municipio,\n        SUM(valor) AS valor_total,\n        RANK() OVER (PARTITION BY EXTRACT(MONTH FROM data_empenho) ORDER BY SUM(valor) DESC, municipio ASC) AS ranking\n    FROM detalhes_despesa\n    WHERE ano = '2025' AND data_empenho IS NOT NULL\n    GROUP BY EXTRACT(MONTH FROM data_empenho), municipio\n) ranked\nWHERE ranking <= 3\nORDER BY mes ASC, ranking ASC, municipio ASC;",
       "sql_components": [
@@ -868,7 +868,7 @@
     },
     {
       "id": "X3",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Crie um resumo financeiro completo de Tiradentes em 2025, incluindo receita total, despesa total, número de beneficiários distintos, número de funções de despesa e número de categorias econômicas distintas.",
       "gold_sql": "SELECT \n    'Tiradentes' as municipio,\n    (SELECT SUM(valor) FROM receita WHERE municipio = 'Tiradentes' AND EXTRACT(YEAR FROM data) = 2025) as receita_total,\n    (SELECT SUM(valor) FROM detalhes_despesa WHERE municipio = 'Tiradentes' AND ano = '2025') as despesa_total,\n    (SELECT COUNT(DISTINCT beneficiario) FROM detalhes_despesa WHERE municipio = 'Tiradentes' AND ano = '2025') as total_beneficiarios,\n    (SELECT COUNT(DISTINCT funcao) FROM detalhes_despesa WHERE municipio = 'Tiradentes' AND ano = '2025') as total_funcoes,\n    (SELECT COUNT(DISTINCT categoria_economica) FROM detalhes_despesa WHERE municipio = 'Tiradentes' AND ano = '2025') as total_categorias;",
       "sql_components": [
@@ -888,7 +888,7 @@
     },
     {
       "id": "X4",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para cada município em 2025, identifique o trimestre com maior e menor valor de despesa. Mostre os 10 municípios com maior valor no trimestre de pico.",
       "gold_sql": "WITH trimestral AS (\n    SELECT \n        municipio,\n        CASE\n            WHEN EXTRACT(MONTH FROM data_empenho) BETWEEN 1 AND 3 THEN 1\n            WHEN EXTRACT(MONTH FROM data_empenho) BETWEEN 4 AND 6 THEN 2\n            WHEN EXTRACT(MONTH FROM data_empenho) BETWEEN 7 AND 9 THEN 3\n            ELSE 4\n        END as trimestre,\n        SUM(valor) as valor_total\n    FROM detalhes_despesa\n    WHERE ano = '2025' AND data_empenho IS NOT NULL\n    GROUP BY municipio, trimestre\n),\nranked AS (\n    SELECT municipio, trimestre, valor_total,\n        ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY valor_total DESC) as rn_max,\n        ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY valor_total ASC) as rn_min\n    FROM trimestral\n)\nSELECT \n    r1.municipio,\n    r1.trimestre as trimestre_maior,\n    r1.valor_total as valor_maior,\n    r2.trimestre as trimestre_menor,\n    r2.valor_total as valor_menor\nFROM ranked r1\nJOIN ranked r2 ON r1.municipio = r2.municipio AND r2.rn_min = 1\nWHERE r1.rn_max = 1\nORDER BY r1.valor_total DESC\nLIMIT 10;",
       "sql_components": [
@@ -912,7 +912,7 @@
     },
     {
       "id": "X5",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Calcule o percentual de participação de cada função no total de despesas por município em 2025 para os 3 maiores municípios em valor total. Mostre apenas funções com participação acima de 5%.",
       "gold_sql": "WITH top_municipios AS (\n    SELECT municipio FROM detalhes_despesa WHERE ano = '2025'\n    GROUP BY municipio ORDER BY SUM(valor) DESC LIMIT 3\n),\ndespesas_funcao AS (\n    SELECT municipio, funcao, SUM(valor) as valor_funcao,\n        SUM(SUM(valor)) OVER (PARTITION BY municipio) as total_municipio\n    FROM detalhes_despesa\n    WHERE ano = '2025' AND municipio IN (SELECT municipio FROM top_municipios)\n    GROUP BY municipio, funcao\n)\nSELECT municipio, funcao, valor_funcao,\n    ROUND((valor_funcao / total_municipio * 100)::numeric, 2) as percentual\nFROM despesas_funcao\nWHERE valor_funcao / total_municipio > 0.05\nORDER BY municipio, percentual DESC;",
       "sql_components": [
@@ -936,7 +936,7 @@
     },
     {
       "id": "X6",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Identifique anomalias: quais despesas em 2025 possuem valor mais de 3 desvios padrão acima da média do respectivo município? Mostre as 10 maiores anomalias com o z-score.",
       "gold_sql": "WITH stats AS (\n    SELECT municipio, AVG(valor) as media, STDDEV(valor) as desvio\n    FROM detalhes_despesa\n    WHERE ano = '2025'\n    GROUP BY municipio\n)\nSELECT d.municipio, d.numero, d.beneficiario, d.valor,\n    ROUND(((d.valor - s.media) / NULLIF(s.desvio, 0))::numeric, 2) as z_score\nFROM detalhes_despesa d\nJOIN stats s ON d.municipio = s.municipio\nWHERE d.ano = '2025' AND (d.valor - s.media) / NULLIF(s.desvio, 0) > 3\nORDER BY z_score DESC\nLIMIT 10;",
       "sql_components": [
@@ -959,7 +959,7 @@
     },
     {
       "id": "X7",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para cada município, calcule a concentração de despesas por beneficiário em 2025 usando o índice HHI (Herfindahl-Hirschman Index). Mostre os 10 municípios com maior concentração.",
       "gold_sql": "WITH market_share AS (\n    SELECT \n        municipio,\n        beneficiario,\n        SUM(valor) as valor_beneficiario,\n        SUM(SUM(valor)) OVER (PARTITION BY municipio) as total_municipio\n    FROM detalhes_despesa\n    WHERE ano = '2025'\n    GROUP BY municipio, beneficiario\n)\nSELECT \n    municipio,\n    ROUND(SUM(POWER(valor_beneficiario / NULLIF(total_municipio, 0) * 100, 2))::numeric, 2) as hhi,\n    COUNT(DISTINCT beneficiario) as total_beneficiarios\nFROM market_share\nGROUP BY municipio\nORDER BY hhi DESC\nLIMIT 10;",
       "sql_components": [
@@ -1070,7 +1070,7 @@
     },
     {
       "id": "J4",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Liste os 10 beneficiários cuja soma dos itens de despesa supera o valor total da despesa registrado, em 2025. Mostre o número da despesa, o município, o valor da despesa e a soma dos itens.",
       "gold_sql": "SELECT d.numero, d.municipio, d.valor AS valor_despesa, SUM(i.total) AS soma_itens\nFROM detalhes_despesa d\nJOIN item_despesa i ON d.numero = i.numero_despesa AND d.ano = i.ano_despesa AND d.municipio = i.municipio\nWHERE d.ano = '2025'\nGROUP BY d.numero, d.municipio, d.valor\nHAVING SUM(i.total) > d.valor\nORDER BY soma_itens - d.valor DESC, d.numero ASC\nLIMIT 10;",
       "sql_components": [
@@ -1100,7 +1100,7 @@
     },
     {
       "id": "J5",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para cada município em 2025, qual o valor médio das notas fiscais por despesa? Considere apenas despesas que possuem fatura. Liste os 10 municípios com maior valor médio.",
       "gold_sql": "SELECT d.municipio, AVG(d.valor) AS valor_medio_despesa_com_fatura\nFROM detalhes_despesa d\nJOIN fatura_despesa f ON d.numero = f.numero_despesa AND d.ano = f.ano_despesa AND d.municipio = f.municipio\nWHERE d.ano = '2025'\nGROUP BY d.municipio\nORDER BY valor_medio_despesa_com_fatura DESC, d.municipio ASC\nLIMIT 10;",
       "sql_components": [
@@ -1127,7 +1127,7 @@
     },
     {
       "id": "J6",
-      "difficulty": "advanced",
+      "difficulty": "hard",
       "input": "Para Tiradentes em 2025, mostre as 5 despesas com maior discrepância (em valor absoluto) entre o valor da despesa e a soma dos itens. Inclua também a quantidade de itens.",
       "gold_sql": "SELECT d.numero, d.beneficiario, d.valor AS valor_despesa, SUM(i.total) AS soma_itens, COUNT(i.surrogate_key) AS qtd_itens, ABS(d.valor - SUM(i.total)) AS diferenca\nFROM detalhes_despesa d\nJOIN item_despesa i ON d.numero = i.numero_despesa AND d.ano = i.ano_despesa AND d.municipio = i.municipio\nWHERE d.municipio = 'Tiradentes' AND d.ano = '2025'\nGROUP BY d.numero, d.beneficiario, d.valor\nORDER BY diferenca DESC, d.numero ASC\nLIMIT 5;",
       "sql_components": [
