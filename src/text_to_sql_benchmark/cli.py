@@ -6,50 +6,48 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+from text_to_sql_benchmark.config import load_config
+from text_to_sql_benchmark.dataset import load_dataset
+from text_to_sql_benchmark.db import BenchmarkDBConnection
+from text_to_sql_benchmark.agents import resolve_agents
+from text_to_sql_benchmark.evaluation import (
+    TextToSQLBenchmark,
+)
+from text_to_sql_benchmark.reporting import (
+    print_analysis,
+    print_summary,
+    save_results,
+)
+
 
 def cmd_run(args):
     """Execute the benchmark."""
-    from text_to_sql_benchmark.config import (
-        load_config,
-    )
-    from text_to_sql_benchmark.dataset import (
-        load_dataset,
-    )
-    from text_to_sql_benchmark.db import (
-        BenchmarkDBConnection,
-    )
-    from text_to_sql_benchmark.agents import (
-        resolve_agents,
-    )
-    from text_to_sql_benchmark.evaluation import (
-        TextToSQLBenchmark,
-    )
-    from text_to_sql_benchmark.reporting import (
-        print_summary,
-        save_results,
-    )
-
     config = load_config(
         config_path=args.config,
         env_path=args.env,
     )
 
-    log_path = None
-    log_handler = None
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    run_dir = Path(config.results_dir) / timestamp
+
+    log_file_override = getattr(args, "log_file", None)
+    needs_run_dir = (
+        config.save_json
+        or (config.save_log and not log_file_override)
+        or getattr(args, "analyze", False)
+    )
+    if needs_run_dir:
+        run_dir.mkdir(parents=True, exist_ok=True)
+
     if getattr(args, "log_file", None):
         log_path = args.log_file
     elif config.save_log:
-        timestamp = datetime.now().strftime(
-            "%Y%m%d_%H%M%S"
-        )
-        results_dir = Path(config.results_dir)
-        log_path = str(
-            results_dir
-            / f"benchmark_log_{timestamp}.log"
-        )
+        log_path = str(run_dir / "benchmark.log")
+    else:
+        log_path = None
 
     if log_path:
-        log_handler = setup_file_logging(
+        setup_file_logging(
             log_path,
             verbose=getattr(args, "verbose", False),
         )
@@ -103,36 +101,22 @@ def cmd_run(args):
         )
 
     if config.save_json:
-        timestamp = datetime.now().strftime(
-            "%Y%m%d_%H%M%S"
-        )
-        results_dir = Path(config.results_dir)
-        output_path = (
-            results_dir
-            / f"benchmark_results_{timestamp}.json"
-        )
+        output_path = run_dir / "results.json"
         save_results(report_data, str(output_path))
 
     db.close()
 
     if getattr(args, "analyze", False):
-        from text_to_sql_benchmark.reporting import (
-            print_analysis,
-        )
         print_analysis(
             benchmark.results,
             plots=getattr(args, "plots", False),
-            output_dir=getattr(args, "output_dir", None)
-            or ".",
+            output_dir=str(run_dir / "analysis"),
         )
 
 
 def cmd_view(args):
     """View results from a JSON file."""
     import json
-    from text_to_sql_benchmark.reporting import (
-        print_summary,
-    )
 
     path = Path(args.file)
     if not path.exists():
@@ -150,9 +134,6 @@ def cmd_analyze(args):
     import json
     from text_to_sql_benchmark.evaluation.result import (
         EvaluationResult,
-    )
-    from text_to_sql_benchmark.reporting import (
-        print_analysis,
     )
 
     path = Path(args.file)
@@ -200,7 +181,11 @@ def cmd_analyze(args):
         for r in raw
     ]
 
-    output_dir = getattr(args, "output_dir", None) or "."
+    if args.output_dir is not None:
+        output_dir = args.output_dir
+    else:
+        output_dir = str(path.parent / "analysis")
+
     print_analysis(
         results,
         plots=getattr(args, "plots", False),
@@ -325,8 +310,9 @@ def main():
     )
     analyze_parser.add_argument(
         "--output-dir",
-        default=".",
-        help="Directory for plot output files",
+        default=None,
+        help="Directory for plot output files "
+             "(default: analysis/ next to the JSON file)",
     )
     analyze_parser.set_defaults(func=cmd_analyze)
 
