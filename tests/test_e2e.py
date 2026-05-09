@@ -56,7 +56,7 @@ def test_full_pipeline_produces_complete_report():
         },
         {
             "id": "H1",
-            "difficulty": "advanced",
+            "difficulty": "hard",
             "input": "Q3",
             "gold_sql": "SELECT v FROM t",
             "test_suite": [

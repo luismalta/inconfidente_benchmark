@@ -5,12 +5,26 @@ from pathlib import Path
 
 
 def _fmt_metrics(m: dict) -> str:
-    """Format the four scalar scores for one metrics dict."""
+    """Ranking line: EX-first, with VES and null-rate.
+
+    EM is intentionally omitted from the ranking — see the
+    diagnostic block printed separately. EM remains insensitive
+    to semantically equivalent SQL rewrites (subquery vs CTE,
+    JOIN vs implicit cross join, etc.).
+    """
+    null_rate = m.get("null_rate", 0.0)
+    return (
+        f"EX={m['execution_accuracy_score']:.2%} "
+        f"VES={m.get('ves_score', 0.0):.2%} "
+        f"RowF1={m.get('row_f1_score', 0.0):.2%} "
+        f"null={null_rate:.2%}"
+    )
+
+
+def _fmt_em_diagnostic(m: dict) -> str:
     return (
         f"EM={m['exact_match_score']:.2%} "
-        f"EX={m['execution_accuracy_score']:.2%} "
-        f"CompF1={m.get('component_f1_score', 0.0):.2%} "
-        f"RowF1={m.get('row_f1_score', 0.0):.2%}"
+        f"CompF1={m.get('component_f1_score', 0.0):.2%}"
     )
 
 
@@ -24,12 +38,12 @@ def _build_summary(report_data: dict) -> str:
     lines.append("=" * 60)
     lines.append(f"Total Cases: {metrics['total_cases']}")
     lines.append(
-        f"Exact Match (EM): "
-        f"{metrics['exact_match_score']:.2%}"
-    )
-    lines.append(
         f"Execution Match (EX): "
         f"{metrics['execution_accuracy_score']:.2%}"
+    )
+    lines.append(
+        f"Valid Efficiency Score (VES): "
+        f"{metrics.get('ves_score', 0.0):.2%}"
     )
     lines.append(
         "Component F1: "
@@ -38,6 +52,9 @@ def _build_summary(report_data: dict) -> str:
     lines.append(
         f"Row F1: "
         f"{metrics.get('row_f1_score', 0.0):.2%}"
+    )
+    lines.append(
+        f"Null rate: {metrics.get('null_rate', 0.0):.2%}"
     )
 
     parse_counts = (
@@ -95,6 +112,43 @@ def _build_summary(report_data: dict) -> str:
         ):
             lines.append(
                 f"  {combo}: {_fmt_metrics(m)}"
+            )
+
+    excluded = report_data.get("excluded_configurations") or {}
+    if excluded:
+        threshold = (
+            report_data.get("metadata", {})
+            .get("null_rate_exclusion_threshold", 0.5)
+        )
+        lines.append("\n" + "-" * 60)
+        lines.append(
+            "EXCLUDED CONFIGURATIONS "
+            f"(null_rate >= {threshold:.0%}, not aggregated):"
+        )
+        for combo, info in excluded.items():
+            lines.append(
+                f"  {combo}: "
+                f"null={info['null_rate']:.2%} "
+                f"({info['null_count']}/{info['total_cases']})"
+            )
+        filtered = report_data.get("overall_metrics_filtered")
+        if filtered:
+            lines.append(
+                "  filtered overall EX (configs above kept): "
+                f"{filtered['execution_accuracy_score']:.2%}"
+            )
+
+    if report_data.get("metrics_by_combination"):
+        lines.append("\n" + "-" * 60)
+        lines.append(
+            "DIAGNOSTIC EM "
+            "(structural overlap; do not use for ranking):"
+        )
+        for combo, m in (
+            report_data["metrics_by_combination"].items()
+        ):
+            lines.append(
+                f"  {combo}: {_fmt_em_diagnostic(m)}"
             )
 
     lines.append("=" * 60 + "\n")

@@ -7,9 +7,7 @@ from typing import Optional
 DIFFICULTY_LEVEL_MAP = {
     "easy": "Easy",
     "medium": "Medium",
-    "advanced": "Advanced",
-    "hard": "Advanced",
-    "extra_hard": "Advanced",
+    "hard": "Hard",
 }
 
 

@@ -24,6 +24,8 @@ from text_to_sql_benchmark.evaluation.test_suite import (
 
 logger = logging.getLogger(__name__)
 
+NULL_RATE_EXCLUSION_THRESHOLD = 0.5
+
 
 class TextToSQLBenchmark:
     """Main benchmark orchestrator.
@@ -335,9 +337,40 @@ class TextToSQLBenchmark:
                 combo, []
             ).append(r)
 
+        excluded_combos: dict[str, dict] = {}
+        kept_results: list = []
+        for combo, rs in by_combo.items():
+            n = len(rs)
+            null_n = sum(1 for r in rs if not r.generated_sql)
+            if n and null_n / n >= NULL_RATE_EXCLUSION_THRESHOLD:
+                excluded_combos[combo] = {
+                    "total_cases": n,
+                    "null_count": null_n,
+                    "null_rate": null_n / n,
+                    "reason": (
+                        "null_rate>="
+                        f"{NULL_RATE_EXCLUSION_THRESHOLD}"
+                    ),
+                }
+            else:
+                kept_results.extend(rs)
+
+        kept_by_model: dict[str, list] = {}
+        kept_by_agent: dict[str, list] = {}
+        for r in kept_results:
+            kept_by_model.setdefault(
+                r.model, []
+            ).append(r)
+            kept_by_agent.setdefault(
+                r.agent, []
+            ).append(r)
+
         return {
             "overall_metrics": calculate_metrics(
                 self.results
+            ),
+            "overall_metrics_filtered": calculate_metrics(
+                kept_results
             ),
             "metrics_by_model": {
                 m: calculate_metrics(rs)
@@ -347,16 +380,28 @@ class TextToSQLBenchmark:
                 a: calculate_metrics(rs)
                 for a, rs in by_agent.items()
             },
+            "metrics_by_model_filtered": {
+                m: calculate_metrics(rs)
+                for m, rs in kept_by_model.items()
+            },
+            "metrics_by_agent_filtered": {
+                a: calculate_metrics(rs)
+                for a, rs in kept_by_agent.items()
+            },
             "metrics_by_combination": {
                 c: calculate_metrics(rs)
                 for c, rs in by_combo.items()
             },
+            "excluded_configurations": excluded_combos,
             "detailed_results": [
                 asdict(r) for r in self.results
             ],
             "metadata": {
                 "parse_failure_counts": (
                     get_parse_failure_stats()
+                ),
+                "null_rate_exclusion_threshold": (
+                    NULL_RATE_EXCLUSION_THRESHOLD
                 ),
             },
         }
@@ -391,6 +436,8 @@ def calculate_metrics(
             "test_suite_n_eligible": 0,
             "ves_score": 0.0,
             "total_cases": 0,
+            "null_count": 0,
+            "null_rate": 0.0,
             "metrics_by_level": {},
         }
 
@@ -400,6 +447,9 @@ def calculate_metrics(
     )
     ex_count = sum(
         1 for r in results if r.execution_match
+    )
+    null_count = sum(
+        1 for r in results if not r.generated_sql
     )
     comp_f1_sum = sum(
         r.component_f1_overall for r in results
@@ -455,5 +505,7 @@ def calculate_metrics(
         "test_suite_n_eligible": ts_n,
         "ves_score": ves_sum / total,
         "total_cases": total,
+        "null_count": null_count,
+        "null_rate": null_count / total,
         "metrics_by_level": metrics_by_level,
     }

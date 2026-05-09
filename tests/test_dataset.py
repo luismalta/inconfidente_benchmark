@@ -46,7 +46,7 @@ class TestBenchmarkQuestion:
         assert q.tables == []
 
     def test_all_difficulties(self):
-        for diff in ["easy", "medium", "advanced"]:
+        for diff in ["easy", "medium", "hard"]:
             q = BenchmarkQuestion(
                 id="T1",
                 difficulty=diff,

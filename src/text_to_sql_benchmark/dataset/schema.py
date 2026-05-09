@@ -34,7 +34,7 @@ class TestFixture(BaseModel):
 class BenchmarkQuestion(BaseModel):
     id: str
     difficulty: str = Field(
-        ..., pattern=r"^(easy|medium|advanced)$"
+        ..., pattern=r"^(easy|medium|hard)$"
     )
     input: str
     gold_sql: str

@@ -289,6 +289,44 @@ class TestExecutionMatchAnswerSpec:
             answer_spec={"numeric_tolerance": 0.01},
         ) is False
 
+    def test_aggregate_gold_gets_default_tolerance(self):
+        """SUM/AVG in gold_sql triggers automatic 1e-3 tolerance
+        when answer_spec does not pin numeric_tolerance."""
+        gen = [(1234.5675,)]
+        gold = [(1234.5670,)]
+        assert check_execution_match(
+            gen, gold,
+            gold_sql="SELECT SUM(valor) FROM t",
+        ) is True
+
+    def test_aggregate_default_still_rejects_large_drift(self):
+        gen = [(1240.0,)]
+        gold = [(1000.0,)]
+        assert check_execution_match(
+            gen, gold,
+            gold_sql="SELECT AVG(valor) FROM t",
+        ) is False
+
+    def test_non_aggregate_gold_keeps_exact_comparison(self):
+        """Without aggregate functions, default tolerance stays 0."""
+        gen = [(100.001,)]
+        gold = [(100.0,)]
+        assert check_execution_match(
+            gen, gold,
+            gold_sql="SELECT valor FROM t",
+        ) is False
+
+    def test_explicit_zero_tolerance_overrides_aggregate_default(self):
+        """answer_spec.numeric_tolerance=0.0 forces exact match
+        even when gold has SUM."""
+        gen = [(1234.5675,)]
+        gold = [(1234.5670,)]
+        assert check_execution_match(
+            gen, gold,
+            gold_sql="SELECT SUM(valor) FROM t",
+            answer_spec={"numeric_tolerance": 0.0},
+        ) is False
+
     def test_explicit_row_order_ordered(self):
         """row_order='ordered' forces order even without ORDER BY."""
         assert check_execution_match(
