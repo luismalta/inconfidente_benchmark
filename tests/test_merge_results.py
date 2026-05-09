@@ -5,30 +5,17 @@ that merging never alters existing data and that all
 aggregate metrics are correctly recomputed.
 """
 
-import copy
 import json
 import math
 import pytest
 from pathlib import Path
 
-# ---------------------------------------------------------------------------
-# We import the module under test directly (not via the installed package)
-# so that tests work without reinstalling after edits.
-# ---------------------------------------------------------------------------
-import importlib.util
-import sys
-
-_SCRIPT = Path(__file__).parent.parent / "merge_results.py"
-_spec = importlib.util.spec_from_file_location(
-    "merge_results", _SCRIPT
+from text_to_sql_benchmark.tools.merge import (
+    merge_files,
+    build_report,
+    _calculate_metrics,
+    _result_key,
 )
-_mod = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(_mod)
-
-merge_files = _mod.merge_files
-build_report = _mod.build_report
-_calculate_metrics = _mod._calculate_metrics
-_result_key = _mod._result_key
 
 # ---------------------------------------------------------------------------
 # Paths to the real result files

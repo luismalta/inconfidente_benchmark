@@ -1,19 +1,6 @@
-#!/usr/bin/env python3
-"""Merge multiple benchmark result JSON files into one.
+"""Merge multiple benchmark result JSON files into one."""
 
-Combines the detailed_results from each input file and
-recalculates all aggregate metrics (overall, by model,
-by agent, by combination) exactly as the benchmark runner
-would produce them.
-
-Usage:
-    uv run python merge_results.py file1.json file2.json \\
-        -o results/merged.json
-"""
-
-import argparse
 import json
-import sys
 from pathlib import Path
 
 
@@ -142,7 +129,7 @@ def _result_key(r: dict) -> tuple:
 
 
 def merge_files(
-    input_files: list[str | Path],
+    input_files: list,
     allow_duplicates: bool = False,
 ) -> dict:
     """Load and merge result files into a single report.
@@ -195,57 +182,3 @@ def merge_files(
             all_results.append(r)
 
     return build_report(all_results)
-
-
-def main():
-    parser = argparse.ArgumentParser(
-        description=(
-            "Merge benchmark result JSON files "
-            "into a single file."
-        ),
-    )
-    parser.add_argument(
-        "files",
-        nargs="+",
-        help="Input benchmark result JSON files",
-    )
-    parser.add_argument(
-        "-o", "--output",
-        required=True,
-        help="Output JSON file path",
-    )
-    parser.add_argument(
-        "--allow-duplicates",
-        action="store_true",
-        help=(
-            "Allow merging files that share "
-            "(test_id, model, agent, params_label) "
-            "combinations"
-        ),
-    )
-
-    args = parser.parse_args()
-
-    try:
-        report = merge_files(
-            args.files,
-            allow_duplicates=args.allow_duplicates,
-        )
-    except (FileNotFoundError, ValueError) as exc:
-        print(f"Error: {exc}", file=sys.stderr)
-        sys.exit(1)
-
-    output_path = Path(args.output)
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(output_path, "w") as f:
-        json.dump(report, f, indent=2)
-
-    total = report["overall_metrics"]["total_cases"]
-    print(
-        f"Merged {len(args.files)} file(s) "
-        f"({total} results) -> {args.output}"
-    )
-
-
-if __name__ == "__main__":
-    main()

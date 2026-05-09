@@ -208,6 +208,34 @@ def cmd_analyze(args):
     )
 
 
+def cmd_merge(args):
+    """Merge multiple result JSON files into one."""
+    import json
+    from text_to_sql_benchmark.tools.merge import (
+        merge_files,
+    )
+
+    try:
+        report = merge_files(
+            args.files,
+            allow_duplicates=args.allow_duplicates,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        print(f"Error: {exc}")
+        sys.exit(1)
+
+    output_path = Path(args.output)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w") as f:
+        json.dump(report, f, indent=2)
+
+    total = report["overall_metrics"]["total_cases"]
+    print(
+        f"Merged {len(args.files)} file(s) "
+        f"({total} results) -> {args.output}"
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="text-to-sql-bench",
@@ -301,6 +329,32 @@ def main():
         help="Directory for plot output files",
     )
     analyze_parser.set_defaults(func=cmd_analyze)
+
+    # --- merge ---
+    merge_parser = subparsers.add_parser(
+        "merge",
+        help="Merge multiple result JSON files into one",
+    )
+    merge_parser.add_argument(
+        "files",
+        nargs="+",
+        help="Input benchmark result JSON files",
+    )
+    merge_parser.add_argument(
+        "-o", "--output",
+        required=True,
+        help="Output JSON file path",
+    )
+    merge_parser.add_argument(
+        "--allow-duplicates",
+        action="store_true",
+        help=(
+            "Allow merging files that share "
+            "(test_id, model, agent, params_label) "
+            "combinations"
+        ),
+    )
+    merge_parser.set_defaults(func=cmd_merge)
 
     args = parser.parse_args()
 
