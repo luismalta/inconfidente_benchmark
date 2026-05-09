@@ -2,7 +2,7 @@
 
 from typing import Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 
 class AnswerSpec(BaseModel):
@@ -57,3 +57,14 @@ class BenchmarkMetadata(BaseModel):
 class BenchmarkDataset(BaseModel):
     benchmark_metadata: BenchmarkMetadata
     benchmark_questions: list[BenchmarkQuestion]
+
+    @model_validator(mode="after")
+    def _validate_total_questions(self):
+        actual = len(self.benchmark_questions)
+        declared = self.benchmark_metadata.total_questions
+        if actual != declared:
+            raise ValueError(
+                f"total_questions={declared} but "
+                f"{actual} questions found in benchmark_questions"
+            )
+        return self

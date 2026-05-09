@@ -127,7 +127,10 @@ def normalize_sql(sql: Optional[str]) -> str:
     try:
         tree = sqlglot.parse_one(result)
         for alias_node in tree.find_all(exp.Alias):
-            alias_node.replace(alias_node.this)
+            # Skip subquery aliases (FROM (SELECT ...) AS sub) — stripping
+            # them breaks outer-query references like sub.col
+            if not isinstance(alias_node.this, exp.Subquery):
+                alias_node.replace(alias_node.this)
         result = tree.sql().lower()
     except Exception as e:
         _record_parse_failure(
@@ -193,8 +196,10 @@ def normalize_result(
 
 def _stringify_rows(rows: list, ordered: bool) -> str:
     converted = [_canonicalize_row(r) for r in rows]
+    # key=repr avoids TypeError when rows contain None alongside
+    # non-None values (Python cannot compare None < int/str)
     return str(
-        converted if ordered else sorted(converted)
+        converted if ordered else sorted(converted, key=repr)
     )
 
 
@@ -256,11 +261,26 @@ def _sql_components(sql: str) -> Optional[dict]:
     # Strip aliases (T2): column aliases inside SELECT, and table
     # aliases when the query has a single source table.
     for alias_node in tree.find_all(exp.Alias):
-        alias_node.replace(alias_node.this)
+        # Skip subquery aliases — removing them corrupts outer references
+        if not isinstance(alias_node.this, exp.Subquery):
+            alias_node.replace(alias_node.this)
     tree = _strip_redundant_table_qualifiers(tree)
 
     def _expr_sql(node: exp.Expression) -> str:
         return node.sql().lower()
+
+    def _flatten_or(node: exp.Expression) -> list[str]:
+        if isinstance(node, exp.Or):
+            return _flatten_or(node.left) + _flatten_or(node.right)
+        return [_expr_sql(node)]
+
+    def _normalize_bool_expr(node: exp.Expression) -> str:
+        """Normalize a boolean expression, sorting OR operands so that
+        ``a OR b`` and ``b OR a`` produce the same canonical string."""
+        if isinstance(node, exp.Or):
+            parts = _flatten_or(node)
+            return "OR(" + ",".join(sorted(parts)) + ")"
+        return _expr_sql(node)
 
     def _flatten_and(
         node: exp.Expression,
@@ -269,7 +289,7 @@ def _sql_components(sql: str) -> Optional[dict]:
             return _flatten_and(
                 node.left
             ) + _flatten_and(node.right)
-        return [_expr_sql(node)]
+        return [_normalize_bool_expr(node)]
 
     components: dict = {}
 
