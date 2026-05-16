@@ -32,12 +32,6 @@ class EvaluationResult:
         default_factory=dict
     )
     row_f1: float = 0.0
-    # Test Suite Accuracy (None when no fixtures defined or
-    # the SQL is not transpilable to SQLite).
-    test_suite_match: Optional[bool] = None
-    test_suite_per_fixture: list = field(
-        default_factory=list
-    )
     # VES (BIRD-style efficiency score)
     gold_execution_time_s: float = 0.0
     generated_execution_time_s: float = 0.0

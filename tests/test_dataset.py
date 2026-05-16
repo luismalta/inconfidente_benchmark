@@ -63,7 +63,6 @@ class TestBenchmarkQuestion:
             gold_sql="SELECT 1",
         )
         assert q.answer_spec is None
-        assert q.test_suite == []
 
     def test_answer_spec_populated(self):
         q = BenchmarkQuestion(

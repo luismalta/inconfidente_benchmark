@@ -32,8 +32,7 @@ list = [
 
 [agents]
 list = [
-    "Din",
-    "ReactAgent",
+    "Din"
 ]
 
 [reporting]
@@ -42,13 +41,58 @@ print_summary = true
 save_log = true
 
 [[agent_params]]
-label = "temp0.0"
+label = "default"
 temperature = 0.0
+top_p = 0.9
+top_k = 30
+repetition_penalty = 1.0
 num_predict = 10_000
 
-# Additional [[agent_params]] entries can be appended here when
-# running parameter sweeps. The temperature sweep was removed
-# because EX std across temps 0.0-0.3 measured under 0.04 in the
-# v1 benchmark, so the extra cost was not buying signal.
+[[model_agent_params]]
+model = "qwen/qwen3-14b"
+label = "default"
+temperature = 0.6
+top_p = 0.95
+top_k = 20
 
+[[model_agent_params]]
+model = "qwen/qwen3-coder-30b"
+label = "default"
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+repetition_penalty = 1.05
+
+[[model_agent_params]]
+model = "google/gemma-4-26b-a4b"
+label = "default"
+temperature = 1.0
+top_p = 0.95
+top_k = 64
+
+[[model_agent_params]]
+model = "google/gemma-4-e2b"
+label = "default"
+temperature = 1.0
+top_p = 0.95
+top_k = 64
+
+[[model_agent_params]]
+model = "gpt-oss:20b"
+label = "default"
+temperature = 1.0
+top_p = 1.0
+top_k = 0
+
+[[model_agent_params]]
+model = "ministral-3:14b"
+label = "default"
+temperature = 0.7
+top_p = 0.95
+
+[[model_agent_params]]
+model = "zai-org/glm-4.7-flash"
+label = "default"
+temperature = 0.7
+top_p = 1.0
 

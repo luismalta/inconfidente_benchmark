@@ -2,7 +2,7 @@
 
 The merge_results.py / analyze_results.py scripts must still
 load old report files even after the runner started writing new
-fields (component_f1_overall, row_f1, test_suite_match, ves).
+fields (component_f1_overall, row_f1, ves).
 """
 
 import json

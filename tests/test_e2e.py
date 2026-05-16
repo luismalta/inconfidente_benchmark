@@ -59,15 +59,6 @@ def test_full_pipeline_produces_complete_report():
             "difficulty": "hard",
             "input": "Q3",
             "gold_sql": "SELECT v FROM t",
-            "test_suite": [
-                {
-                    "name": "smoke",
-                    "setup_sql": [
-                        "CREATE TABLE t (v INTEGER); "
-                        "INSERT INTO t VALUES (1);"
-                    ],
-                }
-            ],
         },
     ]
     benchmark = TextToSQLBenchmark(
@@ -96,8 +87,6 @@ def test_full_pipeline_produces_complete_report():
         "execution_accuracy_score",
         "component_f1_score",
         "row_f1_score",
-        "test_suite_accuracy_score",
-        "test_suite_n_eligible",
         "ves_score",
     ):
         assert key in metrics
@@ -112,7 +101,6 @@ def test_full_pipeline_produces_complete_report():
             "level", "exact_match", "execution_match",
             "component_f1_overall",
             "component_f1_breakdown", "row_f1",
-            "test_suite_match", "test_suite_per_fixture",
             "gold_execution_time_s",
             "generated_execution_time_s", "ves",
         ):

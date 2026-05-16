@@ -18,8 +18,6 @@ _REPORT = {
         "execution_accuracy_score": 0.7,
         "component_f1_score": 0.6,
         "row_f1_score": 0.65,
-        "test_suite_accuracy_score": 0.8,
-        "test_suite_n_eligible": 2,
         "ves_score": 1.1,
         "total_cases": 4,
         "metrics_by_level": {
