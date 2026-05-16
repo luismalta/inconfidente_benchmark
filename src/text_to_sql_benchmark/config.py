@@ -29,6 +29,7 @@ class BenchmarkConfig:
     save_log: bool
     db: DBConfig
     agent_params: list[dict]
+    model_agent_params: list[dict]
 
 
 def load_config(
@@ -54,6 +55,7 @@ def load_config(
     agent_params = toml_data.get(
         "agent_params", [{}]
     )
+    model_agent_params = toml_data.get("model_agent_params", [])
 
     db_config = DBConfig(
         user=os.getenv("DB_USER", "postgres"),
@@ -80,6 +82,7 @@ def load_config(
         save_log=reporting.get("save_log", False),
         db=db_config,
         agent_params=agent_params,
+        model_agent_params=model_agent_params,
     )
 
 

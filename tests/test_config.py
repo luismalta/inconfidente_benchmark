@@ -51,6 +51,81 @@ print_summary = true
 
         Path(tmp_path).unlink()
 
+    def test_load_model_agent_params(self):
+        toml_content = b"""
+[benchmark]
+dataset = "data/test.json"
+results_dir = "out"
+max_cases = 0
+
+[models]
+list = ["model-a"]
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = false
+print_summary = true
+
+[[agent_params]]
+label = "temp0.0"
+temperature = 0.0
+
+[[model_agent_params]]
+model = "model-a"
+label = "temp0.0"
+think_budget = 512
+"""
+        with tempfile.NamedTemporaryFile(
+            suffix=".toml", delete=False
+        ) as f:
+            f.write(toml_content)
+            tmp_path = f.name
+
+        config = load_config(
+            config_path=tmp_path,
+            env_path="nonexistent.env",
+        )
+
+        assert config.model_agent_params == [
+            {"model": "model-a", "label": "temp0.0", "think_budget": 512}
+        ]
+
+        Path(tmp_path).unlink()
+
+    def test_load_config_without_model_agent_params_defaults_empty(self):
+        toml_content = b"""
+[benchmark]
+dataset = "data/test.json"
+results_dir = "out"
+max_cases = 0
+
+[models]
+list = ["model-a"]
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = false
+print_summary = true
+"""
+        with tempfile.NamedTemporaryFile(
+            suffix=".toml", delete=False
+        ) as f:
+            f.write(toml_content)
+            tmp_path = f.name
+
+        config = load_config(
+            config_path=tmp_path,
+            env_path="nonexistent.env",
+        )
+
+        assert config.model_agent_params == []
+
+        Path(tmp_path).unlink()
+
 
 class TestResolveAgentParams:
 
