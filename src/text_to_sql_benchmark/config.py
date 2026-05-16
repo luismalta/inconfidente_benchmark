@@ -98,14 +98,20 @@ def resolve_agent_params(
     Override entries whose label is absent from the global list are
     appended as new param sets exclusive to this model.
     """
-    overrides = {
-        o["label"]: {
+    overrides: dict[str, dict] = {}
+    for i, o in enumerate(model_overrides):
+        if o.get("model") != model:
+            continue
+        label = o.get("label")
+        if label is None:
+            raise ValueError(
+                f"model_agent_params entry #{i} for model "
+                f"'{model}' is missing the required 'label' field."
+            )
+        overrides[label] = {
             k: v for k, v in o.items()
             if k not in ("model", "label")
         }
-        for o in model_overrides
-        if o.get("model") == model
-    }
     result = []
     global_labels: set[str] = set()
     for p in global_params:

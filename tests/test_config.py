@@ -222,3 +222,9 @@ class TestResolveAgentParams:
         t3 = next(r for r in result if r["label"] == "temp0.3")
         assert t0["num_ctx"] == 8192
         assert "num_ctx" not in t3
+
+    def test_override_missing_label_raises_value_error(self):
+        global_params = [{"label": "temp0.0", "temperature": 0.0}]
+        overrides = [{"model": "gemma", "temperature": 0.6}]  # no label
+        with pytest.raises(ValueError, match="missing the required 'label'"):
+            resolve_agent_params("gemma", global_params, overrides)
