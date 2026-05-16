@@ -86,6 +86,7 @@ def cmd_run(args):
         models=models,
         agent_classes=agent_classes,
         agent_params=config.agent_params,
+        model_agent_params=config.model_agent_params,
     )
 
     benchmark.run(max_cases=max_cases)
@@ -166,10 +167,6 @@ def cmd_analyze(args):
                 "component_f1_breakdown", {}
             ),
             row_f1=r.get("row_f1", 0.0),
-            test_suite_match=r.get("test_suite_match"),
-            test_suite_per_fixture=r.get(
-                "test_suite_per_fixture", []
-            ),
             gold_execution_time_s=r.get(
                 "gold_execution_time_s", 0.0
             ),
