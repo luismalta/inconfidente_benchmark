@@ -1,0 +1,545 @@
+{
+  "benchmark_metadata": {
+    "name": "Inconfidente Text-to-SQL Benchmark (30 questions)",
+    "version": "1.0",
+    "total_questions": 30,
+    "distribution": {
+      "easy": 10,
+      "medium": 10,
+      "advanced": 10
+    },
+    "database": "inconfidente",
+    "tables": [
+      "detalhes_despesa",
+      "fatura_despesa",
+      "item_despesa",
+      "receita"
+    ],
+    "description": "Benchmark para avaliação de agentes text-to-SQL no domínio de finanças públicas municipais da região do Campo das Vertentes, Minas Gerais."
+  },
+  "benchmark_questions": [
+    {
+      "id": "E1",
+      "difficulty": "easy",
+      "input": "Quantas receitas foram registradas no município de Tiradentes?",
+      "gold_sql": "SELECT COUNT(*) as total_receitas\nFROM public.receita\nWHERE municipio = 'Tiradentes';",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE"
+      ],
+      "tables": [
+        "receita"
+      ]
+    },
+    {
+      "id": "E2",
+      "difficulty": "easy",
+      "input": "Qual foi o menor valor de receita registrado no sistema?",
+      "gold_sql": "SELECT MIN(valor) as menor_receita\nFROM public.receita;",
+      "sql_components": [
+        "SELECT",
+        "MIN"
+      ],
+      "tables": [
+        "receita"
+      ]
+    },
+    {
+      "id": "E3",
+      "difficulty": "easy",
+      "input": "Qual foi a data de empenho mais recente registrada?",
+      "gold_sql": "SELECT MAX(data_empenho) as data_mais_recente\nFROM public.detalhes_despesa;",
+      "sql_components": [
+        "SELECT",
+        "MAX"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "E4",
+      "difficulty": "easy",
+      "input": "Quantos municípios distintos possuem despesas registradas?",
+      "gold_sql": "SELECT COUNT(DISTINCT municipio) as total_municipios\nFROM public.detalhes_despesa;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "DISTINCT"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "E5",
+      "difficulty": "easy",
+      "input": "Qual é o valor médio das receitas?",
+      "gold_sql": "SELECT AVG(valor) as media_receita\nFROM public.receita;",
+      "sql_components": [
+        "SELECT",
+        "AVG"
+      ],
+      "tables": [
+        "receita"
+      ]
+    },
+    {
+      "id": "E6",
+      "difficulty": "easy",
+      "input": "Quantos itens de despesa estão registrados para o município de São João del Rei?",
+      "gold_sql": "SELECT COUNT(*) as total_itens\nFROM public.item_despesa\nWHERE municipio = 'São João del Rei';",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE"
+      ],
+      "tables": [
+        "item_despesa"
+      ]
+    },
+    {
+      "id": "E7",
+      "difficulty": "easy",
+      "input": "Qual é o valor total de todas as receitas registradas no sistema?",
+      "gold_sql": "SELECT SUM(valor) as valor_total_receitas\nFROM public.receita;",
+      "sql_components": [
+        "SELECT",
+        "SUM"
+      ],
+      "tables": [
+        "receita"
+      ]
+    },
+    {
+      "id": "E8",
+      "difficulty": "easy",
+      "input": "Quantas despesas possuem data de liquidação preenchida?",
+      "gold_sql": "SELECT COUNT(*) as total_despesas_liquidadas\nFROM public.detalhes_despesa\nWHERE data_liquidacao IS NOT NULL;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "IS NOT NULL"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "E9",
+      "difficulty": "easy",
+      "input": "Qual o número e valor da maior despesa registrada no município de Prados?",
+      "gold_sql": "SELECT numero, valor\nFROM public.detalhes_despesa\nWHERE municipio = 'Prados'\nORDER BY valor DESC\nLIMIT 1;",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "E10",
+      "difficulty": "easy",
+      "input": "Quantas despesas do tipo estimativo existem?",
+      "gold_sql": "SELECT COUNT(*) as total_despesas_estimativa\nFROM public.detalhes_despesa\nWHERE tipo LIKE '%Estimativo%';",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "LIKE"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "M1",
+      "difficulty": "medium",
+      "input": "Quais são os 5 municípios com maior número de receitas registradas?",
+      "gold_sql": "SELECT municipio, COUNT(*) as total_receitas\nFROM public.receita\nGROUP BY municipio\nORDER BY total_receitas DESC\nLIMIT 5;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "tables": [
+        "receita"
+      ]
+    },
+    {
+      "id": "M2",
+      "difficulty": "medium",
+      "input": "Qual o valor total de despesas por função no município de Tiradentes, ordenado por valor?",
+      "gold_sql": "SELECT funcao, SUM(valor) as valor_total\nFROM public.detalhes_despesa\nWHERE municipio = 'Tiradentes'\nGROUP BY funcao\nORDER BY valor_total DESC\nLIMIT 5;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "M3",
+      "difficulty": "medium",
+      "input": "Qual o valor médio de despesas por ano?",
+      "gold_sql": "SELECT ano, AVG(valor) as valor_medio\nFROM public.detalhes_despesa\nGROUP BY ano\nORDER BY ano;",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "GROUP BY",
+        "ORDER BY"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "M4",
+      "difficulty": "medium",
+      "input": "Quantas notas fiscais foram emitidas por município, apenas para municípios com mais de 1000 notas?",
+      "gold_sql": "SELECT municipio, COUNT(*) as total_notas\nFROM public.fatura_despesa\nGROUP BY municipio\nHAVING COUNT(*) > 1000\nORDER BY total_notas DESC;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY"
+      ],
+      "tables": [
+        "fatura_despesa"
+      ]
+    },
+    {
+      "id": "M5",
+      "difficulty": "medium",
+      "input": "Quais beneficiários receberam recursos de 5 ou mais municípios distintos?",
+      "gold_sql": "SELECT beneficiario, COUNT(DISTINCT municipio) as qtd_municipios\nFROM public.detalhes_despesa\nGROUP BY beneficiario\nHAVING COUNT(DISTINCT municipio) >= 5\nORDER BY qtd_municipios DESC\nLIMIT 10;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT",
+        "DISTINCT"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "M6",
+      "difficulty": "medium",
+      "input": "Qual o total de receitas e deduções (valores negativos) no ano de 2024?",
+      "gold_sql": "SELECT \n    EXTRACT(YEAR FROM data) as ano,\n    SUM(CASE WHEN valor > 0 THEN valor ELSE 0 END) as receitas,\n    SUM(CASE WHEN valor < 0 THEN ABS(valor) ELSE 0 END) as deducoes\nFROM public.receita\nWHERE EXTRACT(YEAR FROM data) = 2024\nGROUP BY ano;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "EXTRACT",
+        "CASE",
+        "ABS"
+      ],
+      "tables": [
+        "receita"
+      ]
+    },
+    {
+      "id": "M7",
+      "difficulty": "medium",
+      "input": "Para cada município em 2025, mostre o total de despesas e o total de notas fiscais associadas.",
+      "gold_sql": "SELECT \n    ed.municipio,\n    COUNT(DISTINCT ed.numero) as total_despesas,\n    COUNT(DISTINCT fd.surrogate_key) as total_notas_fiscais\nFROM public.detalhes_despesa ed\nLEFT JOIN public.fatura_despesa fd \n    ON ed.numero = fd.numero_despesa AND ed.ano = fd.ano_despesa\nWHERE ed.ano = '2025'\nGROUP BY ed.municipio\nORDER BY total_despesas DESC\nLIMIT 10;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "JOIN",
+        "LEFT JOIN",
+        "DISTINCT",
+        "AND"
+      ],
+      "tables": [
+        "detalhes_despesa",
+        "fatura_despesa"
+      ]
+    },
+    {
+      "id": "M8",
+      "difficulty": "medium",
+      "input": "Quantos beneficiários distintos existem por ano e qual o ticket médio?",
+      "gold_sql": "SELECT \n    ano,\n    COUNT(DISTINCT beneficiario) as beneficiarios_unicos,\n    AVG(valor) as ticket_medio\nFROM public.detalhes_despesa\nGROUP BY ano\nORDER BY ano;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "AVG",
+        "GROUP BY",
+        "ORDER BY",
+        "DISTINCT"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "M9",
+      "difficulty": "medium",
+      "input": "Classifique as despesas por velocidade de liquidação e mostre a quantidade e valor médio de cada categoria.",
+      "gold_sql": "SELECT \n    CASE \n        WHEN data_liquidacao - data_empenho <= 30 THEN 'Rápida'\n        WHEN data_liquidacao - data_empenho BETWEEN 31 AND 90 THEN 'Normal'\n        ELSE 'Lenta'\n    END as velocidade_liquidacao,\n    COUNT(*) as quantidade,\n    AVG(valor) as valor_medio\nFROM public.detalhes_despesa\nWHERE data_empenho IS NOT NULL AND data_liquidacao IS NOT NULL\nGROUP BY velocidade_liquidacao\nORDER BY quantidade DESC;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "AVG",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "CASE",
+        "IS NOT NULL",
+        "AND"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "M10",
+      "difficulty": "medium",
+      "input": "Quantos itens de despesa foram registrados para o município de Carrancas?",
+      "gold_sql": "SELECT COUNT(*) as total_itens_carrancas\nFROM public.item_despesa\nWHERE municipio = 'Carrancas';",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE"
+      ],
+      "tables": [
+        "item_despesa"
+      ]
+    },
+    {
+      "id": "A1",
+      "difficulty": "advanced",
+      "input": "Para cada município, identifique o beneficiário que recebeu o maior valor total e mostre os 10 primeiros.",
+      "gold_sql": "SELECT municipio, beneficiario, total_recebido\nFROM (\n    SELECT \n        municipio,\n        beneficiario,\n        SUM(valor) as total_recebido,\n        ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY SUM(valor) DESC) as rank\n    FROM public.detalhes_despesa\n    GROUP BY municipio, beneficiario\n) ranked\nWHERE rank = 1\nORDER BY total_recebido DESC\nLIMIT 10;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "ROW_NUMBER",
+        "RANK",
+        "OVER",
+        "PARTITION BY",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A2",
+      "difficulty": "advanced",
+      "input": "Mostre os 3 maiores beneficiários de cada ano (2024 e 2025) em termos de valor total recebido.",
+      "gold_sql": "SELECT ano, beneficiario, total_despesas\nFROM (\n    SELECT \n        ano,\n        beneficiario,\n        SUM(valor) as total_despesas,\n        RANK() OVER (PARTITION BY ano ORDER BY SUM(valor) DESC) as ranking\n    FROM public.detalhes_despesa\n    WHERE ano IN ('2024', '2025')\n    GROUP BY ano, beneficiario\n) ranked_beneficiarios\nWHERE ranking <= 3\nORDER BY ano, ranking;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "RANK",
+        "OVER",
+        "PARTITION BY",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A3",
+      "difficulty": "advanced",
+      "input": "Identifique municípios cujo total de despesas está acima de 1.5 desvios padrão da média.",
+      "gold_sql": "SELECT \n    municipio,\n    total_despesas,\n    (total_despesas - media_geral) / NULLIF(desvio_padrao, 0) as z_score\nFROM (\n    SELECT \n        municipio,\n        SUM(valor) as total_despesas,\n        AVG(SUM(valor)) OVER () as media_geral,\n        STDDEV(SUM(valor)) OVER () as desvio_padrao\n    FROM public.detalhes_despesa\n    GROUP BY municipio\n) stats\nWHERE ABS((total_despesas - media_geral) / NULLIF(desvio_padrao, 0)) > 1.5\nORDER BY z_score DESC;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "AVG",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "NULLIF",
+        "STDDEV",
+        "ABS",
+        "OVER",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A4",
+      "difficulty": "advanced",
+      "input": "Liste as despesas que possuem valor superior a 10 vezes a média do município, mostrando quantidade de itens.",
+      "gold_sql": "SELECT \n    ed.numero,\n    ed.ano,\n    ed.municipio,\n    ed.valor,\n    (\n        SELECT COUNT(*)\n        FROM public.item_despesa id\n        WHERE id.numero_despesa = ed.numero \n            AND id.ano_despesa = ed.ano\n    ) as qtd_itens\nFROM public.detalhes_despesa ed\nWHERE ed.valor > (\n    SELECT AVG(valor) * 10\n    FROM public.detalhes_despesa\n    WHERE municipio = ed.municipio\n)\nORDER BY ed.valor DESC\nLIMIT 20;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "AVG",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "AND",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa",
+        "item_despesa"
+      ]
+    },
+    {
+      "id": "A5",
+      "difficulty": "advanced",
+      "input": "Quantos beneficiários são responsáveis por 80% do valor total das despesas em 2025 (Princípio de Pareto)?",
+      "gold_sql": "WITH total_gasto AS (\n    SELECT SUM(valor) as total FROM public.detalhes_despesa WHERE ano = '2025'\n),\nacumulado AS (\n    SELECT \n        beneficiario,\n        SUM(valor) as valor_beneficiario,\n        SUM(SUM(valor)) OVER (ORDER BY SUM(valor) DESC) as acumulado\n    FROM public.detalhes_despesa\n    WHERE ano = '2025'\n    GROUP BY beneficiario\n)\nSELECT COUNT(*) as qtd_beneficiarios_80pct\nFROM acumulado, total_gasto\nWHERE (acumulado / total) <= 0.80;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "OVER",
+        "CTE",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A6",
+      "difficulty": "advanced",
+      "input": "Mostre a variação mensal de despesas (valor e diferença em relação ao mês anterior) para Tiradentes, São João del Rei e Prados em 2025.",
+      "gold_sql": "WITH despesas_por_mes AS (\n    SELECT \n        municipio,\n        EXTRACT(MONTH FROM data_empenho) as mes,\n        SUM(valor) as valor_mensal\n    FROM public.detalhes_despesa\n    WHERE ano = '2025' AND data_empenho IS NOT NULL\n    GROUP BY municipio, mes\n)\nSELECT \n    municipio,\n    mes,\n    valor_mensal,\n    valor_mensal - LAG(valor_mensal) OVER (PARTITION BY municipio ORDER BY mes) as variacao\nFROM despesas_por_mes\nWHERE municipio IN ('Tiradentes', 'São João del Rei', 'Prados')\nORDER BY municipio, mes;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "EXTRACT",
+        "IS NOT NULL",
+        "LAG",
+        "OVER",
+        "PARTITION BY",
+        "CTE",
+        "AND",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A7",
+      "difficulty": "advanced",
+      "input": "Quais categorias econômicas têm valor total superior à média de todas as categorias?",
+      "gold_sql": "WITH despesas_categoria AS (\n    SELECT \n        categoria_economica,\n        COUNT(*) as total_despesas,\n        SUM(valor) as valor_total,\n        AVG(valor) as valor_medio\n    FROM public.detalhes_despesa\n    WHERE categoria_economica IS NOT NULL\n    GROUP BY categoria_economica\n)\nSELECT *\nFROM despesas_categoria\nWHERE valor_total > (\n    SELECT AVG(valor_total) FROM despesas_categoria\n)\nORDER BY valor_total DESC;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "SUM",
+        "AVG",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "IS NOT NULL",
+        "CTE",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A8",
+      "difficulty": "advanced",
+      "input": "Identifique municípios em 2025 onde as despesas superam as receitas do mesmo ano.",
+      "gold_sql": "SELECT \n    ed.municipio,\n    SUM(ed.valor) as valor_despesas,\n    (\n        SELECT SUM(valor)\n        FROM public.receita r\n        WHERE r.municipio = ed.municipio\n            AND EXTRACT(YEAR FROM r.data) = 2025\n    ) as valor_receitas\nFROM public.detalhes_despesa ed\nWHERE ed.ano = '2025'\nGROUP BY ed.municipio\nHAVING SUM(ed.valor) > (\n    SELECT SUM(valor)\n    FROM public.receita r\n    WHERE r.municipio = ed.municipio\n        AND EXTRACT(YEAR FROM r.data) = 2025\n)\nORDER BY valor_despesas DESC;",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "EXTRACT",
+        "AND",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa",
+        "receita"
+      ]
+    },
+    {
+      "id": "A9",
+      "difficulty": "advanced",
+      "input": "Liste beneficiários de São João del Rei que receberam recursos de 5 ou mais funções diferentes em 2025.",
+      "gold_sql": "SELECT \n    beneficiario,\n    COUNT(DISTINCT funcao) as funcoes_diferentes\nFROM public.detalhes_despesa\nWHERE ano = '2025' AND municipio = 'São João del Rei'\nGROUP BY beneficiario\nHAVING COUNT(DISTINCT funcao) >= 5\nORDER BY funcoes_diferentes DESC\nLIMIT 10;",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT",
+        "DISTINCT",
+        "AND"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    },
+    {
+      "id": "A10",
+      "difficulty": "advanced",
+      "input": "Para cada município, mostre as 2 maiores despesas individuais de 2025 que sejam pelo menos 5 vezes a média do município.",
+      "gold_sql": "WITH ranking_valores AS (\n    SELECT \n        municipio,\n        numero,\n        ano,\n        valor,\n        RANK() OVER (PARTITION BY municipio ORDER BY valor DESC) as ranking\n    FROM public.detalhes_despesa\n    WHERE ano = '2025'\n)\nSELECT \n    rv.municipio,\n    rv.numero,\n    rv.ano,\n    rv.valor,\n    rv.ranking\nFROM ranking_valores rv\nWHERE rv.ranking <= 2\n    AND rv.valor > (\n        SELECT AVG(valor) * 5\n        FROM public.detalhes_despesa\n        WHERE municipio = rv.municipio AND ano = '2025'\n    )\nORDER BY rv.municipio, rv.ranking;",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "WHERE",
+        "ORDER BY",
+        "RANK",
+        "OVER",
+        "PARTITION BY",
+        "CTE",
+        "AND",
+        "subquery"
+      ],
+      "tables": [
+        "detalhes_despesa"
+      ]
+    }
+  ]
+}
