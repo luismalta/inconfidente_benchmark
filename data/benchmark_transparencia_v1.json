@@ -1,0 +1,3938 @@
+{
+  "benchmark_metadata": {
+    "name": "transparencia_v1",
+    "version": "1.0.0",
+    "database": "transparencia",
+    "total_questions": 100,
+    "distribution": {
+      "easy": 33,
+      "medium": 34,
+      "hard": 33
+    },
+    "personas_distribution": {
+      "cidadao": 25,
+      "jornalista": 27,
+      "gestor": 25,
+      "auditor": 23
+    },
+    "tables": [
+      "dim_contrato",
+      "dim_empenho_subempenho",
+      "dim_item_despesa",
+      "dim_item_licitacao",
+      "dim_nota_fiscal",
+      "dim_unidade_gestora",
+      "fato_despesa",
+      "fato_lancamento",
+      "fato_licitacao",
+      "fato_orcamento_despesa",
+      "fato_orcamento_receita",
+      "fato_receita"
+    ],
+    "description": "Benchmark text-to-SQL para o banco transparencia (27 municípios de Minas Gerais, exercício 2025). Star schema fato/dim."
+  },
+  "benchmark_questions": [
+    {
+      "id": "E1",
+      "difficulty": "easy",
+      "input": "Qual o valor total empenhado em despesas no exercício de 2025 em São João del Rei?",
+      "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE municipio = 'São João del Rei' AND exercicio = 2025",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao",
+        "filtro_municipio"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E2",
+      "difficulty": "easy",
+      "input": "Liste os 10 municípios com maior total de despesas em 2025.",
+      "gold_sql": "SELECT municipio, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio ORDER BY total DESC, municipio ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking",
+        "agregacao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E3",
+      "difficulty": "easy",
+      "input": "Quantos empenhos foram registrados em fato_despesa em 2025?",
+      "gold_sql": "SELECT COUNT(*) AS total FROM fato_despesa WHERE exercicio = 2025",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "contagem"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E4",
+      "difficulty": "easy",
+      "input": "Mostre o valor médio dos empenhos cadastrados em fato_despesa.",
+      "gold_sql": "SELECT AVG(valor) AS valor_medio FROM fato_despesa",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "valor_medio"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "avg"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E5",
+      "difficulty": "easy",
+      "input": "Quais são os 5 maiores empenhos individuais registrados em 2025?",
+      "gold_sql": "SELECT id, municipio, valor FROM fato_despesa WHERE exercicio = 2025 ORDER BY valor DESC, id ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "id",
+          "municipio",
+          "valor"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E6",
+      "difficulty": "easy",
+      "input": "Liste os tipos de empenho distintos e quantos registros há em cada tipo.",
+      "gold_sql": "SELECT tipo, COUNT(*) AS qtd FROM fato_despesa GROUP BY tipo ORDER BY qtd DESC, tipo ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "tipo",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao",
+        "distintos"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "count",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E7",
+      "difficulty": "easy",
+      "input": "Quanto Carandaí empenhou em despesas da função 04 - ADMINISTRAÇÃO em 2025?",
+      "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE municipio = 'Carandaí' AND funcao = '04 - ADMINISTRAÇÃO' AND exercicio = 2025",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "filtro_municipio",
+        "filtro_funcao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E8",
+      "difficulty": "easy",
+      "input": "Qual foi a receita total arrecadada por São João del Rei em 2025?",
+      "gold_sql": "SELECT SUM(valor) AS total FROM fato_receita WHERE municipio = 'São João del Rei' AND exercicio = 2025",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao",
+        "filtro_municipio"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E9",
+      "difficulty": "easy",
+      "input": "Liste os 5 municípios com maior receita arrecadada em 2025.",
+      "gold_sql": "SELECT municipio, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY municipio ORDER BY total DESC, municipio ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E10",
+      "difficulty": "easy",
+      "input": "Quantos lançamentos de receita existem com valor negativo (estornos)?",
+      "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_receita WHERE valor < 0",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "gestor",
+      "tags": [
+        "estornos",
+        "data_quality"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E11",
+      "difficulty": "easy",
+      "input": "Quanto foi arrecadado por tipo de minuta?",
+      "gold_sql": "SELECT tipo_de_minuta, SUM(valor) AS total FROM fato_receita GROUP BY tipo_de_minuta ORDER BY total DESC, tipo_de_minuta ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "tipo_de_minuta",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E12",
+      "difficulty": "easy",
+      "input": "Quantas licitações foram abertas em cada modalidade?",
+      "gold_sql": "SELECT modalidade, COUNT(*) AS qtd FROM fato_licitacao GROUP BY modalidade ORDER BY qtd DESC, modalidade ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "modalidade",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E13",
+      "difficulty": "easy",
+      "input": "Liste as 10 licitações de maior valor em 2025.",
+      "gold_sql": "SELECT id, municipio, valor, modalidade FROM fato_licitacao WHERE exercicio = 2025 AND valor IS NOT NULL ORDER BY valor DESC, id ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "id",
+          "municipio",
+          "valor",
+          "modalidade"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "where",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E14",
+      "difficulty": "easy",
+      "input": "Quantas licitações estão com situação 'Finalizado'?",
+      "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_licitacao WHERE situacao = 'Finalizado'",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "status"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E15",
+      "difficulty": "easy",
+      "input": "Qual o valor médio das licitações na modalidade Pregão?",
+      "gold_sql": "SELECT AVG(valor) AS valor_medio FROM fato_licitacao WHERE modalidade = 'Pregão'",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "valor_medio"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "avg",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E16",
+      "difficulty": "easy",
+      "input": "Qual o total de depósitos registrados em fato_lancamento em 2025?",
+      "gold_sql": "SELECT SUM(deposito) AS total FROM fato_lancamento WHERE exercicio = 2025",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_lancamento"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E17",
+      "difficulty": "easy",
+      "input": "Liste os 5 municípios com maior valor retirado (saídas de caixa) em 2025.",
+      "gold_sql": "SELECT municipio, SUM(retirada) AS total FROM fato_lancamento WHERE exercicio = 2025 GROUP BY municipio ORDER BY total DESC, municipio ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_lancamento"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E18",
+      "difficulty": "easy",
+      "input": "Quantos lançamentos não possuem código de receita/despesa preenchido?",
+      "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_lancamento WHERE receita_ou_despesa = ''",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_lancamento"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "data_quality"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where"
+      ],
+      "notes": "data_quality: receita_ou_despesa armazena código numérico ou string vazia"
+    },
+    {
+      "id": "E19",
+      "difficulty": "easy",
+      "input": "Qual o valor total orçado para despesas em 2025 por município? Liste os 5 maiores.",
+      "gold_sql": "SELECT municipio, SUM(valor_orcado) AS total FROM fato_orcamento_despesa WHERE exercicio = 2025 GROUP BY municipio ORDER BY total DESC, municipio ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "orcamento",
+        "ranking"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E20",
+      "difficulty": "easy",
+      "input": "Liste todas as fichas orçamentárias com saldo atual negativo (over-execution).",
+      "gold_sql": "SELECT municipio, ficha, saldo_atual FROM fato_orcamento_despesa WHERE saldo_atual < 0 ORDER BY saldo_atual ASC, municipio ASC, ficha ASC",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "ficha",
+          "saldo_atual"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "data_quality",
+        "orcamento"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "where",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E21",
+      "difficulty": "easy",
+      "input": "Qual o valor médio suplementado/anulado por ficha orçamentária?",
+      "gold_sql": "SELECT AVG(valor_suplementado_ou_anulado) AS media FROM fato_orcamento_despesa",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "media"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao",
+        "orcamento"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "avg"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E22",
+      "difficulty": "easy",
+      "input": "Qual o valor total da receita orçada (contas analíticas) em 2025?",
+      "gold_sql": "SELECT SUM(valor) AS total FROM fato_orcamento_receita WHERE exercicio = 2025 AND tipo_de_conta = 'Analítica'",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "gestor",
+      "tags": [
+        "orcamento"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E23",
+      "difficulty": "easy",
+      "input": "Quantas contas de receita orçada possuem valor negativo (redução)?",
+      "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_orcamento_receita WHERE valor < 0",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "data_quality"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E24",
+      "difficulty": "easy",
+      "input": "Liste os 10 contratos de maior valor global.",
+      "gold_sql": "SELECT fato_licitacao_id, seq, contratado, valor_global FROM dim_contrato ORDER BY valor_global DESC, fato_licitacao_id ASC, seq ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_licitacao_id",
+          "seq",
+          "contratado",
+          "valor_global"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E25",
+      "difficulty": "easy",
+      "input": "Quantos contratos foram assinados no ano de 2025?",
+      "gold_sql": "SELECT COUNT(*) AS qtd FROM dim_contrato WHERE EXTRACT(YEAR FROM data_assinatura) = 2025",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "auditor",
+      "tags": [
+        "contagem"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where",
+        "extract"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E26",
+      "difficulty": "easy",
+      "input": "Liste os 5 contratados com maior número de contratos.",
+      "gold_sql": "SELECT contratado, COUNT(*) AS qtd FROM dim_contrato GROUP BY contratado ORDER BY qtd DESC, contratado ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "contratado",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "count",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E27",
+      "difficulty": "easy",
+      "input": "Qual o valor total pago (valor_pago) considerando todos os subempenhos?",
+      "gold_sql": "SELECT SUM(valor_pago) AS total FROM dim_empenho_subempenho",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E28",
+      "difficulty": "easy",
+      "input": "Quantos subempenhos existem por tipo?",
+      "gold_sql": "SELECT tipo, COUNT(*) AS qtd FROM dim_empenho_subempenho GROUP BY tipo ORDER BY qtd DESC, tipo ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "tipo",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E29",
+      "difficulty": "easy",
+      "input": "Liste os 10 subempenhos de maior valor liquidado.",
+      "gold_sql": "SELECT fato_despesa_id, seq, credor, valor_liquidado FROM dim_empenho_subempenho WHERE valor_liquidado IS NOT NULL ORDER BY valor_liquidado DESC, fato_despesa_id ASC, seq ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_despesa_id",
+          "seq",
+          "credor",
+          "valor_liquidado"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "where",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E30",
+      "difficulty": "easy",
+      "input": "Liste os 10 itens de despesa com maior valor total.",
+      "gold_sql": "SELECT fato_despesa_id, seq, especificacao, total FROM dim_item_despesa ORDER BY total DESC NULLS LAST, fato_despesa_id ASC, seq ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_despesa_id",
+          "seq",
+          "especificacao",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E31",
+      "difficulty": "easy",
+      "input": "Qual a quantidade média de itens por valor unitário acima de 1000 reais?",
+      "gold_sql": "SELECT AVG(quantidade) AS media FROM dim_item_despesa WHERE valor_unitario > 1000",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "media"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "irrelevant"
+      },
+      "persona": "gestor",
+      "tags": [
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "avg",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E32",
+      "difficulty": "easy",
+      "input": "Liste os 5 produtos mais frequentes em itens de licitação.",
+      "gold_sql": "SELECT produto, COUNT(*) AS qtd FROM dim_item_licitacao GROUP BY produto ORDER BY qtd DESC, produto ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "produto",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "count",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "E33",
+      "difficulty": "easy",
+      "input": "Liste todas as unidades gestoras do município de Resende Costa em 2025.",
+      "gold_sql": "SELECT id, nome FROM dim_unidade_gestora WHERE municipio = 'Resende Costa' AND exercicio = 2025 ORDER BY id ASC",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_unidade_gestora"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "id",
+          "nome"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "lookup"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "where",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M1",
+      "difficulty": "medium",
+      "input": "Qual o total empenhado por unidade gestora em São João del Rei em 2025?",
+      "gold_sql": "SELECT ug.nome, SUM(d.valor) AS total FROM fato_despesa d INNER JOIN dim_unidade_gestora ug ON d.municipio = ug.municipio AND d.exercicio = ug.exercicio AND d.unidade_gestora_id = ug.id WHERE d.municipio = 'São João del Rei' AND d.exercicio = 2025 GROUP BY ug.nome ORDER BY total DESC, ug.nome ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa",
+        "dim_unidade_gestora"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "nome",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "join",
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "inner_join",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M2",
+      "difficulty": "medium",
+      "input": "Mostre o total de despesas por função em Carandaí em 2025, ordenado por valor.",
+      "gold_sql": "SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio = 'Carandaí' AND exercicio = 2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "funcao",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "agregacao",
+        "funcao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M3",
+      "difficulty": "medium",
+      "input": "Quais municípios gastaram mais de 10 milhões em educação (função 12) em 2025?",
+      "gold_sql": "SELECT municipio, SUM(valor) AS total FROM fato_despesa WHERE funcao ILIKE '12 - EDUCA%' AND exercicio = 2025 GROUP BY municipio HAVING SUM(valor) > 10000000 ORDER BY total DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "data_quality",
+        "filtro_funcao",
+        "having"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "having",
+        "ilike",
+        "order_by"
+      ],
+      "notes": "data_quality: usa ILIKE para capturar EDUCAÇÃO e EDUCACAO"
+    },
+    {
+      "id": "M4",
+      "difficulty": "medium",
+      "input": "Qual o total de despesas em saúde por município em 2025, tratando as variantes SAÚDE/SAUDE?",
+      "gold_sql": "SELECT municipio, SUM(valor) AS total FROM fato_despesa WHERE funcao IN ('10 - SAÚDE','10 - SAUDE') AND exercicio = 2025 GROUP BY municipio ORDER BY total DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "data_quality",
+        "filtro_funcao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "where_in",
+        "order_by"
+      ],
+      "notes": "data_quality: trata variantes de acento em funcao"
+    },
+    {
+      "id": "M5",
+      "difficulty": "medium",
+      "input": "Quantos empenhos por mês foram registrados em fato_despesa em 2025?",
+      "gold_sql": "SELECT EXTRACT(MONTH FROM data_do_empenho) AS mes, COUNT(*) AS qtd FROM fato_despesa WHERE exercicio = 2025 AND data_do_empenho IS NOT NULL GROUP BY mes ORDER BY mes ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "mes",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "temporal",
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "extract",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M6",
+      "difficulty": "medium",
+      "input": "Liste os 10 credores com maior valor total empenhado em 2025.",
+      "gold_sql": "SELECT credor, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY credor ORDER BY total DESC, credor ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "credor",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking",
+        "credor"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M7",
+      "difficulty": "medium",
+      "input": "Quanto cada município gastou com a categoria '3.3.90.30.00 - MATERIAL DE CONSUMO' em 2025?",
+      "gold_sql": "SELECT municipio, SUM(valor) AS total FROM fato_despesa WHERE categoria_economica = '3.3.90.30.00 - MATERIAL DE CONSUMO' AND exercicio = 2025 GROUP BY municipio ORDER BY total DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "categoria_economica"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M8",
+      "difficulty": "medium",
+      "input": "Quais credores aparecem em mais de 3 municípios diferentes?",
+      "gold_sql": "SELECT credor, COUNT(DISTINCT municipio) AS n_municipios FROM fato_despesa GROUP BY credor HAVING COUNT(DISTINCT municipio) > 3 ORDER BY n_municipios DESC, credor ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "DISTINCT",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "credor",
+          "n_municipios"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "credor",
+        "having",
+        "count_distinct"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count_distinct",
+        "group_by",
+        "having",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M9",
+      "difficulty": "medium",
+      "input": "Classifique cada empenho como 'PEQUENO', 'MÉDIO' ou 'GRANDE' conforme o valor (<1000, <100000, >=100000) e conte por categoria.",
+      "gold_sql": "SELECT CASE WHEN valor < 1000 THEN 'PEQUENO' WHEN valor < 100000 THEN 'MEDIO' ELSE 'GRANDE' END AS categoria, COUNT(*) AS qtd FROM fato_despesa GROUP BY categoria ORDER BY qtd DESC, categoria ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "categoria",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "case",
+        "agregacao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "case_when",
+        "count",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M10",
+      "difficulty": "medium",
+      "input": "Para cada trimestre de 2025, qual o total de despesas em São João del Rei?",
+      "gold_sql": "SELECT EXTRACT(QUARTER FROM data_do_empenho) AS trimestre, SUM(valor) AS total FROM fato_despesa WHERE municipio = 'São João del Rei' AND exercicio = 2025 AND data_do_empenho IS NOT NULL GROUP BY trimestre ORDER BY trimestre ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "trimestre",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "temporal",
+        "trimestre"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "extract",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M11",
+      "difficulty": "medium",
+      "input": "Liste as 10 origens de receita (nome) com maior arrecadação em 2025.",
+      "gold_sql": "SELECT nome, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY nome ORDER BY total DESC, nome ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "nome",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M12",
+      "difficulty": "medium",
+      "input": "Qual a arrecadação mensal em 2025?",
+      "gold_sql": "SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY mes ORDER BY mes ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "mes",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "temporal"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "extract",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M13",
+      "difficulty": "medium",
+      "input": "Para cada município, qual a maior arrecadação individual registrada?",
+      "gold_sql": "SELECT municipio, MAX(valor) AS maior FROM fato_receita GROUP BY municipio ORDER BY maior DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "MAX",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "maior"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "max"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "max",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M14",
+      "difficulty": "medium",
+      "input": "Qual o valor médio das licitações por modalidade em 2025, considerando apenas modalidades com mais de 50 processos?",
+      "gold_sql": "SELECT modalidade, AVG(valor) AS media, COUNT(*) AS qtd FROM fato_licitacao WHERE exercicio = 2025 GROUP BY modalidade HAVING COUNT(*) > 50 ORDER BY media DESC, modalidade ASC",
+      "sql_components": [
+        "SELECT",
+        "AVG",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "modalidade",
+          "media",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "agregacao",
+        "having"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "avg",
+        "count",
+        "group_by",
+        "having",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M15",
+      "difficulty": "medium",
+      "input": "Para cada município, quantas licitações foram homologadas no primeiro semestre de 2025?",
+      "gold_sql": "SELECT municipio, COUNT(*) AS qtd FROM fato_licitacao WHERE data_homologacao BETWEEN DATE '2025-01-01' AND DATE '2025-06-30' GROUP BY municipio ORDER BY qtd DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "temporal",
+        "between"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "between",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M16",
+      "difficulty": "medium",
+      "input": "Quais licitações finalizadas possuem valor acima de 1 milhão? Liste município, modalidade, objeto e valor.",
+      "gold_sql": "SELECT municipio, modalidade, objeto, valor FROM fato_licitacao WHERE situacao = 'Finalizado' AND valor > 1000000 ORDER BY valor DESC, municipio ASC, id ASC LIMIT 50",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "modalidade",
+          "objeto",
+          "valor"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "filtro",
+        "status"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "where",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M17",
+      "difficulty": "medium",
+      "input": "Quantas licitações de cada modalidade ocorreram por município de São João del Rei e Carandaí?",
+      "gold_sql": "SELECT municipio, modalidade, COUNT(*) AS qtd FROM fato_licitacao WHERE municipio IN ('São João del Rei','Carandaí') GROUP BY municipio, modalidade ORDER BY municipio ASC, qtd DESC, modalidade ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "modalidade",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "filtro",
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where_in",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M18",
+      "difficulty": "medium",
+      "input": "Qual o saldo líquido (depósitos menos retiradas) por município em 2025?",
+      "gold_sql": "SELECT municipio, SUM(deposito) - SUM(retirada) AS saldo_liquido FROM fato_lancamento WHERE exercicio = 2025 GROUP BY municipio ORDER BY saldo_liquido DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_lancamento"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "saldo_liquido"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "agregacao",
+        "saldo"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M19",
+      "difficulty": "medium",
+      "input": "Liste os 10 dias com maior soma de depósitos em 2025.",
+      "gold_sql": "SELECT data, SUM(deposito) AS total FROM fato_lancamento WHERE exercicio = 2025 GROUP BY data ORDER BY total DESC, data ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_lancamento"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "data",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "temporal",
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M20",
+      "difficulty": "medium",
+      "input": "Liste o total de retiradas por descrição (top 10) em São João del Rei em 2025.",
+      "gold_sql": "SELECT descricao, SUM(retirada) AS total FROM fato_lancamento WHERE municipio = 'São João del Rei' AND exercicio = 2025 GROUP BY descricao ORDER BY total DESC, descricao ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_lancamento"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "descricao",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M21",
+      "difficulty": "medium",
+      "input": "Para cada município, qual o total orçado e o total já consumido (orçado - saldo_atual)?",
+      "gold_sql": "SELECT municipio, SUM(valor_atualizado) AS orcado_atualizado, SUM(valor_atualizado - saldo_atual) AS consumido FROM fato_orcamento_despesa WHERE exercicio = 2025 GROUP BY municipio ORDER BY consumido DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "orcado_atualizado",
+          "consumido"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "orcamento",
+        "execucao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M22",
+      "difficulty": "medium",
+      "input": "Liste as 5 funções com maior valor orçado em 2025, normalizando variantes SAÚDE/SAUDE.",
+      "gold_sql": "SELECT SUBSTRING(funcao FROM 1 FOR 4) AS codigo_funcao, SUM(valor_orcado) AS total FROM fato_orcamento_despesa WHERE exercicio = 2025 GROUP BY codigo_funcao ORDER BY total DESC, codigo_funcao ASC LIMIT 5",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "codigo_funcao",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "data_quality",
+        "substring",
+        "orcamento"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "substring",
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": "data_quality: usa SUBSTRING para extrair o código numérico e normalizar variantes acentuadas"
+    },
+    {
+      "id": "M23",
+      "difficulty": "medium",
+      "input": "Quais fichas tiveram suplementação líquida positiva (valor_suplementado_ou_anulado > 0)? Liste as 10 maiores.",
+      "gold_sql": "SELECT municipio, ficha, valor_suplementado_ou_anulado FROM fato_orcamento_despesa WHERE valor_suplementado_ou_anulado > 0 ORDER BY valor_suplementado_ou_anulado DESC, municipio ASC, ficha ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "ficha",
+          "valor_suplementado_ou_anulado"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "orcamento"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "where",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M24",
+      "difficulty": "medium",
+      "input": "Para cada município, qual o total orçado em contas analíticas vs sintéticas?",
+      "gold_sql": "SELECT municipio, tipo_de_conta, SUM(valor) AS total FROM fato_orcamento_receita WHERE exercicio = 2025 GROUP BY municipio, tipo_de_conta ORDER BY municipio ASC, tipo_de_conta ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "tipo_de_conta",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "orcamento"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M25",
+      "difficulty": "medium",
+      "input": "Liste as 10 receitas (nome_receita) com maior valor orçado considerando apenas contas analíticas.",
+      "gold_sql": "SELECT nome_receita, SUM(valor) AS total FROM fato_orcamento_receita WHERE tipo_de_conta = 'Analítica' GROUP BY nome_receita ORDER BY total DESC, nome_receita ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "nome_receita",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking",
+        "orcamento"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M26",
+      "difficulty": "medium",
+      "input": "Liste a soma dos valores globais de contrato por município, juntando dim_contrato com fato_licitacao.",
+      "gold_sql": "SELECT l.municipio, SUM(c.valor_global) AS total FROM dim_contrato c INNER JOIN fato_licitacao l ON c.fato_licitacao_id = l.id GROUP BY l.municipio ORDER BY total DESC, l.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato",
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "join",
+        "agregacao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "inner_join",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M27",
+      "difficulty": "medium",
+      "input": "Quais contratos têm valor_global acima de 1 milhão e foram assinados em 2025?",
+      "gold_sql": "SELECT fato_licitacao_id, seq, contratado, valor_global, data_assinatura FROM dim_contrato WHERE valor_global > 1000000 AND EXTRACT(YEAR FROM data_assinatura) = 2025 ORDER BY valor_global DESC, fato_licitacao_id ASC, seq ASC",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_licitacao_id",
+          "seq",
+          "contratado",
+          "valor_global",
+          "data_assinatura"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "filtro",
+        "ranking"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "where",
+        "extract",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M28",
+      "difficulty": "medium",
+      "input": "Quantos contratos possuem termo aditivo (itens_do_contrato não é array vazio)?",
+      "gold_sql": "SELECT COUNT(*) AS qtd FROM dim_contrato WHERE itens_do_contrato::text <> '[]'",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "irrelevant"
+      },
+      "persona": "gestor",
+      "tags": [
+        "jsonb"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "where"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M29",
+      "difficulty": "medium",
+      "input": "Para cada município, qual o total empenhado vs liquidado vs pago em 2025?",
+      "gold_sql": "SELECT d.municipio, SUM(es.valor_empenhado) AS empenhado, SUM(es.valor_liquidado) AS liquidado, SUM(es.valor_pago) AS pago FROM dim_empenho_subempenho es INNER JOIN fato_despesa d ON es.fato_despesa_id = d.id WHERE d.exercicio = 2025 GROUP BY d.municipio ORDER BY empenhado DESC NULLS LAST, d.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "empenhado",
+          "liquidado",
+          "pago"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "join",
+        "estagios_financeiros"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "inner_join",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M30",
+      "difficulty": "medium",
+      "input": "Liste os 10 credores com maior valor_pago em 2025.",
+      "gold_sql": "SELECT credor, SUM(valor_pago) AS total FROM dim_empenho_subempenho WHERE valor_pago IS NOT NULL GROUP BY credor ORDER BY total DESC, credor ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "credor",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "ranking",
+        "credor"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M31",
+      "difficulty": "medium",
+      "input": "Quantos subempenhos do tipo anulação (AN ou AS) por município?",
+      "gold_sql": "SELECT d.municipio, COUNT(*) AS qtd FROM dim_empenho_subempenho es INNER JOIN fato_despesa d ON es.fato_despesa_id = d.id WHERE es.tipo IN ('AN','AS') GROUP BY d.municipio ORDER BY qtd DESC, d.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "join",
+        "anulacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "inner_join",
+        "where_in",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M32",
+      "difficulty": "medium",
+      "input": "Qual o total de itens de despesa por município em 2025?",
+      "gold_sql": "SELECT d.municipio, SUM(i.total) AS total FROM dim_item_despesa i INNER JOIN fato_despesa d ON i.fato_despesa_id = d.id WHERE d.exercicio = 2025 GROUP BY d.municipio ORDER BY total DESC, d.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_despesa",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "join",
+        "agregacao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "inner_join",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M33",
+      "difficulty": "medium",
+      "input": "Liste as 10 especificações de item mais frequentes em despesas de São João del Rei.",
+      "gold_sql": "SELECT i.especificacao, COUNT(*) AS qtd FROM dim_item_despesa i INNER JOIN fato_despesa d ON i.fato_despesa_id = d.id WHERE d.municipio = 'São João del Rei' GROUP BY i.especificacao ORDER BY qtd DESC, i.especificacao ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_despesa",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "especificacao",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "cidadao",
+      "tags": [
+        "join",
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "count",
+        "inner_join",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "M34",
+      "difficulty": "medium",
+      "input": "Quantas notas fiscais existem por tipo, por município, em 2025?",
+      "gold_sql": "SELECT d.municipio, n.tipo, COUNT(*) AS qtd FROM dim_nota_fiscal n INNER JOIN fato_despesa d ON n.fato_despesa_id = d.id WHERE d.exercicio = 2025 GROUP BY d.municipio, n.tipo ORDER BY d.municipio ASC, n.tipo ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_nota_fiscal",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "tipo",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "join",
+        "nota_fiscal"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "inner_join",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H1",
+      "difficulty": "hard",
+      "input": "Para cada município, liste o maior empenho de 2025 usando ROW_NUMBER.",
+      "gold_sql": "WITH ranked AS (SELECT municipio, id, valor, ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY valor DESC, id ASC) AS rn FROM fato_despesa WHERE exercicio = 2025) SELECT municipio, id, valor FROM ranked WHERE rn = 1 ORDER BY valor DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "id",
+          "valor"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "window",
+        "cte",
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "row_number",
+        "window",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H2",
+      "difficulty": "hard",
+      "input": "Para cada município, qual a posição (RANK) entre os credores por total empenhado? Liste o top 3 de cada município.",
+      "gold_sql": "WITH t AS (SELECT municipio, credor, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio, credor), r AS (SELECT municipio, credor, total, RANK() OVER (PARTITION BY municipio ORDER BY total DESC) AS rk FROM t) SELECT municipio, credor, total, rk FROM r WHERE rk <= 3 ORDER BY municipio ASC, rk ASC, credor ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "credor",
+          "total",
+          "rk"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "window",
+        "cte",
+        "ranking"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "cte",
+        "rank",
+        "window",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H3",
+      "difficulty": "hard",
+      "input": "Compare o total de despesas de cada mês de 2025 em São João del Rei com o mês anterior (variação absoluta) usando LAG.",
+      "gold_sql": "WITH mensal AS (SELECT EXTRACT(MONTH FROM data_do_empenho) AS mes, SUM(valor) AS total FROM fato_despesa WHERE municipio = 'São João del Rei' AND exercicio = 2025 AND data_do_empenho IS NOT NULL GROUP BY mes) SELECT mes, total, total - LAG(total) OVER (ORDER BY mes) AS variacao FROM mensal ORDER BY mes ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "mes",
+          "total",
+          "variacao"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "window",
+        "lag",
+        "temporal"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "lag",
+        "window",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H4",
+      "difficulty": "hard",
+      "input": "Quais credores receberam acima da média geral de empenhos em 2025?",
+      "gold_sql": "SELECT credor, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY credor HAVING SUM(valor) > (SELECT AVG(valor) FROM fato_despesa WHERE exercicio = 2025) ORDER BY total DESC, credor ASC LIMIT 50",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "AVG",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT",
+        "SUBQUERY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "credor",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "subquery",
+        "having"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "scalar_subquery",
+        "having",
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H5",
+      "difficulty": "hard",
+      "input": "Liste os 10 municípios com menor déficit (receita menos despesa) em 2025, junto com receita e despesa totais.",
+      "gold_sql": "WITH r AS (SELECT municipio, SUM(valor) AS receita FROM fato_receita WHERE exercicio = 2025 GROUP BY municipio), d AS (SELECT municipio, SUM(valor) AS despesa FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio) SELECT r.municipio, r.receita, d.despesa, r.receita - d.despesa AS diff FROM r INNER JOIN d ON r.municipio = d.municipio ORDER BY diff DESC, r.municipio ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "receita",
+          "despesa",
+          "diff"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "cte",
+        "comparativo"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "inner_join",
+        "sum",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H6",
+      "difficulty": "hard",
+      "input": "Quais municípios aparecem em fato_receita mas não em fato_despesa?",
+      "gold_sql": "SELECT DISTINCT municipio FROM fato_receita EXCEPT SELECT DISTINCT municipio FROM fato_despesa ORDER BY municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "DISTINCT",
+        "EXCEPT",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "except",
+        "data_quality"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "except",
+        "distinct",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H7",
+      "difficulty": "hard",
+      "input": "Liste o ranking dos 5 maiores contratos por município (por valor_global) usando ROW_NUMBER.",
+      "gold_sql": "WITH r AS (SELECT l.municipio, c.fato_licitacao_id, c.seq, c.contratado, c.valor_global, ROW_NUMBER() OVER (PARTITION BY l.municipio ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC) AS rn FROM dim_contrato c INNER JOIN fato_licitacao l ON c.fato_licitacao_id = l.id) SELECT municipio, contratado, valor_global, rn FROM r WHERE rn <= 5 ORDER BY municipio ASC, rn ASC",
+      "sql_components": [
+        "SELECT",
+        "JOIN",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato",
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "contratado",
+          "valor_global",
+          "rn"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "window",
+        "cte",
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "row_number",
+        "window",
+        "inner_join",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H8",
+      "difficulty": "hard",
+      "input": "Extraia o CNPJ do credor (formato após 'CPF/CNPJ: ') e liste os 10 CNPJs que mais aparecem em fato_despesa.",
+      "gold_sql": "SELECT TRIM(SPLIT_PART(credor, 'CPF/CNPJ:', 2)) AS cnpj, COUNT(*) AS qtd FROM fato_despesa WHERE credor LIKE '%CPF/CNPJ:%' GROUP BY cnpj ORDER BY qtd DESC, cnpj ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "cnpj",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "data_quality",
+        "split_part",
+        "credor"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "split_part",
+        "count",
+        "group_by",
+        "order_by",
+        "limit",
+        "like"
+      ],
+      "notes": "data_quality: extrai CPF/CNPJ embutido em credor"
+    },
+    {
+      "id": "H9",
+      "difficulty": "hard",
+      "input": "Quais credores aparecem em ambas as tabelas fato_despesa e dim_empenho_subempenho? Liste os 10 com maior número total de ocorrências combinadas.",
+      "gold_sql": "WITH combined AS (SELECT credor FROM fato_despesa UNION ALL SELECT credor FROM dim_empenho_subempenho) SELECT credor, COUNT(*) AS total FROM combined WHERE credor IS NOT NULL GROUP BY credor ORDER BY total DESC, credor ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "UNION",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa",
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "credor",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "union_all",
+        "credor"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "union_all",
+        "cte",
+        "count",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H10",
+      "difficulty": "hard",
+      "input": "Para cada município, qual a razão (percentual) entre valor_pago e valor_empenhado considerando todos os subempenhos?",
+      "gold_sql": "WITH agg AS (SELECT d.municipio, SUM(es.valor_empenhado) AS emp, SUM(es.valor_pago) AS pago FROM dim_empenho_subempenho es INNER JOIN fato_despesa d ON es.fato_despesa_id = d.id GROUP BY d.municipio) SELECT municipio, emp, pago, CASE WHEN emp IS NULL OR emp = 0 THEN NULL ELSE pago / emp END AS razao FROM agg ORDER BY razao DESC NULLS LAST, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_empenho_subempenho",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "emp",
+          "pago",
+          "razao"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0001,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "cte",
+        "ratio",
+        "execucao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "cte",
+        "inner_join",
+        "sum",
+        "case_when",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H11",
+      "difficulty": "hard",
+      "input": "Compare o valor orçado com o valor empenhado por município em 2025 (execução orçamentária).",
+      "gold_sql": "WITH orc AS (SELECT municipio, SUM(valor_atualizado) AS orcado FROM fato_orcamento_despesa WHERE exercicio = 2025 GROUP BY municipio), emp AS (SELECT municipio, SUM(valor) AS empenhado FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio) SELECT o.municipio, o.orcado, e.empenhado, CASE WHEN o.orcado = 0 THEN NULL ELSE e.empenhado / o.orcado END AS execucao FROM orc o INNER JOIN emp e ON o.municipio = e.municipio ORDER BY execucao DESC NULLS LAST, o.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_orcamento_despesa",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "orcado",
+          "empenhado",
+          "execucao"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0001,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "cte",
+        "ratio",
+        "execucao_orcamentaria"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "inner_join",
+        "sum",
+        "case_when",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H12",
+      "difficulty": "hard",
+      "input": "Quais municípios têm mais de 50 contratos cujos contratados possuem CNPJ (com '/0001-') comum no setor empresarial?",
+      "gold_sql": "SELECT l.municipio, COUNT(*) AS qtd FROM dim_contrato c INNER JOIN fato_licitacao l ON c.fato_licitacao_id = l.id WHERE c.cpf_ou_cnpj LIKE '%/0001-%' GROUP BY l.municipio HAVING COUNT(*) > 50 ORDER BY qtd DESC, l.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato",
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "join",
+        "like",
+        "having"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "inner_join",
+        "like",
+        "group_by",
+        "having",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H13",
+      "difficulty": "hard",
+      "input": "Para cada categoria econômica, qual o ticket médio do empenho e quantos empenhos? Liste as 10 maiores em valor total.",
+      "gold_sql": "WITH t AS (SELECT categoria_economica, SUM(valor) AS total, AVG(valor) AS ticket_medio, COUNT(*) AS qtd FROM fato_despesa WHERE exercicio = 2025 GROUP BY categoria_economica) SELECT categoria_economica, total, ticket_medio, qtd FROM t ORDER BY total DESC, categoria_economica ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "AVG",
+        "COUNT",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "categoria_economica",
+          "total",
+          "ticket_medio",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "cte",
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "sum",
+        "avg",
+        "count",
+        "group_by",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H14",
+      "difficulty": "hard",
+      "input": "Encontre os 10 itens de despesa com maior valor_unitario, mostrando município e função do empenho associado.",
+      "gold_sql": "SELECT d.municipio, d.funcao, i.especificacao, i.valor_unitario FROM dim_item_despesa i INNER JOIN fato_despesa d ON i.fato_despesa_id = d.id ORDER BY i.valor_unitario DESC NULLS LAST, d.municipio ASC, i.fato_despesa_id ASC, i.seq ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "JOIN",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_despesa",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "funcao",
+          "especificacao",
+          "valor_unitario"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "join",
+        "ranking"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "inner_join",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H15",
+      "difficulty": "hard",
+      "input": "Quais licitações têm valor maior que a média do valor das licitações da mesma modalidade? Liste município, modalidade, id e valor.",
+      "gold_sql": "SELECT l.municipio, l.modalidade, l.id, l.valor FROM fato_licitacao l WHERE l.valor IS NOT NULL AND l.valor > (SELECT AVG(valor) FROM fato_licitacao l2 WHERE l2.modalidade = l.modalidade AND l2.valor IS NOT NULL) ORDER BY l.valor DESC, l.id ASC LIMIT 20",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "SUBQUERY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "modalidade",
+          "id",
+          "valor"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "correlated_subquery",
+        "comparativo"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "correlated_subquery",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H16",
+      "difficulty": "hard",
+      "input": "Liste os contratos cujo termo aditivo é do tipo '07 - Alteração de prazo de vigência' (campo termoDoAditivo no JSONB).",
+      "gold_sql": "SELECT fato_licitacao_id, seq, contratado, valor_global, itens_do_contrato->>'termoDoAditivo' AS termo FROM dim_contrato WHERE itens_do_contrato::text <> '[]' AND itens_do_contrato->>'termoDoAditivo' LIKE '07 -%' ORDER BY fato_licitacao_id ASC, seq ASC LIMIT 50",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_licitacao_id",
+          "seq",
+          "contratado",
+          "valor_global",
+          "termo"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "jsonb",
+        "data_quality"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "jsonb_operator",
+        "like",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H17",
+      "difficulty": "hard",
+      "input": "Para cada município, calcule a soma normalizada das despesas de saúde tratando SAÚDE/SAUDE como uma única categoria.",
+      "gold_sql": "SELECT municipio, SUM(valor) AS total_saude FROM fato_despesa WHERE funcao IN ('10 - SAÚDE','10 - SAUDE') AND exercicio = 2025 GROUP BY municipio HAVING SUM(valor) > 0 ORDER BY total_saude DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total_saude"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "data_quality",
+        "funcao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "sum",
+        "where_in",
+        "group_by",
+        "having",
+        "order_by"
+      ],
+      "notes": "data_quality: unifica SAÚDE e SAUDE"
+    },
+    {
+      "id": "H18",
+      "difficulty": "hard",
+      "input": "Quais credores apareceram em pelo menos 5 contratos distintos em dim_contrato?",
+      "gold_sql": "SELECT contratado, COUNT(*) AS qtd FROM dim_contrato GROUP BY contratado HAVING COUNT(*) >= 5 ORDER BY qtd DESC, contratado ASC LIMIT 20",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "contratado",
+          "qtd"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "having",
+        "ranking"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "count",
+        "group_by",
+        "having",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H19",
+      "difficulty": "hard",
+      "input": "Quais municípios têm despesa que não está associada a nenhum subempenho registrado? (Existência via NOT EXISTS)",
+      "gold_sql": "SELECT DISTINCT d.municipio FROM fato_despesa d WHERE NOT EXISTS (SELECT 1 FROM dim_empenho_subempenho es WHERE es.fato_despesa_id = d.id) ORDER BY d.municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "DISTINCT",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa",
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "not_exists",
+        "consistencia"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "not_exists",
+        "distinct",
+        "order_by"
+      ],
+      "notes": "Verifica empenhos sem subempenho associado"
+    },
+    {
+      "id": "H20",
+      "difficulty": "hard",
+      "input": "Liste os 10 maiores aumentos mês a mês na arrecadação total (todos os municípios) em 2025 usando LAG.",
+      "gold_sql": "WITH m AS (SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY mes) SELECT mes, total, total - LAG(total) OVER (ORDER BY mes) AS variacao FROM m ORDER BY variacao DESC NULLS LAST, mes ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "mes",
+          "total",
+          "variacao"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "window",
+        "lag",
+        "temporal"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "lag",
+        "window",
+        "sum",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H21",
+      "difficulty": "hard",
+      "input": "Para cada município, qual o credor que recebeu mais (em valor) e quanto? (Top 1 por município via window function)",
+      "gold_sql": "WITH t AS (SELECT municipio, credor, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio, credor), r AS (SELECT municipio, credor, total, ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY total DESC, credor ASC) AS rn FROM t) SELECT municipio, credor, total FROM r WHERE rn = 1 ORDER BY total DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "credor",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "cte",
+        "window",
+        "credor"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "cte",
+        "row_number",
+        "window",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H22",
+      "difficulty": "hard",
+      "input": "Compare receitas e despesas mensais em São João del Rei em 2025 usando UNION ALL.",
+      "gold_sql": "WITH receitas AS (SELECT EXTRACT(MONTH FROM data) AS mes, 'receita' AS tipo, SUM(valor) AS total FROM fato_receita WHERE municipio = 'São João del Rei' AND exercicio = 2025 GROUP BY mes), despesas AS (SELECT EXTRACT(MONTH FROM data_do_empenho) AS mes, 'despesa' AS tipo, SUM(valor) AS total FROM fato_despesa WHERE municipio = 'São João del Rei' AND exercicio = 2025 AND data_do_empenho IS NOT NULL GROUP BY mes) SELECT mes, tipo, total FROM receitas UNION ALL SELECT mes, tipo, total FROM despesas ORDER BY mes ASC, tipo ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "UNION",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "mes",
+          "tipo",
+          "total"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "union_all",
+        "temporal",
+        "comparativo"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "union_all",
+        "sum",
+        "extract",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H23",
+      "difficulty": "hard",
+      "input": "Quais subfunções concentram mais de 5% do gasto total de cada município? Liste município, subfunção, total e percentual.",
+      "gold_sql": "WITH base AS (SELECT municipio, subfuncao, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio, subfuncao), tot AS (SELECT municipio, SUM(total) AS gasto_total FROM base GROUP BY municipio) SELECT b.municipio, b.subfuncao, b.total, b.total / t.gasto_total AS pct FROM base b INNER JOIN tot t ON b.municipio = t.municipio WHERE t.gasto_total > 0 AND b.total / t.gasto_total > 0.05 ORDER BY b.municipio ASC, pct DESC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "JOIN",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "subfuncao",
+          "total",
+          "pct"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0001,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "cte",
+        "ratio",
+        "subfuncao"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "cte",
+        "inner_join",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H24",
+      "difficulty": "hard",
+      "input": "Liste, para cada município, o número de licitações em andamento e finalizadas usando CASE.",
+      "gold_sql": "SELECT municipio, SUM(CASE WHEN situacao = 'Em andamento' THEN 1 ELSE 0 END) AS em_andamento, SUM(CASE WHEN situacao = 'Finalizado' THEN 1 ELSE 0 END) AS finalizado FROM fato_licitacao WHERE exercicio = 2025 GROUP BY municipio ORDER BY finalizado DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "em_andamento",
+          "finalizado"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "case",
+        "agregacao"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "case_when",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H25",
+      "difficulty": "hard",
+      "input": "Quais contratos têm valor_global maior que o valor da licitação que os originou?",
+      "gold_sql": "SELECT c.fato_licitacao_id, c.seq, c.contratado, c.valor_global, l.valor AS valor_licitacao FROM dim_contrato c INNER JOIN fato_licitacao l ON c.fato_licitacao_id = l.id WHERE l.valor IS NOT NULL AND c.valor_global > l.valor ORDER BY c.valor_global - l.valor DESC, c.fato_licitacao_id ASC, c.seq ASC LIMIT 20",
+      "sql_components": [
+        "SELECT",
+        "JOIN",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato",
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_licitacao_id",
+          "seq",
+          "contratado",
+          "valor_global",
+          "valor_licitacao"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "join",
+        "consistencia"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "inner_join",
+        "where",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H26",
+      "difficulty": "hard",
+      "input": "Para cada município, calcule a média móvel (LAG de 1 mês) entre o total mensal de receitas em 2025.",
+      "gold_sql": "WITH m AS (SELECT municipio, EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY municipio, mes) SELECT municipio, mes, total, (total + COALESCE(LAG(total) OVER (PARTITION BY municipio ORDER BY mes), 0)) / 2.0 AS media_movel FROM m ORDER BY municipio ASC, mes ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_receita"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "mes",
+          "total",
+          "media_movel"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "window",
+        "lag",
+        "media_movel"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "lag",
+        "window",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H27",
+      "difficulty": "hard",
+      "input": "Quantas vezes cada CNPJ (extraído do credor) aparece em fato_despesa em mais de um município? Liste os 10 com maior dispersão.",
+      "gold_sql": "WITH c AS (SELECT TRIM(SPLIT_PART(credor, 'CPF/CNPJ:', 2)) AS cnpj, municipio FROM fato_despesa WHERE credor LIKE '%CPF/CNPJ:%') SELECT cnpj, COUNT(DISTINCT municipio) AS n_municipios FROM c WHERE cnpj <> '' GROUP BY cnpj HAVING COUNT(DISTINCT municipio) > 1 ORDER BY n_municipios DESC, cnpj ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "COUNT",
+        "DISTINCT",
+        "WHERE",
+        "GROUP BY",
+        "HAVING",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "cnpj",
+          "n_municipios"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "data_quality",
+        "split_part",
+        "credor"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "cte",
+        "split_part",
+        "count_distinct",
+        "group_by",
+        "having",
+        "order_by",
+        "limit"
+      ],
+      "notes": "data_quality: extração de CNPJ via SPLIT_PART"
+    },
+    {
+      "id": "H28",
+      "difficulty": "hard",
+      "input": "Liste os 10 contratos com a maior diferença entre data_assinatura e data_vigencia (duração em dias).",
+      "gold_sql": "SELECT fato_licitacao_id, seq, contratado, (data_vigencia - data_assinatura) AS dias FROM dim_contrato WHERE data_vigencia IS NOT NULL AND data_assinatura IS NOT NULL AND EXTRACT(YEAR FROM data_assinatura) BETWEEN 2020 AND 2026 AND EXTRACT(YEAR FROM data_vigencia) BETWEEN 2020 AND 2030 ORDER BY dias DESC, fato_licitacao_id ASC, seq ASC LIMIT 10",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_contrato"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_licitacao_id",
+          "seq",
+          "contratado",
+          "dias"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "data_quality",
+        "datas"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "where",
+        "extract",
+        "order_by",
+        "limit"
+      ],
+      "notes": "data_quality: filtra anos fora do intervalo válido"
+    },
+    {
+      "id": "H29",
+      "difficulty": "hard",
+      "input": "Para cada item de licitação, qual a posição no ranking de valor_total dentro do município? Liste os top 3 de cada município.",
+      "gold_sql": "WITH r AS (SELECT l.municipio, i.fato_licitacao_id, i.seq, i.produto, i.valor_total, ROW_NUMBER() OVER (PARTITION BY l.municipio ORDER BY i.valor_total DESC NULLS LAST, i.fato_licitacao_id ASC, i.seq ASC) AS rn FROM dim_item_licitacao i INNER JOIN fato_licitacao l ON i.fato_licitacao_id = l.id WHERE i.valor_total IS NOT NULL) SELECT municipio, produto, valor_total, rn FROM r WHERE rn <= 3 ORDER BY municipio ASC, rn ASC",
+      "sql_components": [
+        "SELECT",
+        "JOIN",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "dim_item_licitacao",
+        "fato_licitacao"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "produto",
+          "valor_total",
+          "rn"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "window",
+        "cte",
+        "ranking"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "cte",
+        "row_number",
+        "window",
+        "inner_join",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H30",
+      "difficulty": "hard",
+      "input": "Identifique notas fiscais sem empenho com data_de_pagamento definida (notas emitidas mas empenho não pago).",
+      "gold_sql": "SELECT n.fato_despesa_id, n.seq, n.nota_fiscal, n.emissao, d.municipio FROM dim_nota_fiscal n INNER JOIN fato_despesa d ON n.fato_despesa_id = d.id WHERE d.data_de_pagamento IS NULL ORDER BY n.emissao DESC NULLS LAST, n.fato_despesa_id ASC, n.seq ASC LIMIT 20",
+      "sql_components": [
+        "SELECT",
+        "JOIN",
+        "WHERE",
+        "ORDER BY",
+        "LIMIT",
+        "FROM"
+      ],
+      "tables": [
+        "dim_nota_fiscal",
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "fato_despesa_id",
+          "seq",
+          "nota_fiscal",
+          "emissao",
+          "municipio"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "consistencia",
+        "nota_fiscal"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "inner_join",
+        "where",
+        "is_null",
+        "order_by",
+        "limit"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H31",
+      "difficulty": "hard",
+      "input": "Liste os 5 maiores valores empenhados em cada função usando RANK, considerando o exercício 2025.",
+      "gold_sql": "WITH r AS (SELECT funcao, id, municipio, valor, RANK() OVER (PARTITION BY funcao ORDER BY valor DESC) AS rk FROM fato_despesa WHERE exercicio = 2025) SELECT funcao, id, municipio, valor, rk FROM r WHERE rk <= 5 ORDER BY funcao ASC, rk ASC, id ASC",
+      "sql_components": [
+        "SELECT",
+        "WHERE",
+        "ORDER BY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "funcao",
+          "id",
+          "municipio",
+          "valor",
+          "rk"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "jornalista",
+      "tags": [
+        "window",
+        "cte",
+        "rank"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "rank",
+        "window",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H32",
+      "difficulty": "hard",
+      "input": "Quais credores aparecem em fato_despesa mas não em dim_empenho_subempenho? (use IN com subquery)",
+      "gold_sql": "SELECT DISTINCT credor FROM fato_despesa WHERE credor IS NOT NULL AND credor NOT IN (SELECT DISTINCT credor FROM dim_empenho_subempenho WHERE credor IS NOT NULL) ORDER BY credor ASC",
+      "sql_components": [
+        "SELECT",
+        "DISTINCT",
+        "WHERE",
+        "ORDER BY",
+        "SUBQUERY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa",
+        "dim_empenho_subempenho"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "credor"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.0,
+        "row_order": "ordered"
+      },
+      "persona": "auditor",
+      "tags": [
+        "subquery",
+        "consistencia"
+      ],
+      "phrasing_style": "interrogativo",
+      "sql_features": [
+        "subquery_in",
+        "distinct",
+        "order_by"
+      ],
+      "notes": null
+    },
+    {
+      "id": "H33",
+      "difficulty": "hard",
+      "input": "Para cada município, calcule o total empenhado em 2025 e classifique como ACIMA, ABAIXO ou IGUAL à mediana usando subquery.",
+      "gold_sql": "WITH agg AS (SELECT municipio, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio) SELECT municipio, total, CASE WHEN total > (SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY total) FROM agg) THEN 'ACIMA' WHEN total < (SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY total) FROM agg) THEN 'ABAIXO' ELSE 'IGUAL' END AS classificacao FROM agg ORDER BY total DESC, municipio ASC",
+      "sql_components": [
+        "SELECT",
+        "SUM",
+        "WHERE",
+        "GROUP BY",
+        "ORDER BY",
+        "SUBQUERY",
+        "FROM"
+      ],
+      "tables": [
+        "fato_despesa"
+      ],
+      "answer_spec": {
+        "required_columns": [
+          "municipio",
+          "total",
+          "classificacao"
+        ],
+        "optional_columns": [],
+        "numeric_tolerance": 0.01,
+        "row_order": "ordered"
+      },
+      "persona": "gestor",
+      "tags": [
+        "cte",
+        "subquery",
+        "mediana"
+      ],
+      "phrasing_style": "imperativo",
+      "sql_features": [
+        "cte",
+        "scalar_subquery",
+        "case_when",
+        "sum",
+        "group_by",
+        "order_by"
+      ],
+      "notes": null
+    }
+  ]
+}
