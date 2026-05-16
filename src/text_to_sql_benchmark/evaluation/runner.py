@@ -14,12 +14,10 @@ from text_to_sql_benchmark.evaluation.metrics import (
     get_parse_failure_stats,
     reset_parse_failure_stats,
 )
+from text_to_sql_benchmark.config import resolve_agent_params
 from text_to_sql_benchmark.evaluation.result import (
     DIFFICULTY_LEVEL_MAP,
     EvaluationResult,
-)
-from text_to_sql_benchmark.evaluation.test_suite import (
-    execute_test_suite,
 )
 
 logger = logging.getLogger(__name__)
@@ -43,6 +41,7 @@ class TextToSQLBenchmark:
         models: list[str] = None,
         agent_classes: list = None,
         agent_params: list[dict] = None,
+        model_agent_params: list[dict] = None,
         ves_repeats: int = 1,
     ):
         self.test_cases = test_cases
@@ -50,6 +49,7 @@ class TextToSQLBenchmark:
         self.models = models or []
         self.agent_classes = agent_classes or []
         self.agent_params = agent_params or [{}]
+        self.model_agent_params = model_agent_params or []
         self.results: list[EvaluationResult] = []
         self._gold_cache: dict = {}
         self._gold_times: dict[str, float] = {}
@@ -184,11 +184,6 @@ class TextToSQLBenchmark:
                 expected_payload,
                 answer_spec=answer_spec,
             )
-            ts_match, ts_per_fixture = execute_test_suite(
-                expected_sql,
-                generated_sql,
-                case.get("test_suite") or [],
-            )
             gold_time_s = self._gold_times.get(
                 test_id, 0.0
             )
@@ -217,10 +212,6 @@ class TextToSQLBenchmark:
                     if k != "overall"
                 },
                 row_f1=row_f1,
-                test_suite_match=ts_match,
-                test_suite_per_fixture=list(
-                    ts_per_fixture
-                ),
                 gold_execution_time_s=gold_time_s,
                 generated_execution_time_s=(
                     generated_time_s
@@ -269,27 +260,31 @@ class TextToSQLBenchmark:
             cases
         )
 
-        total = (
-            len(self.models)
-            * len(self.agent_classes)
-            * len(self.agent_params)
-            * len(cases)
-        )
+        total = sum(
+            len(resolve_agent_params(
+                m, self.agent_params, self.model_agent_params
+            ))
+            for m in self.models
+        ) * len(self.agent_classes) * len(cases)
         logger.info(
             "Starting benchmark: %d models x "
-            "%d agents x %d param sets x "
+            "%d agents x N param sets x "
             "%d cases = %d evaluations",
             len(self.models),
             len(self.agent_classes),
-            len(self.agent_params),
             len(cases),
             total,
         )
 
         current = 0
         for model in self.models:
+            params_for_model = resolve_agent_params(
+                model,
+                self.agent_params,
+                self.model_agent_params,
+            )
             for agent_class in self.agent_classes:
-                for params in self.agent_params:
+                for params in params_for_model:
                     for case in cases:
                         current += 1
                         logger.info(
@@ -407,21 +402,6 @@ class TextToSQLBenchmark:
         }
 
 
-def _ts_score(results) -> tuple[float, int]:
-    """Test Suite Accuracy: pass-rate over results that have a
-    non-None ``test_suite_match``.  Returns (score, n_eligible)."""
-    eligible = [
-        r for r in results
-        if getattr(r, "test_suite_match", None) is not None
-    ]
-    if not eligible:
-        return 0.0, 0
-    passes = sum(
-        1 for r in eligible if r.test_suite_match
-    )
-    return passes / len(eligible), len(eligible)
-
-
 def calculate_metrics(
     results: list[EvaluationResult],
 ) -> dict:
@@ -432,8 +412,6 @@ def calculate_metrics(
             "execution_accuracy_score": 0.0,
             "component_f1_score": 0.0,
             "row_f1_score": 0.0,
-            "test_suite_accuracy_score": 0.0,
-            "test_suite_n_eligible": 0,
             "ves_score": 0.0,
             "total_cases": 0,
             "null_count": 0,
@@ -455,7 +433,6 @@ def calculate_metrics(
         r.component_f1_overall for r in results
     )
     row_f1_sum = sum(r.row_f1 for r in results)
-    ts_score, ts_n = _ts_score(results)
     ves_sum = sum(getattr(r, "ves", 0.0) for r in results)
 
     levels: dict[str, list] = {}
@@ -480,7 +457,6 @@ def calculate_metrics(
         lrf = sum(
             r.row_f1 for r in level_results
         )
-        lts, ltsn = _ts_score(level_results)
         lves = sum(
             getattr(r, "ves", 0.0)
             for r in level_results
@@ -490,8 +466,6 @@ def calculate_metrics(
             "execution_accuracy_score": lex / lt,
             "component_f1_score": lcf / lt,
             "row_f1_score": lrf / lt,
-            "test_suite_accuracy_score": lts,
-            "test_suite_n_eligible": ltsn,
             "ves_score": lves / lt,
             "total_cases": lt,
         }
@@ -501,8 +475,6 @@ def calculate_metrics(
         "execution_accuracy_score": ex_count / total,
         "component_f1_score": comp_f1_sum / total,
         "row_f1_score": row_f1_sum / total,
-        "test_suite_accuracy_score": ts_score,
-        "test_suite_n_eligible": ts_n,
         "ves_score": ves_sum / total,
         "total_cases": total,
         "null_count": null_count,

@@ -365,3 +365,59 @@ class TestBenchmarkEvaluateCase:
         assert "metrics_by_combination" in report
         assert "detailed_results" in report
         assert len(report["detailed_results"]) == 1
+
+
+class TestRunnerPerModelParams:
+
+    def _make_case(self, cid="q1"):
+        return {
+            "id": cid,
+            "input": "How many rows?",
+            "gold_sql": "SELECT count(*) FROM t",
+            "difficulty": "easy",
+        }
+
+    def test_runner_uses_model_specific_params(self):
+        """evaluate_case must be called with the model-specific merged params."""
+        global_params = [
+            {"label": "base", "temperature": 0.0}
+        ]
+        model_overrides = [
+            {"model": "model-x", "label": "base", "think_budget": 99}
+        ]
+
+        bench = TextToSQLBenchmark(
+            test_cases=[self._make_case()],
+            db_connection=None,
+            models=["model-x", "model-y"],
+            agent_classes=[MagicMock(__name__="MockAgent")],
+            agent_params=global_params,
+            model_agent_params=model_overrides,
+        )
+
+        captured = []
+
+        def fake_evaluate(case, model, agent_class, params):
+            captured.append((model, params))
+            r = MagicMock()
+            r.generated_sql = "SELECT 1"
+            r.exact_match = True
+            r.execution_match = True
+            r.component_f1_overall = 1.0
+            r.row_f1 = 1.0
+            r.level = "E"
+            r.model = model
+            r.agent = "MockAgent"
+            r.params_label = params.get("label", "default")
+            r.test_suite_match = None
+            r.ves = 1.0
+            return r
+
+        bench.evaluate_case = fake_evaluate
+        bench.run()
+
+        model_x_params = [p for m, p in captured if m == "model-x"]
+        model_y_params = [p for m, p in captured if m == "model-y"]
+
+        assert model_x_params[0]["think_budget"] == 99
+        assert "think_budget" not in model_y_params[0]
