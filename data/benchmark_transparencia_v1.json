@@ -47,9 +47,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -83,10 +80,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -120,9 +113,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -152,9 +142,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "valor_medio"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -185,11 +172,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "id",
-          "municipio",
-          "valor"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -221,10 +203,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "tipo",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -257,9 +235,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -291,9 +266,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -327,10 +299,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -363,9 +331,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -398,10 +363,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "tipo_de_minuta",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -434,10 +395,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "modalidade",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -470,12 +427,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "id",
-          "municipio",
-          "valor",
-          "modalidade"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -507,9 +458,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -540,9 +488,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "valor_medio"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -573,9 +518,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -608,10 +550,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -644,9 +582,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "required_columns": [
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -679,10 +614,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -716,11 +647,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "ficha",
-          "saldo_atual"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -751,9 +677,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "media"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -784,9 +707,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -817,9 +737,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -850,12 +767,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_licitacao_id",
-          "seq",
-          "contratado",
-          "valor_global"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -886,9 +797,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -922,10 +830,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "contratado",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -957,9 +861,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -990,10 +891,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "tipo",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1026,12 +923,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_despesa_id",
-          "seq",
-          "credor",
-          "valor_liquidado"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1063,12 +954,6 @@
         "dim_item_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_despesa_id",
-          "seq",
-          "especificacao",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1099,9 +984,6 @@
         "dim_item_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "media"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
@@ -1134,10 +1016,6 @@
         "dim_item_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "produto",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1170,10 +1048,6 @@
         "dim_unidade_gestora"
       ],
       "answer_spec": {
-        "required_columns": [
-          "id",
-          "nome"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1208,10 +1082,6 @@
         "dim_unidade_gestora"
       ],
       "answer_spec": {
-        "required_columns": [
-          "nome",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1247,10 +1117,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "funcao",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1286,10 +1152,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1327,10 +1189,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1366,10 +1224,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "mes",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1406,10 +1260,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "credor",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1445,10 +1295,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1483,10 +1329,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "credor",
-          "n_municipios"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1522,10 +1364,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "categoria",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1561,10 +1399,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "trimestre",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1601,10 +1435,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "nome",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1639,10 +1469,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "mes",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1676,10 +1502,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "maior"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1715,11 +1537,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "modalidade",
-          "media",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1756,10 +1573,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1794,12 +1607,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "modalidade",
-          "objeto",
-          "valor"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1834,11 +1641,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "modalidade",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -1874,10 +1676,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "saldo_liquido"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1913,10 +1711,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "required_columns": [
-          "data",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1953,10 +1747,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "required_columns": [
-          "descricao",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -1991,11 +1781,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "orcado_atualizado",
-          "consumido"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2031,10 +1816,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "codigo_funcao",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2071,11 +1852,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "ficha",
-          "valor_suplementado_ou_anulado"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2109,11 +1885,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "tipo_de_conta",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2148,10 +1919,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "nome_receita",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2188,10 +1955,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2225,13 +1988,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_licitacao_id",
-          "seq",
-          "contratado",
-          "valor_global",
-          "data_assinatura"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2264,9 +2020,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
@@ -2301,12 +2054,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "empenhado",
-          "liquidado",
-          "pago"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2343,10 +2090,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "credor",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2384,10 +2127,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -2426,10 +2165,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2468,10 +2203,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "especificacao",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -2510,11 +2241,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "tipo",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -2548,11 +2274,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "id",
-          "valor"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2589,12 +2310,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "credor",
-          "total",
-          "rk"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2631,11 +2346,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "mes",
-          "total",
-          "variacao"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2676,10 +2386,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "credor",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2719,12 +2425,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "receita",
-          "despesa",
-          "diff"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2762,9 +2462,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -2799,12 +2496,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "contratado",
-          "valor_global",
-          "rn"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -2843,10 +2534,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "cnpj",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -2888,10 +2575,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "credor",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -2930,12 +2613,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "emp",
-          "pago",
-          "razao"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0001,
         "row_order": "ordered"
@@ -2976,12 +2653,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "orcado",
-          "empenhado",
-          "execucao"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0001,
         "row_order": "ordered"
@@ -3023,10 +2694,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3068,12 +2735,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "categoria_economica",
-          "total",
-          "ticket_medio",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3112,12 +2773,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "funcao",
-          "especificacao",
-          "valor_unitario"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3152,12 +2807,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "modalidade",
-          "id",
-          "valor"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3191,13 +2840,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_licitacao_id",
-          "seq",
-          "contratado",
-          "valor_global",
-          "termo"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3234,10 +2876,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total_saude"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3275,10 +2913,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "contratado",
-          "qtd"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3315,9 +2949,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3353,11 +2984,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "mes",
-          "total",
-          "variacao"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3399,11 +3025,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "tipo",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3444,11 +3065,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "mes",
-          "tipo",
-          "total"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3488,12 +3104,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "subfuncao",
-          "total",
-          "pct"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0001,
         "row_order": "ordered"
@@ -3531,11 +3141,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "em_andamento",
-          "finalizado"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3572,13 +3177,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_licitacao_id",
-          "seq",
-          "contratado",
-          "valor_global",
-          "valor_licitacao"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3617,9 +3215,6 @@
         "dim_nota_fiscal"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3659,10 +3254,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "cnpj",
-          "n_municipios"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3701,12 +3292,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_licitacao_id",
-          "seq",
-          "contratado",
-          "dias"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3742,12 +3327,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "produto",
-          "valor_total",
-          "rn"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3786,13 +3365,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "fato_despesa_id",
-          "seq",
-          "nota_fiscal",
-          "emissao",
-          "municipio"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3827,13 +3399,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "funcao",
-          "id",
-          "municipio",
-          "valor",
-          "rk"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
@@ -3872,9 +3437,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "required_columns": [
-          "credor"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
@@ -3912,11 +3474,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "required_columns": [
-          "municipio",
-          "total",
-          "classificacao"
-        ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"

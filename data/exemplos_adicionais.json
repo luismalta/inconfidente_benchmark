@@ -1,0 +1,92 @@
+[
+  {
+    "id": "EX1",
+    "difficulty": "easy",
+    "input": "Gostaria de saber qual é a receita total orçada por tipo de conta em 2025 para Tiradentes.",
+    "gold_sql": "SELECT tipo_de_conta, SUM(valor) AS total FROM fato_orcamento_receita WHERE municipio = 'Tiradentes' AND exercicio = 2025 GROUP BY tipo_de_conta ORDER BY total DESC, tipo_de_conta ASC",
+    "sql_components": ["SELECT", "SUM", "FROM", "WHERE", "GROUP BY", "ORDER BY"],
+    "tables": ["fato_orcamento_receita"],
+    "answer_spec": {
+      "optional_columns": [],
+      "numeric_tolerance": 0.01,
+      "row_order": "ordered"
+    },
+    "persona": "gestor",
+    "tags": ["agregacao", "orcamento_receita"],
+    "phrasing_style": "indireto",
+    "sql_features": ["sum", "group_by", "order_by"],
+    "notes": null
+  },
+  {
+    "id": "EX2",
+    "difficulty": "easy",
+    "input": "Quantas movimentações financeiras foram registradas em Resende Costa em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS total_lancamentos FROM fato_lancamento WHERE municipio = 'Resende Costa' AND exercicio = 2025",
+    "sql_components": ["SELECT", "COUNT", "FROM", "WHERE"],
+    "tables": ["fato_lancamento"],
+    "answer_spec": {
+      "optional_columns": [],
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": ["contagem", "lancamento"],
+    "phrasing_style": "interrogativo",
+    "sql_features": ["count", "where"],
+    "notes": null
+  },
+  {
+    "id": "MX1",
+    "difficulty": "medium",
+    "input": "Liste os 5 itens de licitação com maior valor total em São João del Rei em 2025, mostrando o produto, o vencedor e o valor.",
+    "gold_sql": "SELECT il.produto, il.vencedor, il.valor_total FROM fato_licitacao l INNER JOIN dim_item_licitacao il ON l.id = il.fato_licitacao_id WHERE l.municipio = 'São João del Rei' AND l.exercicio = 2025 AND il.valor_total IS NOT NULL ORDER BY il.valor_total DESC, il.produto ASC LIMIT 5",
+    "sql_components": ["SELECT", "FROM", "JOIN", "WHERE", "ORDER BY", "LIMIT"],
+    "tables": ["fato_licitacao", "dim_item_licitacao"],
+    "answer_spec": {
+      "optional_columns": [],
+      "numeric_tolerance": 0.01,
+      "row_order": "ordered"
+    },
+    "persona": "jornalista",
+    "tags": ["ranking", "join", "licitacao"],
+    "phrasing_style": "imperativo",
+    "sql_features": ["inner_join", "order_by", "limit", "is_not_null"],
+    "notes": null
+  },
+  {
+    "id": "MX2",
+    "difficulty": "medium",
+    "input": "Classifique cada ficha orçamentária de Prados em 2025 como 'superávit' (saldo_atual > 0), 'zerada' (saldo_atual = 0) ou 'déficit' (saldo_atual < 0). Mostre a ficha, o valor atualizado, o saldo e a classificação.",
+    "gold_sql": "SELECT ficha, valor_atualizado, saldo_atual, CASE WHEN saldo_atual > 0 THEN 'superávit' WHEN saldo_atual = 0 THEN 'zerada' ELSE 'déficit' END AS classificacao FROM fato_orcamento_despesa WHERE municipio = 'Prados' AND exercicio = 2025 ORDER BY saldo_atual ASC, ficha ASC",
+    "sql_components": ["SELECT", "CASE", "FROM", "WHERE", "ORDER BY"],
+    "tables": ["fato_orcamento_despesa"],
+    "answer_spec": {
+      "optional_columns": [],
+      "numeric_tolerance": 0.01,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": ["case", "orcamento_despesa", "classificacao"],
+    "phrasing_style": "imperativo",
+    "sql_features": ["case_when", "order_by"],
+    "notes": null
+  },
+  {
+    "id": "HX1",
+    "difficulty": "hard",
+    "input": "Para São João del Rei em 2025, mostre o total pago por mês e a variação em relação ao mês anterior. Ordene cronologicamente.",
+    "gold_sql": "WITH mensal AS (SELECT EXTRACT(MONTH FROM data_pagamento)::int AS mes, SUM(valor_pago) AS total_pago FROM dim_empenho_subempenho WHERE fato_despesa_id IN (SELECT id FROM fato_despesa WHERE municipio = 'São João del Rei' AND exercicio = 2025) AND data_pagamento IS NOT NULL GROUP BY mes) SELECT mes, total_pago, LAG(total_pago) OVER (ORDER BY mes) AS mes_anterior, total_pago - LAG(total_pago) OVER (ORDER BY mes) AS variacao FROM mensal ORDER BY mes ASC",
+    "sql_components": ["SELECT", "SUM", "FROM", "WHERE", "GROUP BY", "ORDER BY"],
+    "tables": ["dim_empenho_subempenho", "fato_despesa"],
+    "answer_spec": {
+      "optional_columns": [],
+      "numeric_tolerance": 0.01,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": ["window", "lag", "cte", "empenho"],
+    "phrasing_style": "imperativo",
+    "sql_features": ["cte", "lag", "window", "subquery", "sum", "order_by"],
+    "notes": null
+  }
+]
