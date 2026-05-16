@@ -3382,43 +3382,46 @@
     {
       "id": "H21",
       "difficulty": "hard",
-      "input": "Para cada município, qual o credor que recebeu mais (em valor) e quanto? (Top 1 por município via window function)",
-      "gold_sql": "WITH t AS (SELECT municipio, credor, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio, credor), r AS (SELECT municipio, credor, total, ROW_NUMBER() OVER (PARTITION BY municipio ORDER BY total DESC, credor ASC) AS rn FROM t) SELECT municipio, credor, total FROM r WHERE rn = 1 ORDER BY total DESC, municipio ASC",
+      "input": "Liste os 10 maiores fluxos monetários por município em 2025, combinando despesas e receitas em uma única lista (use UNION ALL e identifique o tipo).",
+      "gold_sql": "WITH fluxo AS (SELECT municipio, 'despesa' AS tipo, SUM(valor) AS total FROM fato_despesa WHERE exercicio = 2025 GROUP BY municipio UNION ALL SELECT municipio, 'receita' AS tipo, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY municipio) SELECT municipio, tipo, total FROM fluxo WHERE total IS NOT NULL ORDER BY total DESC, municipio ASC, tipo ASC LIMIT 10",
       "sql_components": [
         "SELECT",
         "SUM",
         "WHERE",
         "GROUP BY",
         "ORDER BY",
+        "LIMIT",
+        "UNION",
         "FROM"
       ],
       "tables": [
-        "fato_despesa"
+        "fato_despesa",
+        "fato_receita"
       ],
       "answer_spec": {
         "required_columns": [
           "municipio",
-          "credor",
+          "tipo",
           "total"
         ],
         "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
-      "persona": "jornalista",
+      "persona": "gestor",
       "tags": [
+        "union_all",
         "cte",
-        "window",
-        "credor"
+        "comparativo"
       ],
-      "phrasing_style": "interrogativo",
+      "phrasing_style": "imperativo",
       "sql_features": [
         "cte",
-        "row_number",
-        "window",
+        "union_all",
         "sum",
         "group_by",
-        "order_by"
+        "order_by",
+        "limit"
       ],
       "notes": null
     },
@@ -3597,46 +3600,44 @@
     {
       "id": "H26",
       "difficulty": "hard",
-      "input": "Para cada município, calcule a média móvel (LAG de 1 mês) entre o total mensal de receitas em 2025.",
-      "gold_sql": "WITH m AS (SELECT municipio, EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE exercicio = 2025 GROUP BY municipio, mes) SELECT municipio, mes, total, (total + COALESCE(LAG(total) OVER (PARTITION BY municipio ORDER BY mes), 0)) / 2.0 AS media_movel FROM m ORDER BY municipio ASC, mes ASC",
+      "input": "Quais municípios possuem licitações registradas mas não possuem nenhuma nota fiscal vinculada às suas despesas? (use EXCEPT)",
+      "gold_sql": "SELECT DISTINCT municipio FROM fato_licitacao WHERE municipio IS NOT NULL EXCEPT SELECT DISTINCT d.municipio FROM fato_despesa d INNER JOIN dim_nota_fiscal n ON n.fato_despesa_id = d.id WHERE d.municipio IS NOT NULL ORDER BY municipio ASC",
       "sql_components": [
         "SELECT",
-        "SUM",
+        "DISTINCT",
+        "JOIN",
         "WHERE",
-        "GROUP BY",
+        "EXCEPT",
         "ORDER BY",
         "FROM"
       ],
       "tables": [
-        "fato_receita"
+        "fato_licitacao",
+        "fato_despesa",
+        "dim_nota_fiscal"
       ],
       "answer_spec": {
         "required_columns": [
-          "municipio",
-          "mes",
-          "total",
-          "media_movel"
+          "municipio"
         ],
         "optional_columns": [],
-        "numeric_tolerance": 0.01,
+        "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
-      "persona": "gestor",
+      "persona": "auditor",
       "tags": [
-        "window",
-        "lag",
-        "media_movel"
+        "except",
+        "data_quality",
+        "consistencia"
       ],
-      "phrasing_style": "imperativo",
+      "phrasing_style": "interrogativo",
       "sql_features": [
-        "cte",
-        "lag",
-        "window",
-        "sum",
-        "group_by",
+        "except",
+        "distinct",
+        "inner_join",
         "order_by"
       ],
-      "notes": null
+      "notes": "Cruzamento de municípios entre licitações e notas fiscais para verificar consistência."
     },
     {
       "id": "H27",
@@ -3855,14 +3856,15 @@
     {
       "id": "H32",
       "difficulty": "hard",
-      "input": "Quais credores aparecem em fato_despesa mas não em dim_empenho_subempenho? (use IN com subquery)",
-      "gold_sql": "SELECT DISTINCT credor FROM fato_despesa WHERE credor IS NOT NULL AND credor NOT IN (SELECT DISTINCT credor FROM dim_empenho_subempenho WHERE credor IS NOT NULL) ORDER BY credor ASC",
+      "input": "Quais credores aparecem em fato_despesa mas não em dim_empenho_subempenho? Liste os 50 primeiros em ordem alfabética (use EXCEPT).",
+      "gold_sql": "SELECT DISTINCT credor FROM fato_despesa WHERE credor IS NOT NULL EXCEPT SELECT DISTINCT credor FROM dim_empenho_subempenho WHERE credor IS NOT NULL ORDER BY credor ASC LIMIT 50",
       "sql_components": [
         "SELECT",
         "DISTINCT",
         "WHERE",
+        "EXCEPT",
         "ORDER BY",
-        "SUBQUERY",
+        "LIMIT",
         "FROM"
       ],
       "tables": [
@@ -3879,16 +3881,18 @@
       },
       "persona": "auditor",
       "tags": [
-        "subquery",
-        "consistencia"
+        "except",
+        "consistencia",
+        "credor"
       ],
       "phrasing_style": "interrogativo",
       "sql_features": [
-        "subquery_in",
+        "except",
         "distinct",
-        "order_by"
+        "order_by",
+        "limit"
       ],
-      "notes": null
+      "notes": "Cruzamento entre credores registrados em empenhos e subempenhos."
     },
     {
       "id": "H33",
