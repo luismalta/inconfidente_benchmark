@@ -81,3 +81,36 @@ def load_config(
         db=db_config,
         agent_params=agent_params,
     )
+
+
+def resolve_agent_params(
+    model: str,
+    global_params: list[dict],
+    model_overrides: list[dict],
+) -> list[dict]:
+    """Return agent param sets for *model* with per-label overrides applied.
+
+    For each global param set, look up a matching override by label for
+    this model and merge it in (override wins on key conflicts).
+    Override entries whose label is absent from the global list are
+    appended as new param sets exclusive to this model.
+    """
+    overrides = {
+        o["label"]: {
+            k: v for k, v in o.items()
+            if k not in ("model", "label")
+        }
+        for o in model_overrides
+        if o.get("model") == model
+    }
+    result = []
+    global_labels: set[str] = set()
+    for p in global_params:
+        label = p.get("label", "default")
+        global_labels.add(label)
+        merged = {**p, **overrides.get(label, {})}
+        result.append(merged)
+    for label, extra in overrides.items():
+        if label not in global_labels:
+            result.append({"label": label, **extra})
+    return result

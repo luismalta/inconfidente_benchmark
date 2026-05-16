@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 
 import pytest
-from text_to_sql_benchmark.config import load_config
+from text_to_sql_benchmark.config import load_config, resolve_agent_params
 
 
 class TestConfig:
@@ -50,3 +50,100 @@ print_summary = true
         assert config.print_summary is True
 
         Path(tmp_path).unlink()
+
+
+class TestResolveAgentParams:
+
+    def test_no_overrides_returns_global_unchanged(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0, "num_predict": 10_000}
+        ]
+        result = resolve_agent_params(
+            "any-model", global_params, []
+        )
+        assert result == global_params
+
+    def test_override_merges_into_matching_label(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0, "num_predict": 10_000}
+        ]
+        overrides = [
+            {"model": "qwen/qwen3-14b", "label": "temp0.0", "think_budget": 1024}
+        ]
+        result = resolve_agent_params(
+            "qwen/qwen3-14b", global_params, overrides
+        )
+        assert result == [
+            {
+                "label": "temp0.0",
+                "temperature": 0.0,
+                "num_predict": 10_000,
+                "think_budget": 1024,
+            }
+        ]
+
+    def test_override_wins_on_conflicting_key(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0}
+        ]
+        overrides = [
+            {"model": "gemma", "label": "temp0.0", "temperature": 0.6}
+        ]
+        result = resolve_agent_params("gemma", global_params, overrides)
+        assert result[0]["temperature"] == 0.6
+
+    def test_override_for_other_model_ignored(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0}
+        ]
+        overrides = [
+            {"model": "other-model", "label": "temp0.0", "think_budget": 999}
+        ]
+        result = resolve_agent_params(
+            "qwen/qwen3-14b", global_params, overrides
+        )
+        assert "think_budget" not in result[0]
+
+    def test_unknown_label_creates_new_param_set(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0}
+        ]
+        overrides = [
+            {
+                "model": "gemma",
+                "label": "think_on",
+                "think_budget": 4096,
+                "temperature": 0.6,
+            }
+        ]
+        result = resolve_agent_params("gemma", global_params, overrides)
+        assert len(result) == 2
+        new_set = next(r for r in result if r["label"] == "think_on")
+        assert new_set == {
+            "label": "think_on",
+            "think_budget": 4096,
+            "temperature": 0.6,
+        }
+
+    def test_empty_model_agent_params_leaves_all_models_equal(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0}
+        ]
+        for model in ["modelA", "modelB", "modelC"]:
+            result = resolve_agent_params(model, global_params, [])
+            assert result == global_params
+
+    def test_multiple_global_sets_all_merged_independently(self):
+        global_params = [
+            {"label": "temp0.0", "temperature": 0.0},
+            {"label": "temp0.3", "temperature": 0.3},
+        ]
+        overrides = [
+            {"model": "qwen", "label": "temp0.0", "num_ctx": 8192}
+        ]
+        result = resolve_agent_params("qwen", global_params, overrides)
+        assert len(result) == 2
+        t0 = next(r for r in result if r["label"] == "temp0.0")
+        t3 = next(r for r in result if r["label"] == "temp0.3")
+        assert t0["num_ctx"] == 8192
+        assert "num_ctx" not in t3
