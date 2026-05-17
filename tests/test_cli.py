@@ -98,13 +98,9 @@ def test_cmd_run_creates_run_dir_with_fixed_filenames(
         patches[6] as mock_save_results,
     ):
         cfg = mock_load_config.return_value
-        mock_benchmark_cls.return_value.get_report_data.return_value = (
-            report
-        )
+        mock_benchmark_cls.return_value.get_report_data.return_value = report
 
-        with patch(
-            "text_to_sql_benchmark.cli.setup_file_logging"
-        ) as mock_log:
+        with patch("text_to_sql_benchmark.cli.setup_file_logging") as mock_log:
             cmd_run(_make_args())
 
         # save_results called with path ending in results.json
@@ -138,18 +134,12 @@ def test_cmd_run_json_and_log_share_same_run_dir(tmp_path):
         patches[5],
         patches[6] as mock_save_results,
     ):
-        mock_benchmark_cls.return_value.get_report_data.return_value = (
-            report
-        )
+        mock_benchmark_cls.return_value.get_report_data.return_value = report
 
-        with patch(
-            "text_to_sql_benchmark.cli.setup_file_logging"
-        ) as mock_log:
+        with patch("text_to_sql_benchmark.cli.setup_file_logging") as mock_log:
             cmd_run(_make_args())
 
-        json_dir = Path(
-            mock_save_results.call_args[0][1]
-        ).parent
+        json_dir = Path(mock_save_results.call_args[0][1]).parent
         log_dir = Path(mock_log.call_args[0][0]).parent
         assert json_dir == log_dir
 
@@ -170,13 +160,9 @@ def test_cmd_run_log_file_override_skips_run_dir_log(
         patches[5],
         patches[6] as mock_save_results,
     ):
-        mock_benchmark_cls.return_value.get_report_data.return_value = (
-            report
-        )
+        mock_benchmark_cls.return_value.get_report_data.return_value = report
 
-        with patch(
-            "text_to_sql_benchmark.cli.setup_file_logging"
-        ) as mock_log:
+        with patch("text_to_sql_benchmark.cli.setup_file_logging") as mock_log:
             cmd_run(_make_args(log_file=custom_log))
 
         assert mock_log.call_args[0][0] == custom_log
@@ -186,24 +172,24 @@ from text_to_sql_benchmark.cli import cmd_analyze
 
 
 def _make_analyze_args(file, output_dir=None, plots=False):
-    return type("Args", (), dict(
-        file=file,
-        output_dir=output_dir,
-        plots=plots,
-    ))()
+    return type(
+        "Args",
+        (),
+        dict(
+            file=file,
+            output_dir=output_dir,
+            plots=plots,
+        ),
+    )()
 
 
 def test_cmd_analyze_defaults_to_analysis_sibling(tmp_path):
     """When --output-dir is not given, analysis/ goes next to the JSON."""
     results_file = tmp_path / "20260509_143022" / "results.json"
     results_file.parent.mkdir(parents=True)
-    results_file.write_text(
-        '{"detailed_results": [], "overall_metrics": {}}'
-    )
+    results_file.write_text('{"detailed_results": [], "overall_metrics": {}}')
 
-    with patch(
-        "text_to_sql_benchmark.cli.print_analysis"
-    ) as mock_analysis:
+    with patch("text_to_sql_benchmark.cli.print_analysis") as mock_analysis:
         cmd_analyze(_make_analyze_args(str(results_file)))
 
     called_output_dir = mock_analysis.call_args[1]["output_dir"]
@@ -215,18 +201,12 @@ def test_cmd_analyze_respects_explicit_output_dir(tmp_path):
     """When --output-dir is given, it takes precedence."""
     results_file = tmp_path / "20260509_143022" / "results.json"
     results_file.parent.mkdir(parents=True)
-    results_file.write_text(
-        '{"detailed_results": [], "overall_metrics": {}}'
-    )
+    results_file.write_text('{"detailed_results": [], "overall_metrics": {}}')
     custom_dir = str(tmp_path / "custom_output")
 
-    with patch(
-        "text_to_sql_benchmark.cli.print_analysis"
-    ) as mock_analysis:
+    with patch("text_to_sql_benchmark.cli.print_analysis") as mock_analysis:
         cmd_analyze(
-            _make_analyze_args(
-                str(results_file), output_dir=custom_dir
-            )
+            _make_analyze_args(str(results_file), output_dir=custom_dir)
         )
 
     called_output_dir = mock_analysis.call_args[1]["output_dir"]

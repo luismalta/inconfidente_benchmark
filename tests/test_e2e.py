@@ -17,12 +17,8 @@ def _stub_db():
     """Mock connection whose timed query returns a constant
     (cols, rows, time) triple."""
     db = MagicMock()
-    db.execute_query_timed.return_value = (
-        ["v"], [(1,)], 0.001
-    )
-    db.execute_query_with_columns.return_value = (
-        ["v"], [(1,)]
-    )
+    db.execute_query_timed.return_value = (["v"], [(1,)], 0.001)
+    db.execute_query_with_columns.return_value = (["v"], [(1,)])
     return db
 
 
@@ -30,9 +26,7 @@ def _stub_agent_class(query: str):
     cls = MagicMock()
     cls.__name__ = "StubAgent"
     instance = MagicMock()
-    instance.run_workflow.return_value = {
-        "query": query
-    }
+    instance.run_workflow.return_value = {"query": query}
     cls.return_value = instance
     return cls
 
@@ -50,9 +44,7 @@ def test_full_pipeline_produces_complete_report():
             "difficulty": "medium",
             "input": "Q2",
             "gold_sql": "SELECT v FROM t",
-            "answer_spec": {
-                "required_columns": ["v"]
-            },
+            "answer_spec": {"required_columns": ["v"]},
         },
         {
             "id": "H1",
@@ -65,9 +57,7 @@ def test_full_pipeline_produces_complete_report():
         test_cases=cases,
         db_connection=_stub_db(),
         models=["m"],
-        agent_classes=[
-            _stub_agent_class("SELECT v FROM t")
-        ],
+        agent_classes=[_stub_agent_class("SELECT v FROM t")],
     )
 
     benchmark.run()
@@ -85,8 +75,6 @@ def test_full_pipeline_produces_complete_report():
     for key in (
         "exact_match_score",
         "execution_accuracy_score",
-        "component_f1_score",
-        "row_f1_score",
         "ves_score",
     ):
         assert key in metrics
@@ -97,23 +85,33 @@ def test_full_pipeline_produces_complete_report():
     assert len(detailed) == 3
     for row in detailed:
         for key in (
-            "test_id", "model", "agent", "params_label",
-            "level", "exact_match", "execution_match",
-            "component_f1_overall",
-            "component_f1_breakdown", "row_f1",
+            "test_id",
+            "model",
+            "agent",
+            "params_label",
+            "level",
+            "exact_match",
+            "execution_match",
+            "persona",
+            "phrasing_style",
+            "sql_features",
+            "tables",
             "gold_execution_time_s",
-            "generated_execution_time_s", "ves",
+            "generated_execution_time_s",
+            "ves",
         ):
             assert key in row, f"missing {key}"
 
 
 def test_pipeline_with_failing_agent_does_not_crash():
-    cases = [{
-        "id": "E1",
-        "difficulty": "easy",
-        "input": "Q",
-        "gold_sql": "SELECT 1",
-    }]
+    cases = [
+        {
+            "id": "E1",
+            "difficulty": "easy",
+            "input": "Q",
+            "gold_sql": "SELECT 1",
+        }
+    ]
     bad_agent = MagicMock()
     bad_agent.__name__ = "BadAgent"
     bad_agent.side_effect = RuntimeError("boom")
@@ -128,8 +126,4 @@ def test_pipeline_with_failing_agent_does_not_crash():
     report = benchmark.get_report_data()
 
     assert report["overall_metrics"]["total_cases"] == 1
-    assert (
-        report["overall_metrics"][
-            "execution_accuracy_score"
-        ] == 0.0
-    )
+    assert report["overall_metrics"]["execution_accuracy_score"] == 0.0

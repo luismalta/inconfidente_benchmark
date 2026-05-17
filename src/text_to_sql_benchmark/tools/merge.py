@@ -24,19 +24,12 @@ def _calculate_metrics(results: list[dict]) -> dict:
         }
 
     total = len(results)
-    em_count = sum(
-        1 for r in results if r["exact_match"]
-    )
-    ex_count = sum(
-        1 for r in results if r["execution_match"]
-    )
+    em_count = sum(1 for r in results if r["exact_match"])
+    ex_count = sum(1 for r in results if r["execution_match"])
     comp_f1_sum = sum(
-        float(r.get("component_f1_overall") or 0.0)
-        for r in results
+        float(r.get("component_f1_overall") or 0.0) for r in results
     )
-    row_f1_sum = sum(
-        float(r.get("row_f1") or 0.0) for r in results
-    )
+    row_f1_sum = sum(float(r.get("row_f1") or 0.0) for r in results)
 
     levels: dict[str, list] = {}
     for r in results:
@@ -45,21 +38,12 @@ def _calculate_metrics(results: list[dict]) -> dict:
     metrics_by_level = {}
     for level, level_results in levels.items():
         lt = len(level_results)
-        lem = sum(
-            1 for r in level_results if r["exact_match"]
-        )
-        lex = sum(
-            1 for r in level_results
-            if r["execution_match"]
-        )
+        lem = sum(1 for r in level_results if r["exact_match"])
+        lex = sum(1 for r in level_results if r["execution_match"])
         lcf = sum(
-            float(r.get("component_f1_overall") or 0.0)
-            for r in level_results
+            float(r.get("component_f1_overall") or 0.0) for r in level_results
         )
-        lrf = sum(
-            float(r.get("row_f1") or 0.0)
-            for r in level_results
-        )
+        lrf = sum(float(r.get("row_f1") or 0.0) for r in level_results)
         metrics_by_level[level] = {
             "exact_match_score": lem / lt,
             "execution_accuracy_score": lex / lt,
@@ -92,27 +76,19 @@ def build_report(detailed_results: list[dict]) -> dict:
     for r in detailed_results:
         by_model.setdefault(r["model"], []).append(r)
         by_agent.setdefault(r["agent"], []).append(r)
-        combo = (
-            f"{r['model']}|{r['agent']}"
-            f"|{r.get('params_label', '')}"
-        )
+        combo = f"{r['model']}|{r['agent']}|{r.get('params_label', '')}"
         by_combo.setdefault(combo, []).append(r)
 
     return {
-        "overall_metrics": _calculate_metrics(
-            detailed_results
-        ),
+        "overall_metrics": _calculate_metrics(detailed_results),
         "metrics_by_model": {
-            m: _calculate_metrics(rs)
-            for m, rs in by_model.items()
+            m: _calculate_metrics(rs) for m, rs in by_model.items()
         },
         "metrics_by_agent": {
-            a: _calculate_metrics(rs)
-            for a, rs in by_agent.items()
+            a: _calculate_metrics(rs) for a, rs in by_agent.items()
         },
         "metrics_by_combination": {
-            c: _calculate_metrics(rs)
-            for c, rs in by_combo.items()
+            c: _calculate_metrics(rs) for c, rs in by_combo.items()
         },
         "detailed_results": detailed_results,
     }
@@ -157,9 +133,7 @@ def merge_files(
     for filepath in input_files:
         path = Path(filepath)
         if not path.exists():
-            raise FileNotFoundError(
-                f"File not found: {filepath}"
-            )
+            raise FileNotFoundError(f"File not found: {filepath}")
 
         with open(path) as f:
             data = json.load(f)

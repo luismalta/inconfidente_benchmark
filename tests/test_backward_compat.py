@@ -26,9 +26,7 @@ LEGACY_FILE = (
 def test_legacy_result_loads_and_rebuilds():
     payload = json.loads(LEGACY_FILE.read_text())
     detailed = payload.get("detailed_results", [])
-    assert detailed, (
-        "legacy file has no detailed_results"
-    )
+    assert detailed, "legacy file has no detailed_results"
 
     report = build_report(detailed)
 

@@ -41,9 +41,7 @@ def load_config(
 
     config_file = Path(config_path)
     if not config_file.exists():
-        raise FileNotFoundError(
-            f"Config file not found: {config_path}"
-        )
+        raise FileNotFoundError(f"Config file not found: {config_path}")
 
     with open(config_file, "rb") as f:
         toml_data = tomllib.load(f)
@@ -52,9 +50,7 @@ def load_config(
     models = toml_data.get("models", {})
     agents = toml_data.get("agents", {})
     reporting = toml_data.get("reporting", {})
-    agent_params = toml_data.get(
-        "agent_params", [{}]
-    )
+    agent_params = toml_data.get("agent_params", [{}])
     model_agent_params = toml_data.get("model_agent_params", [])
 
     db_config = DBConfig(
@@ -69,16 +65,12 @@ def load_config(
         dataset_path=benchmark.get(
             "dataset", "data/benchmark_50_questions.json"
         ),
-        results_dir=benchmark.get(
-            "results_dir", "results"
-        ),
+        results_dir=benchmark.get("results_dir", "results"),
         max_cases=benchmark.get("max_cases", 0),
         models=models.get("list", []),
         agents=agents.get("list", []),
         save_json=reporting.get("save_json", True),
-        print_summary=reporting.get(
-            "print_summary", True
-        ),
+        print_summary=reporting.get("print_summary", True),
         save_log=reporting.get("save_log", False),
         db=db_config,
         agent_params=agent_params,
@@ -109,8 +101,7 @@ def resolve_agent_params(
                 f"'{model}' is missing the required 'label' field."
             )
         overrides[label] = {
-            k: v for k, v in o.items()
-            if k not in ("model", "label")
+            k: v for k, v in o.items() if k not in ("model", "label")
         }
     result = []
     global_labels: set[str] = set()

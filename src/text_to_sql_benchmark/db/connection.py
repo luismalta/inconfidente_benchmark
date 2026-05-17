@@ -42,9 +42,7 @@ class BenchmarkDBConnection:
                 self.database,
             )
         except Exception as e:
-            logger.error(
-                "Failed to connect to DB: %s", e
-            )
+            logger.error("Failed to connect to DB: %s", e)
             self.connection = None
 
     def execute_query(self, sql: str) -> list:
@@ -58,9 +56,7 @@ class BenchmarkDBConnection:
             Exception: If query fails.
         """
         if self.connection is None:
-            raise ConnectionError(
-                "No database connection available"
-            )
+            raise ConnectionError("No database connection available")
 
         cursor = self.connection.cursor()
         try:
@@ -72,18 +68,14 @@ class BenchmarkDBConnection:
         finally:
             cursor.close()
 
-    def execute_query_with_columns(
-        self, sql: str
-    ) -> tuple[list[str], list]:
+    def execute_query_with_columns(self, sql: str) -> tuple[list[str], list]:
         """Execute SQL and return both column names and rows.
 
         Column names come from cursor.description and are needed
         by the comparator when answer_spec.required_columns is
         set, so projection can happen by name instead of position.
         """
-        cols, rows, _ = self.execute_query_timed(
-            sql, repeats=1
-        )
+        cols, rows, _ = self.execute_query_timed(sql, repeats=1)
         return cols, rows
 
     def execute_query_timed(
@@ -97,9 +89,7 @@ class BenchmarkDBConnection:
         ``repeats=1`` gives the legacy single-shot behavior.
         """
         if self.connection is None:
-            raise ConnectionError(
-                "No database connection available"
-            )
+            raise ConnectionError("No database connection available")
 
         import statistics
         import time
@@ -120,10 +110,7 @@ class BenchmarkDBConnection:
                 t1 = time.perf_counter()
                 rows = fetched
                 cols = (
-                    [
-                        d[0]
-                        for d in cursor.description
-                    ]
+                    [d[0] for d in cursor.description]
                     if cursor.description
                     else []
                 )
@@ -137,9 +124,7 @@ class BenchmarkDBConnection:
 
         if last_exc is not None:
             raise last_exc
-        median = (
-            statistics.median(times) if times else 0.0
-        )
+        median = statistics.median(times) if times else 0.0
         return cols, rows, median
 
     def close(self):

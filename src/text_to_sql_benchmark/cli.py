@@ -52,20 +52,10 @@ def cmd_run(args):
             verbose=getattr(args, "verbose", False),
         )
 
-    models = (
-        args.models.split(",")
-        if args.models
-        else config.models
-    )
-    agent_names = (
-        args.agents.split(",")
-        if args.agents
-        else config.agents
-    )
+    models = args.models.split(",") if args.models else config.models
+    agent_names = args.agents.split(",") if args.agents else config.agents
     max_cases = (
-        args.max_cases
-        if args.max_cases is not None
-        else config.max_cases
+        args.max_cases if args.max_cases is not None else config.max_cases
     )
     dataset_path = args.dataset or config.dataset_path
 
@@ -97,9 +87,7 @@ def cmd_run(args):
 
     if log_path:
         print_summary(report_data, file=log_path)
-        logging.getLogger(__name__).info(
-            "Execution log saved to %s", log_path
-        )
+        logging.getLogger(__name__).info("Execution log saved to %s", log_path)
 
     if config.save_json:
         output_path = run_dir / "results.json"
@@ -160,16 +148,11 @@ def cmd_analyze(args):
             expected_result=r.get("expected_result"),
             exact_match=r["exact_match"],
             execution_match=r["execution_match"],
-            component_f1_overall=r.get(
-                "component_f1_overall", 0.0
-            ),
-            component_f1_breakdown=r.get(
-                "component_f1_breakdown", {}
-            ),
-            row_f1=r.get("row_f1", 0.0),
-            gold_execution_time_s=r.get(
-                "gold_execution_time_s", 0.0
-            ),
+            persona=r.get("persona"),
+            phrasing_style=r.get("phrasing_style"),
+            sql_features=r.get("sql_features") or [],
+            tables=r.get("tables") or [],
+            gold_execution_time_s=r.get("gold_execution_time_s", 0.0),
             generated_execution_time_s=r.get(
                 "generated_execution_time_s", 0.0
             ),
@@ -213,63 +196,57 @@ def cmd_merge(args):
 
     total = report["overall_metrics"]["total_cases"]
     print(
-        f"Merged {len(args.files)} file(s) "
-        f"({total} results) -> {args.output}"
+        f"Merged {len(args.files)} file(s) ({total} results) -> {args.output}"
     )
 
 
 def main():
     parser = argparse.ArgumentParser(
         prog="text-to-sql-bench",
-        description=(
-            "Text-to-SQL Benchmark Evaluation Tool"
-        ),
+        description=("Text-to-SQL Benchmark Evaluation Tool"),
     )
     parser.add_argument(
-        "-v", "--verbose",
+        "-v",
+        "--verbose",
         action="store_true",
         help="Enable debug logging",
     )
 
-    subparsers = parser.add_subparsers(
-        dest="command", required=True
-    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
 
     # --- run ---
-    run_parser = subparsers.add_parser(
-        "run", help="Run the benchmark"
-    )
+    run_parser = subparsers.add_parser("run", help="Run the benchmark")
     run_parser.add_argument(
-        "--config", default="config.toml",
+        "--config",
+        default="config.toml",
         help="Path to config.toml",
     )
     run_parser.add_argument(
-        "--env", default=".env",
+        "--env",
+        default=".env",
         help="Path to .env file",
     )
     run_parser.add_argument(
         "--models",
-        help="Comma-separated model names "
-             "(overrides config)",
+        help="Comma-separated model names (overrides config)",
     )
     run_parser.add_argument(
         "--agents",
-        help="Comma-separated agent names "
-             "(overrides config)",
+        help="Comma-separated agent names (overrides config)",
     )
     run_parser.add_argument(
-        "--max-cases", type=int, default=None,
+        "--max-cases",
+        type=int,
+        default=None,
         help="Max test cases per combination",
     )
     run_parser.add_argument(
         "--dataset",
-        help="Path to dataset JSON "
-             "(overrides config)",
+        help="Path to dataset JSON (overrides config)",
     )
     run_parser.add_argument(
         "--log-file",
-        help="Path to save execution log file "
-             "(overrides default)",
+        help="Path to save execution log file (overrides default)",
     )
     run_parser.add_argument(
         "--analyze",
@@ -288,7 +265,8 @@ def main():
         "view", help="View results from JSON file"
     )
     view_parser.add_argument(
-        "file", help="Path to results JSON file",
+        "file",
+        help="Path to results JSON file",
     )
     view_parser.set_defaults(func=cmd_view)
 
@@ -298,7 +276,8 @@ def main():
         help="Analyze results from a saved JSON file",
     )
     analyze_parser.add_argument(
-        "file", help="Path to results JSON file",
+        "file",
+        help="Path to results JSON file",
     )
     analyze_parser.add_argument(
         "--plots",
@@ -309,7 +288,7 @@ def main():
         "--output-dir",
         default=None,
         help="Directory for plot output files "
-             "(default: analysis/ next to the JSON file)",
+        "(default: analysis/ next to the JSON file)",
     )
     analyze_parser.set_defaults(func=cmd_analyze)
 
@@ -324,7 +303,8 @@ def main():
         help="Input benchmark result JSON files",
     )
     merge_parser.add_argument(
-        "-o", "--output",
+        "-o",
+        "--output",
         required=True,
         help="Output JSON file path",
     )
@@ -342,15 +322,8 @@ def main():
     args = parser.parse_args()
 
     logging.basicConfig(
-        level=(
-            logging.DEBUG
-            if args.verbose
-            else logging.INFO
-        ),
-        format=(
-            "%(asctime)s %(levelname)s "
-            "%(name)s: %(message)s"
-        ),
+        level=(logging.DEBUG if args.verbose else logging.INFO),
+        format=("%(asctime)s %(levelname)s %(name)s: %(message)s"),
     )
 
     args.func(args)
@@ -361,20 +334,11 @@ def setup_file_logging(
     verbose: bool = False,
 ) -> logging.FileHandler:
     """Add a FileHandler to the root logger."""
-    Path(log_path).parent.mkdir(
-        parents=True, exist_ok=True
-    )
-    handler = logging.FileHandler(
-        log_path, encoding="utf-8"
-    )
-    handler.setLevel(
-        logging.DEBUG if verbose else logging.INFO
-    )
+    Path(log_path).parent.mkdir(parents=True, exist_ok=True)
+    handler = logging.FileHandler(log_path, encoding="utf-8")
+    handler.setLevel(logging.DEBUG if verbose else logging.INFO)
     handler.setFormatter(
-        logging.Formatter(
-            "%(asctime)s %(levelname)s "
-            "%(name)s: %(message)s"
-        )
+        logging.Formatter("%(asctime)s %(levelname)s %(name)s: %(message)s")
     )
     logging.getLogger().addHandler(handler)
     return handler

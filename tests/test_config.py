@@ -8,7 +8,6 @@ from text_to_sql_benchmark.config import load_config, resolve_agent_params
 
 
 class TestConfig:
-
     def test_missing_config_file(self):
         with pytest.raises(FileNotFoundError):
             load_config("nonexistent.toml")
@@ -30,9 +29,7 @@ list = ["Din"]
 save_json = false
 print_summary = true
 """
-        with tempfile.NamedTemporaryFile(
-            suffix=".toml", delete=False
-        ) as f:
+        with tempfile.NamedTemporaryFile(suffix=".toml", delete=False) as f:
             f.write(toml_content)
             tmp_path = f.name
 
@@ -77,9 +74,7 @@ model = "model-a"
 label = "temp0.0"
 think_budget = 512
 """
-        with tempfile.NamedTemporaryFile(
-            suffix=".toml", delete=False
-        ) as f:
+        with tempfile.NamedTemporaryFile(suffix=".toml", delete=False) as f:
             f.write(toml_content)
             tmp_path = f.name
 
@@ -111,9 +106,7 @@ list = ["Din"]
 save_json = false
 print_summary = true
 """
-        with tempfile.NamedTemporaryFile(
-            suffix=".toml", delete=False
-        ) as f:
+        with tempfile.NamedTemporaryFile(suffix=".toml", delete=False) as f:
             f.write(toml_content)
             tmp_path = f.name
 
@@ -128,14 +121,11 @@ print_summary = true
 
 
 class TestResolveAgentParams:
-
     def test_no_overrides_returns_global_unchanged(self):
         global_params = [
             {"label": "temp0.0", "temperature": 0.0, "num_predict": 10_000}
         ]
-        result = resolve_agent_params(
-            "any-model", global_params, []
-        )
+        result = resolve_agent_params("any-model", global_params, [])
         assert result == global_params
 
     def test_override_merges_into_matching_label(self):
@@ -143,7 +133,11 @@ class TestResolveAgentParams:
             {"label": "temp0.0", "temperature": 0.0, "num_predict": 10_000}
         ]
         overrides = [
-            {"model": "qwen/qwen3-14b", "label": "temp0.0", "think_budget": 1024}
+            {
+                "model": "qwen/qwen3-14b",
+                "label": "temp0.0",
+                "think_budget": 1024,
+            }
         ]
         result = resolve_agent_params(
             "qwen/qwen3-14b", global_params, overrides
@@ -158,9 +152,7 @@ class TestResolveAgentParams:
         ]
 
     def test_override_wins_on_conflicting_key(self):
-        global_params = [
-            {"label": "temp0.0", "temperature": 0.0}
-        ]
+        global_params = [{"label": "temp0.0", "temperature": 0.0}]
         overrides = [
             {"model": "gemma", "label": "temp0.0", "temperature": 0.6}
         ]
@@ -168,9 +160,7 @@ class TestResolveAgentParams:
         assert result[0]["temperature"] == 0.6
 
     def test_override_for_other_model_ignored(self):
-        global_params = [
-            {"label": "temp0.0", "temperature": 0.0}
-        ]
+        global_params = [{"label": "temp0.0", "temperature": 0.0}]
         overrides = [
             {"model": "other-model", "label": "temp0.0", "think_budget": 999}
         ]
@@ -180,9 +170,7 @@ class TestResolveAgentParams:
         assert "think_budget" not in result[0]
 
     def test_unknown_label_creates_new_param_set(self):
-        global_params = [
-            {"label": "temp0.0", "temperature": 0.0}
-        ]
+        global_params = [{"label": "temp0.0", "temperature": 0.0}]
         overrides = [
             {
                 "model": "gemma",
@@ -201,9 +189,7 @@ class TestResolveAgentParams:
         }
 
     def test_empty_model_agent_params_leaves_all_models_equal(self):
-        global_params = [
-            {"label": "temp0.0", "temperature": 0.0}
-        ]
+        global_params = [{"label": "temp0.0", "temperature": 0.0}]
         for model in ["modelA", "modelB", "modelC"]:
             result = resolve_agent_params(model, global_params, [])
             assert result == global_params
@@ -213,9 +199,7 @@ class TestResolveAgentParams:
             {"label": "temp0.0", "temperature": 0.0},
             {"label": "temp0.3", "temperature": 0.3},
         ]
-        overrides = [
-            {"model": "qwen", "label": "temp0.0", "num_ctx": 8192}
-        ]
+        overrides = [{"model": "qwen", "label": "temp0.0", "num_ctx": 8192}]
         result = resolve_agent_params("qwen", global_params, overrides)
         assert len(result) == 2
         t0 = next(r for r in result if r["label"] == "temp0.0")

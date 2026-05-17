@@ -52,10 +52,7 @@ _REPORT = {
 
 
 class TestPrintSummary:
-
-    def test_writes_to_file_when_path_given(
-        self, tmp_path
-    ):
+    def test_writes_to_file_when_path_given(self, tmp_path):
         out = tmp_path / "log.txt"
         print_summary(_REPORT, file=str(out))
         text = out.read_text()
@@ -63,36 +60,23 @@ class TestPrintSummary:
         assert "Component F1" in text
         assert "Row F1" in text
         # parse failure surfaces in console output
-        assert (
-            "sqlglot parse failures" in text
-            or "normalize_sql=1" in text
-        )
+        assert "sqlglot parse failures" in text or "normalize_sql=1" in text
 
-    def test_writes_to_stdout_when_no_file(
-        self, capsys
-    ):
+    def test_writes_to_stdout_when_no_file(self, capsys):
         print_summary(_REPORT)
         captured = capsys.readouterr()
-        assert "BENCHMARK RESULTS SUMMARY" in (
-            captured.out
-        )
+        assert "BENCHMARK RESULTS SUMMARY" in (captured.out)
 
 
 class TestSaveResults:
-
     def test_writes_json(self, tmp_path: Path):
         out = tmp_path / "nested" / "report.json"
         save_results(_REPORT, str(out))
         loaded = json.loads(out.read_text())
-        assert (
-            loaded["overall_metrics"]["total_cases"]
-            == 4
-        )
+        assert loaded["overall_metrics"]["total_cases"] == 4
 
     def test_decimal_serialised(self, tmp_path: Path):
-        report = {
-            "overall_metrics": {"v": Decimal("1.5")}
-        }
+        report = {"overall_metrics": {"v": Decimal("1.5")}}
         out = tmp_path / "report.json"
         save_results(report, str(out))
         loaded = json.loads(out.read_text())

@@ -9,88 +9,51 @@ from text_to_sql_benchmark.evaluation.runner import (
 
 
 class TestCalculateMetrics:
-
-    def test_perfect_score(
-        self, sample_result_pass
-    ):
-        metrics = calculate_metrics(
-            [sample_result_pass, sample_result_pass]
-        )
+    def test_perfect_score(self, sample_result_pass):
+        metrics = calculate_metrics([sample_result_pass, sample_result_pass])
         assert metrics["exact_match_score"] == 1.0
-        assert (
-            metrics["execution_accuracy_score"]
-            == 1.0
-        )
+        assert metrics["execution_accuracy_score"] == 1.0
         assert metrics["total_cases"] == 2
 
     def test_zero_score(self, sample_result_fail):
-        metrics = calculate_metrics(
-            [sample_result_fail]
-        )
+        metrics = calculate_metrics([sample_result_fail])
         assert metrics["exact_match_score"] == 0.0
-        assert (
-            metrics["execution_accuracy_score"]
-            == 0.0
-        )
+        assert metrics["execution_accuracy_score"] == 0.0
 
     def test_empty(self):
         metrics = calculate_metrics([])
         assert metrics["total_cases"] == 0
         assert metrics["exact_match_score"] == 0.0
 
-    def test_mixed_scores(
-        self, sample_result_pass, sample_result_fail
-    ):
-        metrics = calculate_metrics(
-            [sample_result_pass, sample_result_fail]
-        )
+    def test_mixed_scores(self, sample_result_pass, sample_result_fail):
+        metrics = calculate_metrics([sample_result_pass, sample_result_fail])
         assert metrics["exact_match_score"] == 0.5
-        assert (
-            metrics["execution_accuracy_score"]
-            == 0.5
-        )
+        assert metrics["execution_accuracy_score"] == 0.5
 
     def test_by_level(
-        self, sample_result_pass,
+        self,
+        sample_result_pass,
         sample_result_fail,
     ):
-        metrics = calculate_metrics(
-            [sample_result_pass,
-             sample_result_fail]
-        )
+        metrics = calculate_metrics([sample_result_pass, sample_result_fail])
+        assert metrics["metrics_by_level"]["Easy"]["exact_match_score"] == 1.0
         assert (
-            metrics["metrics_by_level"]["Easy"][
-                "exact_match_score"
-            ] == 1.0
-        )
-        assert (
-            metrics["metrics_by_level"]["Medium"][
-                "exact_match_score"
-            ] == 0.0
+            metrics["metrics_by_level"]["Medium"]["exact_match_score"] == 0.0
         )
 
 
 class TestBenchmarkEvaluateCase:
-
     def test_evaluate_success(self):
         mock_agent_class = MagicMock()
         mock_agent_class.__name__ = "MockAgent"
         mock_agent_instance = MagicMock()
-        mock_agent_instance.run_workflow.return_value = {
-            "query": "SELECT 1"
-        }
-        mock_agent_class.return_value = (
-            mock_agent_instance
-        )
+        mock_agent_instance.run_workflow.return_value = {"query": "SELECT 1"}
+        mock_agent_class.return_value = mock_agent_instance
 
         mock_db = MagicMock()
         mock_db.execute_query.return_value = [(1,)]
-        mock_db.execute_query_with_columns.return_value = (
-            ["v"], [(1,)]
-        )
-        mock_db.execute_query_timed.return_value = (
-            ["v"], [(1,)], 0.001
-        )
+        mock_db.execute_query_with_columns.return_value = (["v"], [(1,)])
+        mock_db.execute_query_timed.return_value = (["v"], [(1,)], 0.001)
 
         case = {
             "id": "E1",
@@ -105,12 +68,12 @@ class TestBenchmarkEvaluateCase:
             models=["m"],
             agent_classes=[mock_agent_class],
         )
-        benchmark._gold_cache = (
-            benchmark._precompute_gold_results([case])
-        )
+        benchmark._gold_cache = benchmark._precompute_gold_results([case])
 
         result = benchmark.evaluate_case(
-            case, "m", mock_agent_class,
+            case,
+            "m",
+            mock_agent_class,
             {"label": "default"},
         )
 
@@ -121,9 +84,7 @@ class TestBenchmarkEvaluateCase:
     def test_evaluate_agent_error(self):
         mock_agent_class = MagicMock()
         mock_agent_class.__name__ = "MockAgent"
-        mock_agent_class.side_effect = Exception(
-            "fail"
-        )
+        mock_agent_class.side_effect = Exception("fail")
 
         case = {
             "id": "E1",
@@ -140,7 +101,9 @@ class TestBenchmarkEvaluateCase:
         )
 
         result = benchmark.evaluate_case(
-            case, "m", mock_agent_class,
+            case,
+            "m",
+            mock_agent_class,
             {"label": "default"},
         )
 
@@ -152,12 +115,8 @@ class TestBenchmarkEvaluateCase:
         mock_agent_class = MagicMock()
         mock_agent_class.__name__ = "MockAgent"
         mock_agent_instance = MagicMock()
-        mock_agent_instance.run_workflow.return_value = {
-            "query": "SELECT 1"
-        }
-        mock_agent_class.return_value = (
-            mock_agent_instance
-        )
+        mock_agent_instance.run_workflow.return_value = {"query": "SELECT 1"}
+        mock_agent_class.return_value = mock_agent_instance
 
         case = {
             "id": "E1",
@@ -174,7 +133,9 @@ class TestBenchmarkEvaluateCase:
         )
 
         result = benchmark.evaluate_case(
-            case, "m", mock_agent_class,
+            case,
+            "m",
+            mock_agent_class,
             {"label": "default"},
         )
 
@@ -186,21 +147,13 @@ class TestBenchmarkEvaluateCase:
         mock_agent_class = MagicMock()
         mock_agent_class.__name__ = "MockAgent"
         mock_agent_instance = MagicMock()
-        mock_agent_instance.run_workflow.return_value = {
-            "query": "SELECT 1"
-        }
-        mock_agent_class.return_value = (
-            mock_agent_instance
-        )
+        mock_agent_instance.run_workflow.return_value = {"query": "SELECT 1"}
+        mock_agent_class.return_value = mock_agent_instance
 
         mock_db = MagicMock()
         mock_db.execute_query.return_value = [(1,)]
-        mock_db.execute_query_with_columns.return_value = (
-            ["v"], [(1,)]
-        )
-        mock_db.execute_query_timed.return_value = (
-            ["v"], [(1,)], 0.001
-        )
+        mock_db.execute_query_with_columns.return_value = (["v"], [(1,)])
+        mock_db.execute_query_timed.return_value = (["v"], [(1,)], 0.001)
 
         cases = [
             {
@@ -238,17 +191,11 @@ class TestBenchmarkEvaluateCase:
         mock_agent_instance.run_workflow.return_value = {
             "query": "SELECT generated()"
         }
-        mock_agent_class.return_value = (
-            mock_agent_instance
-        )
+        mock_agent_class.return_value = mock_agent_instance
 
         mock_db = MagicMock()
-        mock_db.execute_query_with_columns.return_value = (
-            ["v"], [(1,)]
-        )
-        mock_db.execute_query_timed.return_value = (
-            ["v"], [(1,)], 0.001
-        )
+        mock_db.execute_query_with_columns.return_value = (["v"], [(1,)])
+        mock_db.execute_query_timed.return_value = (["v"], [(1,)], 0.001)
 
         cases = [
             {
@@ -265,27 +212,15 @@ class TestBenchmarkEvaluateCase:
             db_connection=mock_db,
             models=["m1", "m2"],
             agent_classes=[mock_agent_class],
-            agent_params=[
-                {"label": "a"}, {"label": "b"}
-            ],
+            agent_params=[{"label": "a"}, {"label": "b"}],
         )
         benchmark.run()
 
         called_sqls = [
-            c.args[0]
-            for c in (
-                mock_db.execute_query_timed
-                .call_args_list
-            )
+            c.args[0] for c in (mock_db.execute_query_timed.call_args_list)
         ]
-        gold_calls = [
-            s for s in called_sqls
-            if s.startswith("SELECT gold_")
-        ]
-        gen_calls = [
-            s for s in called_sqls
-            if s == "SELECT generated()"
-        ]
+        gold_calls = [s for s in called_sqls if s.startswith("SELECT gold_")]
+        gen_calls = [s for s in called_sqls if s == "SELECT generated()"]
         # 3 gold pre-computes (once per case) + 12
         # generated executions (3 cases × 2 models × 2
         # params).
@@ -296,9 +231,7 @@ class TestBenchmarkEvaluateCase:
         """get_report_data exposes parse_failure_counts."""
         mock_agent_class = MagicMock()
         mock_agent_class.__name__ = "MockAgent"
-        mock_agent_class.side_effect = Exception(
-            "fail"
-        )
+        mock_agent_class.side_effect = Exception("fail")
         benchmark = TextToSQLBenchmark(
             test_cases=[
                 {
@@ -315,30 +248,19 @@ class TestBenchmarkEvaluateCase:
         benchmark.run()
         report = benchmark.get_report_data()
         assert "metadata" in report
-        assert (
-            "parse_failure_counts"
-            in report["metadata"]
-        )
+        assert "parse_failure_counts" in report["metadata"]
 
     def test_get_report_data(self):
         mock_agent_class = MagicMock()
         mock_agent_class.__name__ = "MockAgent"
         mock_agent_instance = MagicMock()
-        mock_agent_instance.run_workflow.return_value = {
-            "query": "SELECT 1"
-        }
-        mock_agent_class.return_value = (
-            mock_agent_instance
-        )
+        mock_agent_instance.run_workflow.return_value = {"query": "SELECT 1"}
+        mock_agent_class.return_value = mock_agent_instance
 
         mock_db = MagicMock()
         mock_db.execute_query.return_value = [(1,)]
-        mock_db.execute_query_with_columns.return_value = (
-            ["v"], [(1,)]
-        )
-        mock_db.execute_query_timed.return_value = (
-            ["v"], [(1,)], 0.001
-        )
+        mock_db.execute_query_with_columns.return_value = (["v"], [(1,)])
+        mock_db.execute_query_timed.return_value = (["v"], [(1,)], 0.001)
 
         cases = [
             {
@@ -368,7 +290,6 @@ class TestBenchmarkEvaluateCase:
 
 
 class TestRunnerPerModelParams:
-
     def _make_case(self, cid="q1"):
         return {
             "id": cid,
@@ -379,9 +300,7 @@ class TestRunnerPerModelParams:
 
     def test_runner_uses_model_specific_params(self):
         """evaluate_case must be called with the model-specific merged params."""
-        global_params = [
-            {"label": "base", "temperature": 0.0}
-        ]
+        global_params = [{"label": "base", "temperature": 0.0}]
         model_overrides = [
             {"model": "model-x", "label": "base", "think_budget": 99}
         ]

@@ -26,8 +26,11 @@ def real_db():
         load_dotenv(env_path)
 
     required = (
-        "DB_USER", "DB_PASSWORD",
-        "DB_HOST", "DB_PORT", "DB_NAME",
+        "DB_USER",
+        "DB_PASSWORD",
+        "DB_HOST",
+        "DB_PORT",
+        "DB_NAME",
     )
     missing = [k for k in required if not os.getenv(k)]
     if missing:
@@ -47,9 +50,7 @@ def real_db():
 
 
 def test_select_one(real_db):
-    cols, rows = real_db.execute_query_with_columns(
-        "SELECT 1 AS one"
-    )
+    cols, rows = real_db.execute_query_with_columns("SELECT 1 AS one")
     assert cols == ["one"]
     assert rows == [(1,)]
 

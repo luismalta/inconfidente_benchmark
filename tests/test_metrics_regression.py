@@ -17,10 +17,7 @@ from text_to_sql_benchmark.evaluation.metrics import (
 )
 
 
-_GOLD = (
-    "SELECT a, b FROM t WHERE x = 1 "
-    "GROUP BY a ORDER BY b LIMIT 5"
-)
+_GOLD = "SELECT a, b FROM t WHERE x = 1 GROUP BY a ORDER BY b LIMIT 5"
 
 
 class TestIdentity:
@@ -34,10 +31,7 @@ class TestIdentity:
         assert check_execution_match(rows, rows) is True
 
     def test_component_f1_identity(self):
-        assert (
-            check_component_f1(_GOLD, _GOLD)["overall"]
-            == 1.0
-        )
+        assert check_component_f1(_GOLD, _GOLD)["overall"] == 1.0
 
     def test_row_f1_identity(self):
         rows = [(1,), (2,), (3,)]
@@ -48,14 +42,10 @@ class TestComplement:
     """metric(x, completely-different) ≈ 0."""
 
     def test_em_complement(self):
-        assert check_exact_match(
-            "SELECT 1", "SELECT 2 FROM other"
-        ) is False
+        assert check_exact_match("SELECT 1", "SELECT 2 FROM other") is False
 
     def test_row_f1_complement(self):
-        assert check_row_f1(
-            [(1,)], [(99,)]
-        ) == 0.0
+        assert check_row_f1([(1,)], [(99,)]) == 0.0
 
     def test_ves_zero_when_ex_fails(self):
         assert compute_ves(False, 1.0, 1.0) == 0.0
@@ -65,7 +55,8 @@ class TestMonotonicity:
     """Increasing overlap must not decrease F1."""
 
     @pytest.mark.parametrize(
-        "k", [3, 5, 7, 9],
+        "k",
+        [3, 5, 7, 9],
     )
     def test_row_f1_grows_with_overlap(self, k):
         gold = [(i,) for i in range(10)]

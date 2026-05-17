@@ -23,9 +23,7 @@ class AnswerSpec(BaseModel):
 
 class BenchmarkQuestion(BaseModel):
     id: str
-    difficulty: str = Field(
-        ..., pattern=r"^(easy|medium|hard)$"
-    )
+    difficulty: str = Field(..., pattern=r"^(easy|medium|hard)$")
     input: str
     gold_sql: str
     sql_components: list[str] = []
