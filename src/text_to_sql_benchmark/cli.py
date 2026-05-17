@@ -15,6 +15,7 @@ from text_to_sql_benchmark.evaluation import (
 )
 from text_to_sql_benchmark.reporting import (
     print_analysis,
+    print_error_analysis,
     print_summary,
     save_results,
 )
@@ -120,21 +121,35 @@ def cmd_view(args):
 
 def cmd_analyze(args):
     """Analyze results from a JSON file."""
-    import json
-    from text_to_sql_benchmark.evaluation.result import (
-        EvaluationResult,
-    )
-
     path = Path(args.file)
     if not path.exists():
         print(f"File not found: {args.file}")
         sys.exit(1)
 
+    results = _load_results_from_json(path)
+
+    if args.output_dir is not None:
+        output_dir = args.output_dir
+    else:
+        output_dir = str(path.parent / "analysis")
+
+    print_analysis(
+        results,
+        plots=getattr(args, "plots", False),
+        output_dir=output_dir,
+    )
+
+
+def _load_results_from_json(path: Path):
+    """Load detailed_results from a JSON file as EvaluationResult objects."""
+    import json
+    from text_to_sql_benchmark.evaluation.result import EvaluationResult
+
     with open(path) as f:
         data = json.load(f)
 
     raw = data.get("detailed_results", [])
-    results = [
+    return [
         EvaluationResult(
             test_id=r["test_id"],
             model=r["model"],
@@ -161,12 +176,22 @@ def cmd_analyze(args):
         for r in raw
     ]
 
+
+def cmd_errors(args):
+    """Show structured error analysis for a results JSON file."""
+    path = Path(args.file)
+    if not path.exists():
+        print(f"File not found: {args.file}")
+        sys.exit(1)
+
+    results = _load_results_from_json(path)
+
     if args.output_dir is not None:
         output_dir = args.output_dir
     else:
-        output_dir = str(path.parent / "analysis")
+        output_dir = str(path.parent / "error_analysis")
 
-    print_analysis(
+    print_error_analysis(
         results,
         plots=getattr(args, "plots", False),
         output_dir=output_dir,
@@ -291,6 +316,30 @@ def main():
         "(default: analysis/ next to the JSON file)",
     )
     analyze_parser.set_defaults(func=cmd_analyze)
+
+    # --- errors ---
+    errors_parser = subparsers.add_parser(
+        "errors",
+        help="Structured error analysis from a saved JSON file",
+    )
+    errors_parser.add_argument(
+        "file",
+        help="Path to results JSON file",
+    )
+    errors_parser.add_argument(
+        "--plots",
+        action="store_true",
+        help="Generate error analysis plots (requires matplotlib)",
+    )
+    errors_parser.add_argument(
+        "--output-dir",
+        default=None,
+        help=(
+            "Directory for plot output files "
+            "(default: error_analysis/ next to the JSON file)"
+        ),
+    )
+    errors_parser.set_defaults(func=cmd_errors)
 
     # --- merge ---
     merge_parser = subparsers.add_parser(

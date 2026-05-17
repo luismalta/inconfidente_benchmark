@@ -13,8 +13,23 @@ from text_to_sql_benchmark.reporting.analysis import (
     by_table_difficulty,
     generate_all_plots,
 )
+from text_to_sql_benchmark.reporting.error_analysis import (
+    classify_result,
+    error_taxonomy,
+    by_model_error_type,
+    by_agent_error_type,
+    by_combo_error_type,
+    by_difficulty_error_type,
+    by_sql_feature_error_type,
+    by_table_error_type,
+    by_persona_error_type,
+    by_phrasing_style_error_type,
+    weakness_report,
+    generate_error_plots,
+)
 from text_to_sql_benchmark.reporting.console import (
     print_analysis,
+    print_error_analysis,
     print_summary,
 )
 from text_to_sql_benchmark.reporting.json_export import (
@@ -35,7 +50,20 @@ __all__ = [
     "by_table",
     "by_table_difficulty",
     "generate_all_plots",
+    "classify_result",
+    "error_taxonomy",
+    "by_model_error_type",
+    "by_agent_error_type",
+    "by_combo_error_type",
+    "by_difficulty_error_type",
+    "by_sql_feature_error_type",
+    "by_table_error_type",
+    "by_persona_error_type",
+    "by_phrasing_style_error_type",
+    "weakness_report",
+    "generate_error_plots",
     "print_analysis",
+    "print_error_analysis",
     "print_summary",
     "save_results",
 ]
