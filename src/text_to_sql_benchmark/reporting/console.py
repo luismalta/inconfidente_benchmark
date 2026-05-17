@@ -4,6 +4,57 @@ import sys
 from pathlib import Path
 
 
+class _MdWriter:
+    """Accumulates Markdown content and writes to a file at the end."""
+
+    def __init__(self) -> None:
+        self._lines: list[str] = []
+
+    def h1(self, text: str) -> None:
+        self._lines += [f"# {text}", ""]
+
+    def h2(self, text: str) -> None:
+        self._lines += ["", f"## {text}", ""]
+
+    def text(self, text: str) -> None:
+        self._lines += [text, ""]
+
+    def table(
+        self, title: str, headers: list[str], rows: list[list]
+    ) -> None:
+        self._lines += ["", f"### {title}", ""]
+        if not rows:
+            return
+        n = len(headers)
+        str_rows = [[str(c) for c in r] for r in rows]
+        widths = [
+            max(len(headers[i]), max(len(r[i]) for r in str_rows))
+            for i in range(n)
+        ]
+
+        def _row(cells: list[str]) -> str:
+            return (
+                "| "
+                + " | ".join(
+                    cells[i].ljust(widths[i]) for i in range(n)
+                )
+                + " |"
+            )
+
+        self._lines.append(_row(headers))
+        self._lines.append(
+            "| " + " | ".join("-" * w for w in widths) + " |"
+        )
+        for r in str_rows:
+            self._lines.append(_row(r))
+        self._lines.append("")
+
+    def save(self, path: str) -> None:
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(self._lines) + "\n")
+
+
 def _fmt_metrics(m: dict) -> str:
     """Ranking line: EX-first, with VES and null-rate."""
     null_rate = m.get("null_rate", 0.0)
@@ -190,7 +241,51 @@ def _pivot_table(
     console.print(table)
 
 
-def print_analysis(results, plots=False, output_dir=None):
+def _md_pivot_table(
+    mw: "_MdWriter | None",
+    data: list[dict],
+    row_key: str,
+    col_key: str,
+    metric: str,
+    title: str,
+    col_order: list[str] | None = None,
+) -> None:
+    """Write a pivot table to a _MdWriter (no-op when mw is None)."""
+    if not data or mw is None:
+        return
+
+    rows_vals = sorted({d[row_key] for d in data})
+    if col_order:
+        cols_vals = [
+            c for c in col_order if any(d[col_key] == c for d in data)
+        ]
+        extras = sorted({d[col_key] for d in data} - set(col_order))
+        cols_vals = cols_vals + extras
+    else:
+        cols_vals = sorted({d[col_key] for d in data})
+
+    lookup = {(d[row_key], d[col_key]): d[metric] for d in data}
+    n_by_row: dict[str, int] = {}
+    for d in data:
+        rk = d[row_key]
+        n_by_row[rk] = n_by_row.get(rk, 0) + d.get("n", 0)
+
+    headers = (
+        [row_key.replace("_", " ").title()] + cols_vals + ["N total"]
+    )
+    md_rows = []
+    for row in rows_vals:
+        cells = [row]
+        for col in cols_vals:
+            val = lookup.get((row, col))
+            cells.append(f"{val:.0%}" if val is not None else "-")
+        cells.append(str(n_by_row.get(row, "")))
+        md_rows.append(cells)
+
+    mw.table(title, headers, md_rows)
+
+
+def print_analysis(results, plots=False, output_dir=None, md_path=None):
     """Print detailed analysis of benchmark results.
 
     Parameters
@@ -201,6 +296,8 @@ def print_analysis(results, plots=False, output_dir=None):
         If True, generate and save matplotlib plots.
     output_dir:
         Directory for saving plots. Defaults to ".".
+    md_path:
+        Path for the Markdown report file. Pass None to skip.
     """
     from text_to_sql_benchmark.reporting.analysis import (
         by_model,
@@ -230,10 +327,14 @@ def print_analysis(results, plots=False, output_dir=None):
         output_dir = "."
 
     console = Console()
+    mw = _MdWriter() if md_path else None
 
     if not results:
         console.print("[yellow]No results to analyze.[/yellow]")
         return
+
+    if mw:
+        mw.h1("Benchmark Analysis")
 
     # ------------------------------------------------------------------ #
     # By Model
@@ -256,6 +357,20 @@ def print_analysis(results, plots=False, output_dir=None):
             str(row["n"]),
         )
     console.print(table)
+    if mw:
+        mw.table(
+            "Model Performance",
+            ["Model", "EM%", "EX%", "N"],
+            [
+                [
+                    row["model"],
+                    f"{row['em']:.1%}",
+                    f"{row['ex']:.1%}",
+                    str(row["n"]),
+                ]
+                for row in model_data
+            ],
+        )
 
     # ------------------------------------------------------------------ #
     # By Agent
@@ -278,6 +393,20 @@ def print_analysis(results, plots=False, output_dir=None):
             str(row["n"]),
         )
     console.print(table)
+    if mw:
+        mw.table(
+            "Agent Performance",
+            ["Agent", "EM%", "EX%", "N"],
+            [
+                [
+                    row["agent"],
+                    f"{row['em']:.1%}",
+                    f"{row['ex']:.1%}",
+                    str(row["n"]),
+                ]
+                for row in agent_data
+            ],
+        )
 
     # ------------------------------------------------------------------ #
     # By Difficulty
@@ -300,6 +429,20 @@ def print_analysis(results, plots=False, output_dir=None):
             str(row["n"]),
         )
     console.print(table)
+    if mw:
+        mw.table(
+            "Difficulty Level Performance",
+            ["Level", "EM%", "EX%", "N"],
+            [
+                [
+                    row["level"],
+                    f"{row['em']:.1%}",
+                    f"{row['ex']:.1%}",
+                    str(row["n"]),
+                ]
+                for row in difficulty_data
+            ],
+        )
 
     # ------------------------------------------------------------------ #
     # By Config (ranking)
@@ -322,13 +465,37 @@ def print_analysis(results, plots=False, output_dir=None):
             str(row["n"]),
         )
     console.print(table)
+    if mw:
+        mw.table(
+            "Configuration Ranking by EX%",
+            ["Config", "EM%", "EX%", "N"],
+            [
+                [
+                    row["config"],
+                    f"{row['em']:.1%}",
+                    f"{row['ex']:.1%}",
+                    str(row["n"]),
+                ]
+                for row in config_data
+            ],
+        )
 
     # ------------------------------------------------------------------ #
     # Model × Difficulty (pivot)
     # ------------------------------------------------------------------ #
+    _md_data = by_model_difficulty(results)
     _pivot_table(
         console,
-        by_model_difficulty(results),
+        _md_data,
+        "model",
+        "level",
+        "ex",
+        "EX% — Model × Difficulty",
+        col_order=["Easy", "Medium", "Hard"],
+    )
+    _md_pivot_table(
+        mw,
+        _md_data,
         "model",
         "level",
         "ex",
@@ -358,11 +525,35 @@ def print_analysis(results, plots=False, output_dir=None):
                 str(row["n"]),
             )
         console.print(table)
+        if mw:
+            mw.table(
+                "Persona Performance",
+                ["Persona", "EM%", "EX%", "N"],
+                [
+                    [
+                        row["persona"],
+                        f"{row['em']:.1%}",
+                        f"{row['ex']:.1%}",
+                        str(row["n"]),
+                    ]
+                    for row in persona_data
+                ],
+            )
 
         # Persona × Difficulty (pivot)
+        _pd_data = by_persona_difficulty(results)
         _pivot_table(
             console,
-            by_persona_difficulty(results),
+            _pd_data,
+            "persona",
+            "level",
+            "ex",
+            "EX% — Persona × Difficulty",
+            col_order=["Easy", "Medium", "Hard"],
+        )
+        _md_pivot_table(
+            mw,
+            _pd_data,
             "persona",
             "level",
             "ex",
@@ -392,11 +583,35 @@ def print_analysis(results, plots=False, output_dir=None):
                 str(row["n"]),
             )
         console.print(table)
+        if mw:
+            mw.table(
+                "Phrasing Style Performance",
+                ["Phrasing Style", "EM%", "EX%", "N"],
+                [
+                    [
+                        row["phrasing_style"],
+                        f"{row['em']:.1%}",
+                        f"{row['ex']:.1%}",
+                        str(row["n"]),
+                    ]
+                    for row in phrasing_data
+                ],
+            )
 
         # Phrasing Style × Difficulty (pivot)
+        _ps_data = by_phrasing_style_difficulty(results)
         _pivot_table(
             console,
-            by_phrasing_style_difficulty(results),
+            _ps_data,
+            "phrasing_style",
+            "level",
+            "ex",
+            "EX% — Phrasing Style × Difficulty",
+            col_order=["Easy", "Medium", "Hard"],
+        )
+        _md_pivot_table(
+            mw,
+            _ps_data,
             "phrasing_style",
             "level",
             "ex",
@@ -426,6 +641,20 @@ def print_analysis(results, plots=False, output_dir=None):
                 str(row["n"]),
             )
         console.print(table)
+        if mw:
+            mw.table(
+                "SQL Feature Performance (sorted by EX%)",
+                ["Feature", "EM%", "EX%", "N"],
+                [
+                    [
+                        row["feature"],
+                        f"{row['em']:.1%}",
+                        f"{row['ex']:.1%}",
+                        str(row["n"]),
+                    ]
+                    for row in feature_data
+                ],
+            )
 
     # ------------------------------------------------------------------ #
     # By Table
@@ -449,11 +678,35 @@ def print_analysis(results, plots=False, output_dir=None):
                 str(row["n"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "Table Performance (sorted by EX%)",
+                ["Table", "EM%", "EX%", "N"],
+                [
+                    [
+                        row["table"],
+                        f"{row['em']:.1%}",
+                        f"{row['ex']:.1%}",
+                        str(row["n"]),
+                    ]
+                    for row in table_data
+                ],
+            )
 
         # Table × Difficulty (pivot)
+        _td_data = by_table_difficulty(results)
         _pivot_table(
             console,
-            by_table_difficulty(results),
+            _td_data,
+            "table",
+            "level",
+            "ex",
+            "EX% — Table × Difficulty",
+            col_order=["Easy", "Medium", "Hard"],
+        )
+        _md_pivot_table(
+            mw,
+            _td_data,
             "table",
             "level",
             "ex",
@@ -475,8 +728,14 @@ def print_analysis(results, plots=False, output_dir=None):
                 "(matplotlib may not be installed).[/yellow]"
             )
 
+    if mw and md_path:
+        mw.save(md_path)
+        console.print(f"[green]Analysis saved to: {md_path}[/green]")
 
-def print_error_analysis(results, plots=False, output_dir=None):
+
+def print_error_analysis(
+    results, plots=False, output_dir=None, md_path=None
+):
     """Print structured error analysis separate from standard analysis.
 
     Sections:
@@ -485,6 +744,11 @@ def print_error_analysis(results, plots=False, output_dir=None):
     3. Execution failures (exec_error)
     4. Reasoning failures
     5. Weak spot report
+
+    Parameters
+    ----------
+    md_path:
+        Path for the Markdown report file. Pass None to skip.
     """
     from text_to_sql_benchmark.reporting.error_analysis import (
         classify_result,
@@ -513,10 +777,14 @@ def print_error_analysis(results, plots=False, output_dir=None):
         output_dir = "."
 
     console = Console()
+    mw = _MdWriter() if md_path else None
 
     if not results:
         console.print("[yellow]No results to analyze.[/yellow]")
         return
+
+    if mw:
+        mw.h1("Error Analysis")
 
     _TYPE_LABELS = {
         "success": "[green]success[/green]",
@@ -548,6 +816,15 @@ def print_error_analysis(results, plots=False, output_dir=None):
             f"{row['rate']:.1%}",
         )
     console.print(tbl)
+    if mw:
+        mw.table(
+            "Error Taxonomy",
+            ["Type", "Count", "%"],
+            [
+                [r["type"], str(r["count"]), f"{r['rate']:.1%}"]
+                for r in taxonomy
+            ],
+        )
 
     null_count = next(
         (r["count"] for r in taxonomy if r["type"] == "null_sql"), 0
@@ -576,8 +853,17 @@ def print_error_analysis(results, plots=False, output_dir=None):
             "[dim]Indicates agent crash, API timeout, or tool failure "
             "(no SQL was generated).[/dim]"
         )
+        if mw:
+            mw.h2("Infrastructure Failures (null_sql)")
+            mw.text(
+                "Indicates agent crash, API timeout, or tool failure "
+                "(no SQL was generated)."
+            )
 
         model_data = by_model_error_type(results)
+        _null_model = sorted(
+            model_data, key=lambda x: x["null_sql_rate"], reverse=True
+        )
         tbl = _rich_table(
             "null_sql Rate by Model",
             [
@@ -587,11 +873,7 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 ("Total", None, "right"),
             ],
         )
-        for row in sorted(
-            model_data,
-            key=lambda x: x["null_sql_rate"],
-            reverse=True,
-        ):
+        for row in _null_model:
             tbl.add_row(
                 row["model"],
                 str(row["null_sql"]),
@@ -599,8 +881,25 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "null_sql Rate by Model",
+                ["Model", "null_sql", "null_sql%", "Total"],
+                [
+                    [
+                        r["model"],
+                        str(r["null_sql"]),
+                        f"{r['null_sql_rate']:.1%}",
+                        str(r["total"]),
+                    ]
+                    for r in _null_model
+                ],
+            )
 
         agent_data = by_agent_error_type(results)
+        _null_agent = sorted(
+            agent_data, key=lambda x: x["null_sql_rate"], reverse=True
+        )
         tbl = _rich_table(
             "null_sql Rate by Agent",
             [
@@ -610,11 +909,7 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 ("Total", None, "right"),
             ],
         )
-        for row in sorted(
-            agent_data,
-            key=lambda x: x["null_sql_rate"],
-            reverse=True,
-        ):
+        for row in _null_agent:
             tbl.add_row(
                 row["agent"],
                 str(row["null_sql"]),
@@ -622,6 +917,20 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "null_sql Rate by Agent",
+                ["Agent", "null_sql", "null_sql%", "Total"],
+                [
+                    [
+                        r["agent"],
+                        str(r["null_sql"]),
+                        f"{r['null_sql_rate']:.1%}",
+                        str(r["total"]),
+                    ]
+                    for r in _null_agent
+                ],
+            )
 
         diff_data = by_difficulty_error_type(results)
         tbl = _rich_table(
@@ -639,6 +948,15 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "null_sql Rate by Difficulty",
+                ["Level", "null_sql%", "Total"],
+                [
+                    [r["level"], f"{r['null_sql_rate']:.1%}", str(r["total"])]
+                    for r in diff_data
+                ],
+            )
 
     # ------------------------------------------------------------------ #
     # 3. Execution failures (exec_error)
@@ -652,8 +970,17 @@ def print_error_analysis(results, plots=False, output_dir=None):
             "[dim]SQL was generated but failed to execute "
             "(syntax error, wrong column/table).[/dim]"
         )
+        if mw:
+            mw.h2("Execution Failures (exec_error)")
+            mw.text(
+                "SQL was generated but failed to execute "
+                "(syntax error, wrong column/table)."
+            )
 
         model_data = by_model_error_type(results)
+        _exec_model = sorted(
+            model_data, key=lambda x: x["exec_error_rate"], reverse=True
+        )
         tbl = _rich_table(
             "exec_error Rate by Model",
             [
@@ -663,11 +990,7 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 ("Total", None, "right"),
             ],
         )
-        for row in sorted(
-            model_data,
-            key=lambda x: x["exec_error_rate"],
-            reverse=True,
-        ):
+        for row in _exec_model:
             tbl.add_row(
                 row["model"],
                 str(row["exec_error"]),
@@ -675,9 +998,28 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "exec_error Rate by Model",
+                ["Model", "exec_error", "exec_error%", "Total"],
+                [
+                    [
+                        r["model"],
+                        str(r["exec_error"]),
+                        f"{r['exec_error_rate']:.1%}",
+                        str(r["total"]),
+                    ]
+                    for r in _exec_model
+                ],
+            )
 
         feat_data = by_sql_feature_error_type(results)
         if feat_data:
+            _exec_feat = sorted(
+                feat_data,
+                key=lambda x: x["exec_error_rate"],
+                reverse=True,
+            )[:15]
             tbl = _rich_table(
                 "exec_error Rate by SQL Feature",
                 [
@@ -686,17 +1028,26 @@ def print_error_analysis(results, plots=False, output_dir=None):
                     ("N (fan-out)", None, "right"),
                 ],
             )
-            for row in sorted(
-                feat_data,
-                key=lambda x: x["exec_error_rate"],
-                reverse=True,
-            )[:15]:
+            for row in _exec_feat:
                 tbl.add_row(
                     row["sql_feature"],
                     f"{row['exec_error_rate']:.1%}",
                     str(row["total"]),
                 )
             console.print(tbl)
+            if mw:
+                mw.table(
+                    "exec_error Rate by SQL Feature",
+                    ["SQL Feature", "exec_error%", "N (fan-out)"],
+                    [
+                        [
+                            r["sql_feature"],
+                            f"{r['exec_error_rate']:.1%}",
+                            str(r["total"]),
+                        ]
+                        for r in _exec_feat
+                    ],
+                )
 
     # ------------------------------------------------------------------ #
     # 4. Reasoning failures
@@ -710,6 +1061,12 @@ def print_error_analysis(results, plots=False, output_dir=None):
             "[dim]SQL executed correctly but returned the wrong result "
             "(logic gap).[/dim]"
         )
+        if mw:
+            mw.h2("Reasoning Failures")
+            mw.text(
+                "SQL executed correctly but returned the wrong result "
+                "(logic gap)."
+            )
 
         # Model × Difficulty pivot (reasoning_failure_rate)
         from collections import defaultdict as _dd
@@ -746,10 +1103,20 @@ def print_error_analysis(results, plots=False, output_dir=None):
             "Reasoning Failure Rate — Model × Difficulty",
             col_order=["Easy", "Medium", "Hard"],
         )
+        _md_pivot_table(
+            mw,
+            pivot_data,
+            "model",
+            "level",
+            "ex",
+            "Reasoning Failure Rate — Model × Difficulty",
+            col_order=["Easy", "Medium", "Hard"],
+        )
 
         # By SQL feature
         feat_data = by_sql_feature_error_type(results)
         if feat_data:
+            _top_feat = feat_data[:15]
             tbl = _rich_table(
                 "Reasoning Failure Rate by SQL Feature (top 15)",
                 [
@@ -758,17 +1125,31 @@ def print_error_analysis(results, plots=False, output_dir=None):
                     ("N (fan-out)", None, "right"),
                 ],
             )
-            for row in feat_data[:15]:
+            for row in _top_feat:
                 tbl.add_row(
                     row["sql_feature"],
                     f"{row['reasoning_failure_rate']:.1%}",
                     str(row["total"]),
                 )
             console.print(tbl)
+            if mw:
+                mw.table(
+                    "Reasoning Failure Rate by SQL Feature (top 15)",
+                    ["SQL Feature", "reasoning_failure%", "N (fan-out)"],
+                    [
+                        [
+                            r["sql_feature"],
+                            f"{r['reasoning_failure_rate']:.1%}",
+                            str(r["total"]),
+                        ]
+                        for r in _top_feat
+                    ],
+                )
 
         # By table
         table_data = by_table_error_type(results)
         if table_data:
+            _top_table = table_data[:10]
             tbl = _rich_table(
                 "Reasoning Failure Rate by Table (top 10)",
                 [
@@ -777,13 +1158,26 @@ def print_error_analysis(results, plots=False, output_dir=None):
                     ("N (fan-out)", None, "right"),
                 ],
             )
-            for row in table_data[:10]:
+            for row in _top_table:
                 tbl.add_row(
                     row["table"],
                     f"{row['reasoning_failure_rate']:.1%}",
                     str(row["total"]),
                 )
             console.print(tbl)
+            if mw:
+                mw.table(
+                    "Reasoning Failure Rate by Table (top 10)",
+                    ["Table", "reasoning_failure%", "N (fan-out)"],
+                    [
+                        [
+                            r["table"],
+                            f"{r['reasoning_failure_rate']:.1%}",
+                            str(r["total"]),
+                        ]
+                        for r in _top_table
+                    ],
+                )
 
         # By persona
         persona_data = by_persona_error_type(results)
@@ -803,6 +1197,19 @@ def print_error_analysis(results, plots=False, output_dir=None):
                     str(row["total"]),
                 )
             console.print(tbl)
+            if mw:
+                mw.table(
+                    "Reasoning Failure Rate by Persona",
+                    ["Persona", "reasoning_failure%", "N"],
+                    [
+                        [
+                            r["persona"],
+                            f"{r['reasoning_failure_rate']:.1%}",
+                            str(r["total"]),
+                        ]
+                        for r in persona_data
+                    ],
+                )
 
         # By phrasing style
         phrasing_data = by_phrasing_style_error_type(results)
@@ -822,12 +1229,27 @@ def print_error_analysis(results, plots=False, output_dir=None):
                     str(row["total"]),
                 )
             console.print(tbl)
+            if mw:
+                mw.table(
+                    "Reasoning Failure Rate by Phrasing Style",
+                    ["Phrasing Style", "reasoning_failure%", "N"],
+                    [
+                        [
+                            r["phrasing_style"],
+                            f"{r['reasoning_failure_rate']:.1%}",
+                            str(r["total"]),
+                        ]
+                        for r in phrasing_data
+                    ],
+                )
 
     # ------------------------------------------------------------------ #
     # 5. Weak spots
     # ------------------------------------------------------------------ #
     console.print("\n" + "-" * 60)
     console.print("[bold]WEAK SPOTS[/bold]")
+    if mw:
+        mw.h2("Weak Spots")
 
     report = weakness_report(results)
 
@@ -851,6 +1273,27 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "Worst Configurations (infra + exec errors)",
+                [
+                    "Configuration",
+                    "null_sql%",
+                    "exec_error%",
+                    "combined%",
+                    "N",
+                ],
+                [
+                    [
+                        r["combo"],
+                        f"{r['null_sql_rate']:.1%}",
+                        f"{r['exec_error_rate']:.1%}",
+                        f"{r['infra_total_rate']:.1%}",
+                        str(r["total"]),
+                    ]
+                    for r in report["infrastructure_worst"]
+                ],
+            )
 
     if report["reasoning_worst"]:
         tbl = _rich_table(
@@ -870,6 +1313,20 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "Reasoning Worst — Model × SQL Feature (top 10)",
+                ["Model", "SQL Feature", "reasoning_failure%", "N"],
+                [
+                    [
+                        r["model"],
+                        r["sql_feature"],
+                        f"{r['reasoning_failure_rate']:.1%}",
+                        str(r["total"]),
+                    ]
+                    for r in report["reasoning_worst"]
+                ],
+            )
 
     if report["reasoning_worst_table"]:
         tbl = _rich_table(
@@ -889,6 +1346,20 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 str(row["total"]),
             )
         console.print(tbl)
+        if mw:
+            mw.table(
+                "Reasoning Worst — Model × Table (top 10)",
+                ["Model", "Table", "reasoning_failure%", "N"],
+                [
+                    [
+                        r["model"],
+                        r["table"],
+                        f"{r['reasoning_failure_rate']:.1%}",
+                        str(r["total"]),
+                    ]
+                    for r in report["reasoning_worst_table"]
+                ],
+            )
 
     # ------------------------------------------------------------------ #
     # Plots
@@ -903,3 +1374,9 @@ def print_error_analysis(results, plots=False, output_dir=None):
                 "[yellow]No plots generated "
                 "(matplotlib may not be installed).[/yellow]"
             )
+
+    if mw and md_path:
+        mw.save(md_path)
+        console.print(
+            f"[green]Error analysis saved to: {md_path}[/green]"
+        )

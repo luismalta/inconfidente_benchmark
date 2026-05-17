@@ -133,10 +133,17 @@ def cmd_analyze(args):
     else:
         output_dir = str(path.parent / "analysis")
 
+    md_path = (
+        None
+        if getattr(args, "no_save_md", False)
+        else str(path.parent / "analysis.md")
+    )
+
     print_analysis(
         results,
         plots=getattr(args, "plots", False),
         output_dir=output_dir,
+        md_path=md_path,
     )
 
 
@@ -191,10 +198,17 @@ def cmd_errors(args):
     else:
         output_dir = str(path.parent / "error_analysis")
 
+    md_path = (
+        None
+        if getattr(args, "no_save_md", False)
+        else str(path.parent / "error_analysis.md")
+    )
+
     print_error_analysis(
         results,
         plots=getattr(args, "plots", False),
         output_dir=output_dir,
+        md_path=md_path,
     )
 
 
@@ -315,6 +329,12 @@ def main():
         help="Directory for plot output files "
         "(default: analysis/ next to the JSON file)",
     )
+    analyze_parser.add_argument(
+        "--no-save-md",
+        action="store_true",
+        dest="no_save_md",
+        help="Do not save analysis output to a Markdown file",
+    )
     analyze_parser.set_defaults(func=cmd_analyze)
 
     # --- errors ---
@@ -338,6 +358,12 @@ def main():
             "Directory for plot output files "
             "(default: error_analysis/ next to the JSON file)"
         ),
+    )
+    errors_parser.add_argument(
+        "--no-save-md",
+        action="store_true",
+        dest="no_save_md",
+        help="Do not save error analysis output to a Markdown file",
     )
     errors_parser.set_defaults(func=cmd_errors)
 
