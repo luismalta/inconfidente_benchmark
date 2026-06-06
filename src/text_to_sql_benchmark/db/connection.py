@@ -19,12 +19,14 @@ class BenchmarkDBConnection:
         host: str,
         port: str,
         database: str,
+        statement_timeout_ms: int = 30_000,
     ):
         self.user = user
         self.password = password
         self.host = host
         self.port = port
         self.database = database
+        self.statement_timeout_ms = statement_timeout_ms
         self.connection = None
         self._connect()
 
@@ -36,6 +38,7 @@ class BenchmarkDBConnection:
                 host=self.host,
                 port=self.port,
                 database=self.database,
+                options=f"-c statement_timeout={self.statement_timeout_ms}",
             )
             logger.info(
                 "Benchmark DB connected to %s",
