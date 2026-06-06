@@ -26,9 +26,7 @@ def load_dataset(filepath: str) -> list[dict]:
     """
     path = Path(filepath)
     if not path.exists():
-        raise FileNotFoundError(
-            f"Dataset not found: {filepath}"
-        )
+        raise FileNotFoundError(f"Dataset not found: {filepath}")
 
     with open(path, "r") as f:
         data = json.load(f)
@@ -41,10 +39,7 @@ def load_dataset(filepath: str) -> list[dict]:
         len(dataset.benchmark_questions),
     )
 
-    return [
-        q.model_dump()
-        for q in dataset.benchmark_questions
-    ]
+    return [q.model_dump() for q in dataset.benchmark_questions]
 
 
 def filter_by_difficulty(
@@ -52,7 +47,4 @@ def filter_by_difficulty(
     difficulty: str,
 ) -> list[dict]:
     """Filter questions by difficulty level."""
-    return [
-        q for q in questions
-        if q["difficulty"] == difficulty
-    ]
+    return [q for q in questions if q["difficulty"] == difficulty]

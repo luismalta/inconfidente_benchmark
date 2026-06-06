@@ -50,13 +50,13 @@ def _record_parse_failure(
     Unknown origins still count under their own key so nothing is
     silently dropped.
     """
-    _PARSE_FAILURE_COUNTS[origin] = (
-        _PARSE_FAILURE_COUNTS.get(origin, 0) + 1
-    )
+    _PARSE_FAILURE_COUNTS[origin] = _PARSE_FAILURE_COUNTS.get(origin, 0) + 1
     snippet = (sql or "").strip()[:200]
     logger.warning(
         "sqlglot parse failed in %s: %s | sql=%s",
-        origin, exc, snippet,
+        origin,
+        exc,
+        snippet,
     )
 
 
@@ -119,9 +119,7 @@ def normalize_sql(sql: Optional[str]) -> str:
         return ""
 
     result = sql.strip().rstrip(";")
-    result = re.sub(
-        r"--.*$", "", result, flags=re.MULTILINE
-    )
+    result = re.sub(r"--.*$", "", result, flags=re.MULTILINE)
     result = result.replace("public.", "")
 
     try:
@@ -133,9 +131,7 @@ def normalize_sql(sql: Optional[str]) -> str:
                 alias_node.replace(alias_node.this)
         result = tree.sql().lower()
     except Exception as e:
-        _record_parse_failure(
-            "normalize_sql", result, e
-        )
+        _record_parse_failure("normalize_sql", result, e)
         result = result.lower()
         result = re.sub(r"\s+as\s+\w+", "", result)
 
@@ -146,19 +142,11 @@ def normalize_sql(sql: Optional[str]) -> str:
 def _has_order_by(sql: str) -> bool:
     """True if the SQL has a top-level ORDER BY."""
     try:
-        tree = sqlglot.parse_one(
-            sql.strip().rstrip(";")
-        )
+        tree = sqlglot.parse_one(sql.strip().rstrip(";"))
         return tree.args.get("order") is not None
     except Exception as e:
-        _record_parse_failure(
-            "has_order_by", sql, e
-        )
-        return bool(
-            re.search(
-                r"\border\s+by\b", sql, re.IGNORECASE
-            )
-        )
+        _record_parse_failure("has_order_by", sql, e)
+        return bool(re.search(r"\border\s+by\b", sql, re.IGNORECASE))
 
 
 # ---------------------------------------------------------------------------
@@ -166,9 +154,7 @@ def _has_order_by(sql: str) -> bool:
 # ---------------------------------------------------------------------------
 
 
-def normalize_result(
-    result, *, ordered: bool = False
-) -> str:
+def normalize_result(result, *, ordered: bool = False) -> str:
     """Normalise a query result for string comparison.
 
     Each cell is canonicalised (T3, T4): Decimal/int/float collapse
@@ -198,9 +184,7 @@ def _stringify_rows(rows: list, ordered: bool) -> str:
     converted = [_canonicalize_row(r) for r in rows]
     # key=repr avoids TypeError when rows contain None alongside
     # non-None values (Python cannot compare None < int/str)
-    return str(
-        converted if ordered else sorted(converted, key=repr)
-    )
+    return str(converted if ordered else sorted(converted, key=repr))
 
 
 # ---------------------------------------------------------------------------
@@ -213,10 +197,7 @@ def _from_tables(tree: exp.Expression) -> list[exp.Table]:
     ``from`` vs ``from_`` arg-name change between sqlglot
     versions."""
     tables: list[exp.Table] = []
-    from_clause = (
-        tree.args.get("from_")
-        or tree.args.get("from")
-    )
+    from_clause = tree.args.get("from_") or tree.args.get("from")
     if from_clause is not None:
         tables.extend(from_clause.find_all(exp.Table))
     for join in tree.args.get("joins") or []:
@@ -250,9 +231,7 @@ def _sql_components(sql: str) -> Optional[dict]:
     try:
         tree = sqlglot.parse_one(sql)
     except Exception as e:
-        _record_parse_failure(
-            "sql_components", sql, e
-        )
+        _record_parse_failure("sql_components", sql, e)
         return None
 
     if not isinstance(tree, exp.Select):
@@ -286,9 +265,7 @@ def _sql_components(sql: str) -> Optional[dict]:
         node: exp.Expression,
     ) -> list[str]:
         if isinstance(node, exp.And):
-            return _flatten_and(
-                node.left
-            ) + _flatten_and(node.right)
+            return _flatten_and(node.left) + _flatten_and(node.right)
         return [_normalize_bool_expr(node)]
 
     components: dict = {}
@@ -300,15 +277,11 @@ def _sql_components(sql: str) -> Optional[dict]:
 
     tables = _from_tables(tree)
     if tables:
-        components["from"] = frozenset(
-            t.name.lower() for t in tables
-        )
+        components["from"] = frozenset(t.name.lower() for t in tables)
 
     where = tree.args.get("where")
     if where:
-        components["where"] = frozenset(
-            _flatten_and(where.this)
-        )
+        components["where"] = frozenset(_flatten_and(where.this))
 
     group = tree.args.get("group")
     if group:
@@ -322,9 +295,7 @@ def _sql_components(sql: str) -> Optional[dict]:
 
     order = tree.args.get("order")
     if order:
-        components["order_by"] = tuple(
-            _expr_sql(e) for e in order.expressions
-        )
+        components["order_by"] = tuple(_expr_sql(e) for e in order.expressions)
 
     limit = tree.args.get("limit")
     if limit:
@@ -354,22 +325,13 @@ def check_exact_match(
 
     def _preprocess(sql: str) -> str:
         sql = sql.strip().rstrip(";")
-        sql = re.sub(
-            r"--.*$", "", sql, flags=re.MULTILINE
-        )
+        sql = re.sub(r"--.*$", "", sql, flags=re.MULTILINE)
         return sql.replace("public.", "")
 
-    gen_components = _sql_components(
-        _preprocess(generated_sql)
-    )
-    gold_components = _sql_components(
-        _preprocess(gold_sql)
-    )
+    gen_components = _sql_components(_preprocess(generated_sql))
+    gold_components = _sql_components(_preprocess(gold_sql))
 
-    if (
-        gen_components is not None
-        and gold_components is not None
-    ):
+    if gen_components is not None and gold_components is not None:
         return gen_components == gold_components
 
     normalized_gen = normalize_sql(generated_sql)
@@ -392,9 +354,7 @@ def _is_cols_rows(value) -> bool:
         isinstance(value, tuple)
         and len(value) == 2
         and isinstance(value[0], list)
-        and all(
-            isinstance(c, str) for c in value[0]
-        )
+        and all(isinstance(c, str) for c in value[0])
         and isinstance(value[1], list)
     )
 
@@ -412,20 +372,14 @@ def _project_columns(
     """
     lower = [c.lower() for c in cols]
     indices = [
-        lower.index(name.lower())
-        for name in keep
-        if name.lower() in lower
+        lower.index(name.lower()) for name in keep if name.lower() in lower
     ]
     kept_cols = [cols[i] for i in indices]
-    projected = [
-        tuple(row[i] for i in indices) for row in rows
-    ]
+    projected = [tuple(row[i] for i in indices) for row in rows]
     return kept_cols, projected
 
 
-def _values_within_tolerance(
-    a, b, tol: float
-) -> bool:
+def _values_within_tolerance(a, b, tol: float) -> bool:
     """True when ``a`` and ``b`` are equal under numeric tolerance.
 
     Strings/Bool/None require exact equality; numerics use the
@@ -435,12 +389,12 @@ def _values_within_tolerance(
         return a is b
     if isinstance(a, bool) or isinstance(b, bool):
         return a == b
-    if isinstance(a, (int, float)) and isinstance(
-        b, (int, float)
-    ):
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
         return math.isclose(
-            float(a), float(b),
-            rel_tol=tol, abs_tol=tol,
+            float(a),
+            float(b),
+            rel_tol=tol,
+            abs_tol=tol,
         )
     return a == b
 
@@ -462,9 +416,7 @@ def _rows_equal_with_tolerance(
         if len(ra) != len(rb):
             return False
         for va, vb in zip(ra, rb):
-            if not _values_within_tolerance(
-                va, vb, tol
-            ):
+            if not _values_within_tolerance(va, vb, tol):
                 return False
     return True
 
@@ -507,42 +459,30 @@ def check_execution_match(
     elif explicit_order == "irrelevant":
         ordered = False
     else:
-        ordered = (
-            _has_order_by(gold_sql)
-            if gold_sql
-            else False
-        )
+        ordered = _has_order_by(gold_sql) if gold_sql else False
 
     gen_rows, gen_cols = _coerce_rows(generated_result)
     exp_rows, exp_cols = _coerce_rows(expected_result)
 
     if required and gen_cols and exp_cols:
         missing_gen = [
-            c for c in required
-            if c.lower()
-            not in [g.lower() for g in gen_cols]
+            c
+            for c in required
+            if c.lower() not in [g.lower() for g in gen_cols]
         ]
         missing_exp = [
-            c for c in required
-            if c.lower()
-            not in [g.lower() for g in exp_cols]
+            c
+            for c in required
+            if c.lower() not in [g.lower() for g in exp_cols]
         ]
         if missing_gen or missing_exp:
             return False
-        _, gen_rows = _project_columns(
-            gen_cols, gen_rows, required
-        )
-        _, exp_rows = _project_columns(
-            exp_cols, exp_rows, required
-        )
+        _, gen_rows = _project_columns(gen_cols, gen_rows, required)
+        _, exp_rows = _project_columns(exp_cols, exp_rows, required)
 
     if tolerance > 0 and gen_rows is not None and exp_rows is not None:
-        canon_gen = [
-            _canonicalize_row(r) for r in gen_rows
-        ]
-        canon_exp = [
-            _canonicalize_row(r) for r in exp_rows
-        ]
+        canon_gen = [_canonicalize_row(r) for r in gen_rows]
+        canon_exp = [_canonicalize_row(r) for r in exp_rows]
         return _rows_equal_with_tolerance(
             canon_gen, canon_exp, tolerance, ordered
         )
@@ -582,8 +522,13 @@ def _coerce_rows(value):
 
 
 _COMPONENT_KEYS = (
-    "select", "from", "where",
-    "group_by", "having", "order_by", "limit",
+    "select",
+    "from",
+    "where",
+    "group_by",
+    "having",
+    "order_by",
+    "limit",
 )
 
 
@@ -596,20 +541,11 @@ def _component_pair_f1(gold, gen) -> float:
         intersection = len(gold & gen_set)
         if intersection == 0:
             return 0.0
-        precision = (
-            intersection / len(gen_set)
-            if gen_set else 0.0
-        )
-        recall = (
-            intersection / len(gold)
-            if gold else 0.0
-        )
+        precision = intersection / len(gen_set) if gen_set else 0.0
+        recall = intersection / len(gold) if gold else 0.0
         if precision + recall == 0:
             return 0.0
-        return (
-            2 * precision * recall
-            / (precision + recall)
-        )
+        return 2 * precision * recall / (precision + recall)
 
     if isinstance(gold, tuple):
         gen_tup = gen if isinstance(gen, tuple) else ()
@@ -619,19 +555,15 @@ def _component_pair_f1(gold, gen) -> float:
         if max_len == 0:
             return 1.0
         matches = sum(
-            1 for i, g in enumerate(gold)
+            1
+            for i, g in enumerate(gold)
             if i < len(gen_tup) and gen_tup[i] == g
         )
-        precision = (
-            matches / len(gen_tup) if gen_tup else 0.0
-        )
+        precision = matches / len(gen_tup) if gen_tup else 0.0
         recall = matches / len(gold) if gold else 0.0
         if precision + recall == 0:
             return 0.0
-        return (
-            2 * precision * recall
-            / (precision + recall)
-        )
+        return 2 * precision * recall / (precision + recall)
 
     return 1.0 if gold == gen else 0.0
 
@@ -661,14 +593,10 @@ def check_component_f1(
     for key in _COMPONENT_KEYS:
         if key not in gold:
             continue
-        f1 = _component_pair_f1(
-            gold[key], gen.get(key)
-        )
+        f1 = _component_pair_f1(gold[key], gen.get(key))
         breakdown[key] = f1
         f1s.append(f1)
-    breakdown["overall"] = (
-        sum(f1s) / len(f1s) if f1s else 0.0
-    )
+    breakdown["overall"] = sum(f1s) / len(f1s) if f1s else 0.0
     return breakdown
 
 
@@ -695,9 +623,7 @@ def compute_ves(
         gen_time_s = 1e-6
     if gold_time_s is None or gold_time_s <= 0:
         gold_time_s = 1e-6
-    return min(
-        math.sqrt(gold_time_s / gen_time_s), cap
-    )
+    return min(math.sqrt(gold_time_s / gen_time_s), cap)
 
 
 def check_row_f1(
@@ -724,19 +650,11 @@ def check_row_f1(
         return 0.0
 
     if required and gen_cols and exp_cols:
-        _, gen_rows = _project_columns(
-            gen_cols, gen_rows, required
-        )
-        _, exp_rows = _project_columns(
-            exp_cols, exp_rows, required
-        )
+        _, gen_rows = _project_columns(gen_cols, gen_rows, required)
+        _, exp_rows = _project_columns(exp_cols, exp_rows, required)
 
-    canon_gen = Counter(
-        _canonicalize_row(r) for r in gen_rows
-    )
-    canon_exp = Counter(
-        _canonicalize_row(r) for r in exp_rows
-    )
+    canon_gen = Counter(_canonicalize_row(r) for r in gen_rows)
+    canon_exp = Counter(_canonicalize_row(r) for r in exp_rows)
     if not canon_gen and not canon_exp:
         return 1.0
 

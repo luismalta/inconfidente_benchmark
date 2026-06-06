@@ -6,10 +6,8 @@ from dataclasses import asdict
 from typing import Optional
 
 from text_to_sql_benchmark.evaluation.metrics import (
-    check_component_f1,
     check_exact_match,
     check_execution_match,
-    check_row_f1,
     compute_ves,
     get_parse_failure_stats,
     reset_parse_failure_stats,
@@ -75,26 +73,22 @@ class TextToSQLBenchmark:
         for case in cases:
             tid = case["id"]
             try:
-                cols, rows, gold_time = (
-                    self.db.execute_query_timed(
-                        case["gold_sql"],
-                        repeats=self.ves_repeats,
-                    )
+                cols, rows, gold_time = self.db.execute_query_timed(
+                    case["gold_sql"],
+                    repeats=self.ves_repeats,
                 )
                 cache[tid] = (cols, rows)
                 self._gold_times[tid] = gold_time
             except Exception as e:
                 logger.error(
                     "Gold SQL failed for %s: %s",
-                    tid, e,
+                    tid,
+                    e,
                 )
                 cache[tid] = None
         logger.info(
             "Pre-computed %d gold results",
-            sum(
-                1 for v in cache.values()
-                if v is not None
-            ),
+            sum(1 for v in cache.values() if v is not None),
         )
         return cache
 
@@ -115,27 +109,26 @@ class TextToSQLBenchmark:
         expected_sql = case["gold_sql"]
         test_id = case["id"]
         difficulty = case.get("difficulty", "unknown")
-        level = DIFFICULTY_LEVEL_MAP.get(
-            difficulty, difficulty
-        )
+        level = DIFFICULTY_LEVEL_MAP.get(difficulty, difficulty)
+        persona = case.get("persona")
+        phrasing_style = case.get("phrasing_style")
+        sql_features = case.get("sql_features") or []
+        tables = case.get("tables") or []
         agent_name = agent_class.__name__
         params_label = params.get("label", "default")
-        agent_kwargs = {
-            k: v for k, v in params.items()
-            if k != "label"
-        }
+        agent_kwargs = {k: v for k, v in params.items() if k != "label"}
         answer_spec = case.get("answer_spec")
 
         logger.info(
-            "Evaluating %s | model=%s | agent=%s "
-            "| params=%s",
-            test_id, model, agent_name, params_label,
+            "Evaluating %s | model=%s | agent=%s | params=%s",
+            test_id,
+            model,
+            agent_name,
+            params_label,
         )
 
         try:
-            agent = agent_class(
-                model=model, **agent_kwargs
-            )
+            agent = agent_class(model=model, **agent_kwargs)
             response = agent.run_workflow(question)
             generated_sql = response.get("query", "")
 
@@ -144,52 +137,35 @@ class TextToSQLBenchmark:
             generated_time_s = 0.0
             if self.db is not None and generated_sql:
                 try:
-                    cols, rows, generated_time_s = (
-                        self.db.execute_query_timed(
-                            generated_sql,
-                            repeats=self.ves_repeats,
-                        )
+                    cols, rows, generated_time_s = self.db.execute_query_timed(
+                        generated_sql,
+                        repeats=self.ves_repeats,
                     )
                     generated_payload = (cols, rows)
                     generated_result_repr = str(rows)
                 except Exception as e:
                     logger.error(
-                        "Error executing generated SQL "
-                        "for %s: %s", test_id, e,
+                        "Error executing generated SQL for %s: %s",
+                        test_id,
+                        e,
                     )
 
-            expected_payload = self._gold_cache.get(
-                test_id
-            )
+            expected_payload = self._gold_cache.get(test_id)
             expected_result_repr = (
                 str(expected_payload[1])
                 if expected_payload is not None
                 else None
             )
 
-            em = check_exact_match(
-                generated_sql, expected_sql
-            )
+            em = check_exact_match(generated_sql, expected_sql)
             ex = check_execution_match(
                 generated_payload,
                 expected_payload,
                 gold_sql=expected_sql,
                 answer_spec=answer_spec,
             )
-            comp_f1 = check_component_f1(
-                generated_sql, expected_sql
-            )
-            row_f1 = check_row_f1(
-                generated_payload,
-                expected_payload,
-                answer_spec=answer_spec,
-            )
-            gold_time_s = self._gold_times.get(
-                test_id, 0.0
-            )
-            ves = compute_ves(
-                ex, gold_time_s, generated_time_s
-            )
+            gold_time_s = self._gold_times.get(test_id, 0.0)
+            ves = compute_ves(ex, gold_time_s, generated_time_s)
 
             return EvaluationResult(
                 test_id=test_id,
@@ -204,25 +180,22 @@ class TextToSQLBenchmark:
                 expected_result=expected_result_repr,
                 exact_match=em,
                 execution_match=ex,
-                component_f1_overall=comp_f1.get(
-                    "overall", 0.0
-                ),
-                component_f1_breakdown={
-                    k: v for k, v in comp_f1.items()
-                    if k != "overall"
-                },
-                row_f1=row_f1,
+                persona=persona,
+                phrasing_style=phrasing_style,
+                sql_features=sql_features,
+                tables=tables,
                 gold_execution_time_s=gold_time_s,
-                generated_execution_time_s=(
-                    generated_time_s
-                ),
+                generated_execution_time_s=(generated_time_s),
                 ves=ves,
             )
 
         except Exception as e:
             logger.error(
                 "Error evaluating %s with %s/%s: %s",
-                test_id, model, agent_name, e,
+                test_id,
+                model,
+                agent_name,
+                e,
             )
             return EvaluationResult(
                 test_id=test_id,
@@ -250,22 +223,24 @@ class TextToSQLBenchmark:
             dict with aggregated metrics.
         """
         cases = (
-            self.test_cases[:max_cases]
-            if max_cases > 0
-            else self.test_cases
+            self.test_cases[:max_cases] if max_cases > 0 else self.test_cases
         )
 
         reset_parse_failure_stats()
-        self._gold_cache = self._precompute_gold_results(
-            cases
-        )
+        self._gold_cache = self._precompute_gold_results(cases)
 
-        total = sum(
-            len(resolve_agent_params(
-                m, self.agent_params, self.model_agent_params
-            ))
-            for m in self.models
-        ) * len(self.agent_classes) * len(cases)
+        total = (
+            sum(
+                len(
+                    resolve_agent_params(
+                        m, self.agent_params, self.model_agent_params
+                    )
+                )
+                for m in self.models
+            )
+            * len(self.agent_classes)
+            * len(cases)
+        )
         logger.info(
             "Starting benchmark: %d models x "
             "%d agents x N param sets x "
@@ -288,18 +263,19 @@ class TextToSQLBenchmark:
                     for case in cases:
                         current += 1
                         logger.info(
-                            "[%d/%d] %s | %s + %s "
-                            "(%s)",
-                            current, total,
-                            case["id"], model,
+                            "[%d/%d] %s | %s + %s (%s)",
+                            current,
+                            total,
+                            case["id"],
+                            model,
                             agent_class.__name__,
-                            params.get(
-                                "label", "default"
-                            ),
+                            params.get("label", "default"),
                         )
                         result = self.evaluate_case(
-                            case, model,
-                            agent_class, params,
+                            case,
+                            model,
+                            agent_class,
+                            params,
                         )
                         self.results.append(result)
 
@@ -318,19 +294,10 @@ class TextToSQLBenchmark:
         by_combo: dict[str, list] = {}
 
         for r in self.results:
-            by_model.setdefault(
-                r.model, []
-            ).append(r)
-            by_agent.setdefault(
-                r.agent, []
-            ).append(r)
-            combo = (
-                f"{r.model}|{r.agent}"
-                f"|{r.params_label}"
-            )
-            by_combo.setdefault(
-                combo, []
-            ).append(r)
+            by_model.setdefault(r.model, []).append(r)
+            by_agent.setdefault(r.agent, []).append(r)
+            combo = f"{r.model}|{r.agent}|{r.params_label}"
+            by_combo.setdefault(combo, []).append(r)
 
         excluded_combos: dict[str, dict] = {}
         kept_results: list = []
@@ -342,10 +309,7 @@ class TextToSQLBenchmark:
                     "total_cases": n,
                     "null_count": null_n,
                     "null_rate": null_n / n,
-                    "reason": (
-                        "null_rate>="
-                        f"{NULL_RATE_EXCLUSION_THRESHOLD}"
-                    ),
+                    "reason": (f"null_rate>={NULL_RATE_EXCLUSION_THRESHOLD}"),
                 }
             else:
                 kept_results.extend(rs)
@@ -353,48 +317,31 @@ class TextToSQLBenchmark:
         kept_by_model: dict[str, list] = {}
         kept_by_agent: dict[str, list] = {}
         for r in kept_results:
-            kept_by_model.setdefault(
-                r.model, []
-            ).append(r)
-            kept_by_agent.setdefault(
-                r.agent, []
-            ).append(r)
+            kept_by_model.setdefault(r.model, []).append(r)
+            kept_by_agent.setdefault(r.agent, []).append(r)
 
         return {
-            "overall_metrics": calculate_metrics(
-                self.results
-            ),
-            "overall_metrics_filtered": calculate_metrics(
-                kept_results
-            ),
+            "overall_metrics": calculate_metrics(self.results),
+            "overall_metrics_filtered": calculate_metrics(kept_results),
             "metrics_by_model": {
-                m: calculate_metrics(rs)
-                for m, rs in by_model.items()
+                m: calculate_metrics(rs) for m, rs in by_model.items()
             },
             "metrics_by_agent": {
-                a: calculate_metrics(rs)
-                for a, rs in by_agent.items()
+                a: calculate_metrics(rs) for a, rs in by_agent.items()
             },
             "metrics_by_model_filtered": {
-                m: calculate_metrics(rs)
-                for m, rs in kept_by_model.items()
+                m: calculate_metrics(rs) for m, rs in kept_by_model.items()
             },
             "metrics_by_agent_filtered": {
-                a: calculate_metrics(rs)
-                for a, rs in kept_by_agent.items()
+                a: calculate_metrics(rs) for a, rs in kept_by_agent.items()
             },
             "metrics_by_combination": {
-                c: calculate_metrics(rs)
-                for c, rs in by_combo.items()
+                c: calculate_metrics(rs) for c, rs in by_combo.items()
             },
             "excluded_configurations": excluded_combos,
-            "detailed_results": [
-                asdict(r) for r in self.results
-            ],
+            "detailed_results": [asdict(r) for r in self.results],
             "metadata": {
-                "parse_failure_counts": (
-                    get_parse_failure_stats()
-                ),
+                "parse_failure_counts": (get_parse_failure_stats()),
                 "null_rate_exclusion_threshold": (
                     NULL_RATE_EXCLUSION_THRESHOLD
                 ),
@@ -410,8 +357,6 @@ def calculate_metrics(
         return {
             "exact_match_score": 0.0,
             "execution_accuracy_score": 0.0,
-            "component_f1_score": 0.0,
-            "row_f1_score": 0.0,
             "ves_score": 0.0,
             "total_cases": 0,
             "null_count": 0,
@@ -420,19 +365,9 @@ def calculate_metrics(
         }
 
     total = len(results)
-    em_count = sum(
-        1 for r in results if r.exact_match
-    )
-    ex_count = sum(
-        1 for r in results if r.execution_match
-    )
-    null_count = sum(
-        1 for r in results if not r.generated_sql
-    )
-    comp_f1_sum = sum(
-        r.component_f1_overall for r in results
-    )
-    row_f1_sum = sum(r.row_f1 for r in results)
+    em_count = sum(1 for r in results if r.exact_match)
+    ex_count = sum(1 for r in results if r.execution_match)
+    null_count = sum(1 for r in results if not r.generated_sql)
     ves_sum = sum(getattr(r, "ves", 0.0) for r in results)
 
     levels: dict[str, list] = {}
@@ -442,30 +377,12 @@ def calculate_metrics(
     metrics_by_level = {}
     for level, level_results in levels.items():
         lt = len(level_results)
-        lem = sum(
-            1 for r in level_results
-            if r.exact_match
-        )
-        lex = sum(
-            1 for r in level_results
-            if r.execution_match
-        )
-        lcf = sum(
-            r.component_f1_overall
-            for r in level_results
-        )
-        lrf = sum(
-            r.row_f1 for r in level_results
-        )
-        lves = sum(
-            getattr(r, "ves", 0.0)
-            for r in level_results
-        )
+        lem = sum(1 for r in level_results if r.exact_match)
+        lex = sum(1 for r in level_results if r.execution_match)
+        lves = sum(getattr(r, "ves", 0.0) for r in level_results)
         metrics_by_level[level] = {
             "exact_match_score": lem / lt,
             "execution_accuracy_score": lex / lt,
-            "component_f1_score": lcf / lt,
-            "row_f1_score": lrf / lt,
             "ves_score": lves / lt,
             "total_cases": lt,
         }
@@ -473,8 +390,6 @@ def calculate_metrics(
     return {
         "exact_match_score": em_count / total,
         "execution_accuracy_score": ex_count / total,
-        "component_f1_score": comp_f1_sum / total,
-        "row_f1_score": row_f1_sum / total,
         "ves_score": ves_sum / total,
         "total_cases": total,
         "null_count": null_count,

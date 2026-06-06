@@ -36,6 +36,7 @@ def _load(path: Path) -> dict:
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _approx_equal(a: float, b: float) -> bool:
     """True when two floats are equal within floating-point tolerance."""
     return math.isclose(a, b, rel_tol=1e-9)
@@ -49,6 +50,7 @@ def _recompute_metrics(results: list[dict]) -> dict:
 # ---------------------------------------------------------------------------
 # Fixtures
 # ---------------------------------------------------------------------------
+
 
 @pytest.fixture(scope="module")
 def data_a():
@@ -70,9 +72,9 @@ def data_c():
 # the same detailed_results and recalculate the same metrics.
 # ---------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("filepath", REAL_FILES)
 class TestSingleFileRoundTrip:
-
     def test_detailed_results_unchanged(self, filepath):
         """Rows must be bit-for-bit identical to the source."""
         original = _load(filepath)["detailed_results"]
@@ -99,12 +101,8 @@ class TestSingleFileRoundTrip:
         original = _load(filepath)
         merged = merge_files([filepath])
         assert _approx_equal(
-            merged["overall_metrics"][
-                "execution_accuracy_score"
-            ],
-            original["overall_metrics"][
-                "execution_accuracy_score"
-            ],
+            merged["overall_metrics"]["execution_accuracy_score"],
+            original["overall_metrics"]["execution_accuracy_score"],
         )
 
     def test_model_keys_preserved(self, filepath):
@@ -124,22 +122,16 @@ class TestSingleFileRoundTrip:
     def test_combination_keys_preserved(self, filepath):
         original = _load(filepath)
         merged = merge_files([filepath])
-        assert set(
-            merged["metrics_by_combination"].keys()
-        ) == set(
+        assert set(merged["metrics_by_combination"].keys()) == set(
             original["metrics_by_combination"].keys()
         )
 
     def test_per_model_metrics_match(self, filepath):
         original = _load(filepath)
         merged = merge_files([filepath])
-        for model, orig_m in original[
-            "metrics_by_model"
-        ].items():
+        for model, orig_m in original["metrics_by_model"].items():
             merged_m = merged["metrics_by_model"][model]
-            assert merged_m["total_cases"] == orig_m[
-                "total_cases"
-            ]
+            assert merged_m["total_cases"] == orig_m["total_cases"]
             assert _approx_equal(
                 merged_m["exact_match_score"],
                 orig_m["exact_match_score"],
@@ -152,20 +144,12 @@ class TestSingleFileRoundTrip:
     def test_per_level_metrics_match(self, filepath):
         original = _load(filepath)
         merged = merge_files([filepath])
-        orig_levels = original["overall_metrics"][
-            "metrics_by_level"
-        ]
-        merged_levels = merged["overall_metrics"][
-            "metrics_by_level"
-        ]
-        assert set(merged_levels.keys()) == set(
-            orig_levels.keys()
-        )
+        orig_levels = original["overall_metrics"]["metrics_by_level"]
+        merged_levels = merged["overall_metrics"]["metrics_by_level"]
+        assert set(merged_levels.keys()) == set(orig_levels.keys())
         for level, orig_lm in orig_levels.items():
             m_lm = merged_levels[level]
-            assert m_lm["total_cases"] == orig_lm[
-                "total_cases"
-            ]
+            assert m_lm["total_cases"] == orig_lm["total_cases"]
             assert _approx_equal(
                 m_lm["exact_match_score"],
                 orig_lm["exact_match_score"],
@@ -177,36 +161,26 @@ class TestSingleFileRoundTrip:
 # model/agent/params combinations.
 # ---------------------------------------------------------------------------
 
-class TestTwoFileMerge:
 
+class TestTwoFileMerge:
     @pytest.fixture(scope="class")
     def merged_ab(self):
         return merge_files([FILE_A, FILE_B])
 
-    def test_total_cases_is_sum(
-        self, merged_ab, data_a, data_b
-    ):
+    def test_total_cases_is_sum(self, merged_ab, data_a, data_b):
         expected = (
             data_a["overall_metrics"]["total_cases"]
             + data_b["overall_metrics"]["total_cases"]
         )
-        assert (
-            merged_ab["overall_metrics"]["total_cases"]
-            == expected
-        )
+        assert merged_ab["overall_metrics"]["total_cases"] == expected
 
-    def test_detailed_results_count(
-        self, merged_ab, data_a, data_b
-    ):
-        expected = (
-            len(data_a["detailed_results"])
-            + len(data_b["detailed_results"])
+    def test_detailed_results_count(self, merged_ab, data_a, data_b):
+        expected = len(data_a["detailed_results"]) + len(
+            data_b["detailed_results"]
         )
         assert len(merged_ab["detailed_results"]) == expected
 
-    def test_detailed_results_order_preserved(
-        self, merged_ab, data_a, data_b
-    ):
+    def test_detailed_results_order_preserved(self, merged_ab, data_a, data_b):
         """FILE_A rows come first, then FILE_B rows."""
         a_rows = data_a["detailed_results"]
         b_rows = data_b["detailed_results"]
@@ -229,38 +203,23 @@ class TestTwoFileMerge:
                 f"Row {key} was mutated during merge"
             )
 
-    def test_model_keys_union(
-        self, merged_ab, data_a, data_b
-    ):
-        expected_models = set(
-            data_a["metrics_by_model"].keys()
-        ) | set(data_b["metrics_by_model"].keys())
-        assert (
-            set(merged_ab["metrics_by_model"].keys())
-            == expected_models
+    def test_model_keys_union(self, merged_ab, data_a, data_b):
+        expected_models = set(data_a["metrics_by_model"].keys()) | set(
+            data_b["metrics_by_model"].keys()
         )
+        assert set(merged_ab["metrics_by_model"].keys()) == expected_models
 
-    def test_agent_keys_union(
-        self, merged_ab, data_a, data_b
-    ):
-        expected_agents = set(
-            data_a["metrics_by_agent"].keys()
-        ) | set(data_b["metrics_by_agent"].keys())
-        assert (
-            set(merged_ab["metrics_by_agent"].keys())
-            == expected_agents
+    def test_agent_keys_union(self, merged_ab, data_a, data_b):
+        expected_agents = set(data_a["metrics_by_agent"].keys()) | set(
+            data_b["metrics_by_agent"].keys()
         )
+        assert set(merged_ab["metrics_by_agent"].keys()) == expected_agents
 
-    def test_combination_keys_union(
-        self, merged_ab, data_a, data_b
-    ):
-        expected = set(
-            data_a["metrics_by_combination"].keys()
-        ) | set(data_b["metrics_by_combination"].keys())
-        assert (
-            set(merged_ab["metrics_by_combination"].keys())
-            == expected
+    def test_combination_keys_union(self, merged_ab, data_a, data_b):
+        expected = set(data_a["metrics_by_combination"].keys()) | set(
+            data_b["metrics_by_combination"].keys()
         )
+        assert set(merged_ab["metrics_by_combination"].keys()) == expected
 
     def test_per_combination_metrics_unchanged(
         self, merged_ab, data_a, data_b
@@ -268,15 +227,9 @@ class TestTwoFileMerge:
         """Metrics for each individual combination must
         match the original file — merging must not blend
         numbers from different combinations."""
-        for combo, orig_m in data_a[
-            "metrics_by_combination"
-        ].items():
-            merged_m = merged_ab[
-                "metrics_by_combination"
-            ][combo]
-            assert merged_m["total_cases"] == orig_m[
-                "total_cases"
-            ]
+        for combo, orig_m in data_a["metrics_by_combination"].items():
+            merged_m = merged_ab["metrics_by_combination"][combo]
+            assert merged_m["total_cases"] == orig_m["total_cases"]
             assert _approx_equal(
                 merged_m["exact_match_score"],
                 orig_m["exact_match_score"],
@@ -286,37 +239,19 @@ class TestTwoFileMerge:
                 orig_m["execution_accuracy_score"],
             )
 
-        for combo, orig_m in data_b[
-            "metrics_by_combination"
-        ].items():
-            merged_m = merged_ab[
-                "metrics_by_combination"
-            ][combo]
-            assert merged_m["total_cases"] == orig_m[
-                "total_cases"
-            ]
+        for combo, orig_m in data_b["metrics_by_combination"].items():
+            merged_m = merged_ab["metrics_by_combination"][combo]
+            assert merged_m["total_cases"] == orig_m["total_cases"]
 
-    def test_overall_em_recomputed_correctly(
-        self, merged_ab, data_a, data_b
-    ):
+    def test_overall_em_recomputed_correctly(self, merged_ab, data_a, data_b):
         """EM score must equal (#EM_A + #EM_B) / (N_A + N_B)."""
         n_a = data_a["overall_metrics"]["total_cases"]
         n_b = data_b["overall_metrics"]["total_cases"]
-        em_a = round(
-            data_a["overall_metrics"][
-                "exact_match_score"
-            ] * n_a
-        )
-        em_b = round(
-            data_b["overall_metrics"][
-                "exact_match_score"
-            ] * n_b
-        )
+        em_a = round(data_a["overall_metrics"]["exact_match_score"] * n_a)
+        em_b = round(data_b["overall_metrics"]["exact_match_score"] * n_b)
         expected_em = (em_a + em_b) / (n_a + n_b)
         assert _approx_equal(
-            merged_ab["overall_metrics"][
-                "exact_match_score"
-            ],
+            merged_ab["overall_metrics"]["exact_match_score"],
             expected_em,
         )
 
@@ -325,39 +260,26 @@ class TestTwoFileMerge:
 # Three-file merge (all available result files)
 # ---------------------------------------------------------------------------
 
-class TestThreeFileMerge:
 
+class TestThreeFileMerge:
     @pytest.fixture(scope="class")
     def merged_abc(self):
         return merge_files([FILE_A, FILE_B, FILE_C])
 
-    def test_total_cases(
-        self, merged_abc, data_a, data_b, data_c
-    ):
+    def test_total_cases(self, merged_abc, data_a, data_b, data_c):
         expected = sum(
             d["overall_metrics"]["total_cases"]
             for d in [data_a, data_b, data_c]
         )
-        assert (
-            merged_abc["overall_metrics"]["total_cases"]
-            == expected
-        )
+        assert merged_abc["overall_metrics"]["total_cases"] == expected
 
-    def test_detailed_results_count(
-        self, merged_abc, data_a, data_b, data_c
-    ):
+    def test_detailed_results_count(self, merged_abc, data_a, data_b, data_c):
         expected = sum(
-            len(d["detailed_results"])
-            for d in [data_a, data_b, data_c]
+            len(d["detailed_results"]) for d in [data_a, data_b, data_c]
         )
-        assert (
-            len(merged_abc["detailed_results"])
-            == expected
-        )
+        assert len(merged_abc["detailed_results"]) == expected
 
-    def test_no_row_mutation(
-        self, merged_abc, data_a, data_b, data_c
-    ):
+    def test_no_row_mutation(self, merged_abc, data_a, data_b, data_c):
         source_by_key = {}
         for d in [data_a, data_b, data_c]:
             for r in d["detailed_results"]:
@@ -378,17 +300,13 @@ class TestThreeFileMerge:
             "detailed_results",
         }
 
-    def test_metrics_match_manual_recompute(
-        self, merged_abc
-    ):
+    def test_metrics_match_manual_recompute(self, merged_abc):
         """Metrics must equal what _calculate_metrics
         produces when called directly on the same rows."""
         rows = merged_abc["detailed_results"]
         expected = _calculate_metrics(rows)
         actual = merged_abc["overall_metrics"]
-        assert actual["total_cases"] == expected[
-            "total_cases"
-        ]
+        assert actual["total_cases"] == expected["total_cases"]
         assert _approx_equal(
             actual["exact_match_score"],
             expected["exact_match_score"],
@@ -403,8 +321,8 @@ class TestThreeFileMerge:
 # Duplicate detection
 # ---------------------------------------------------------------------------
 
-class TestDuplicateDetection:
 
+class TestDuplicateDetection:
     def test_same_file_twice_raises(self):
         with pytest.raises(ValueError, match="Duplicate"):
             merge_files([FILE_A, FILE_A])
@@ -413,34 +331,21 @@ class TestDuplicateDetection:
         """With allow_duplicates=True the merge succeeds
         and doubles the row count."""
         original = _load(FILE_A)
-        merged = merge_files(
-            [FILE_A, FILE_A], allow_duplicates=True
-        )
+        merged = merge_files([FILE_A, FILE_A], allow_duplicates=True)
         orig_n = original["overall_metrics"]["total_cases"]
-        assert (
-            merged["overall_metrics"]["total_cases"]
-            == orig_n * 2
-        )
+        assert merged["overall_metrics"]["total_cases"] == orig_n * 2
 
     def test_duplicate_does_not_affect_metrics_ratio(self):
         """Doubling every row should preserve EM/EX ratios."""
         original = _load(FILE_A)
-        merged = merge_files(
-            [FILE_A, FILE_A], allow_duplicates=True
-        )
+        merged = merge_files([FILE_A, FILE_A], allow_duplicates=True)
         assert _approx_equal(
             merged["overall_metrics"]["exact_match_score"],
-            original["overall_metrics"][
-                "exact_match_score"
-            ],
+            original["overall_metrics"]["exact_match_score"],
         )
         assert _approx_equal(
-            merged["overall_metrics"][
-                "execution_accuracy_score"
-            ],
-            original["overall_metrics"][
-                "execution_accuracy_score"
-            ],
+            merged["overall_metrics"]["execution_accuracy_score"],
+            original["overall_metrics"]["execution_accuracy_score"],
         )
 
 
@@ -448,16 +353,14 @@ class TestDuplicateDetection:
 # Missing file
 # ---------------------------------------------------------------------------
 
-class TestMissingFile:
 
+class TestMissingFile:
     def test_missing_file_raises(self, tmp_path):
         ghost = tmp_path / "nonexistent.json"
         with pytest.raises(FileNotFoundError):
             merge_files([ghost])
 
-    def test_valid_files_plus_missing_raises(
-        self, tmp_path
-    ):
+    def test_valid_files_plus_missing_raises(self, tmp_path):
         ghost = tmp_path / "nonexistent.json"
         with pytest.raises(FileNotFoundError):
             merge_files([FILE_A, ghost])
@@ -466,6 +369,7 @@ class TestMissingFile:
 # ---------------------------------------------------------------------------
 # build_report unit tests (independent of file I/O)
 # ---------------------------------------------------------------------------
+
 
 def _make_row(
     test_id="E1",
@@ -493,7 +397,6 @@ def _make_row(
 
 
 class TestBuildReport:
-
     def test_structure(self):
         report = build_report([_make_row()])
         assert set(report.keys()) == {
@@ -542,16 +445,8 @@ class TestBuildReport:
             ),
         ]
         report = build_report(rows)
-        assert (
-            report["metrics_by_model"]["m1"][
-                "exact_match_score"
-            ] == 1.0
-        )
-        assert (
-            report["metrics_by_model"]["m2"][
-                "exact_match_score"
-            ] == 0.0
-        )
+        assert report["metrics_by_model"]["m1"]["exact_match_score"] == 1.0
+        assert report["metrics_by_model"]["m2"]["exact_match_score"] == 0.0
 
     def test_metrics_by_agent(self):
         rows = [
@@ -563,21 +458,11 @@ class TestBuildReport:
             ),
         ]
         report = build_report(rows)
-        assert (
-            report["metrics_by_agent"]["Din"][
-                "exact_match_score"
-            ] == 1.0
-        )
-        assert (
-            report["metrics_by_agent"]["React"][
-                "exact_match_score"
-            ] == 0.0
-        )
+        assert report["metrics_by_agent"]["Din"]["exact_match_score"] == 1.0
+        assert report["metrics_by_agent"]["React"]["exact_match_score"] == 0.0
 
     def test_combination_key_format(self):
-        row = _make_row(
-            model="m", agent="A", params_label="p"
-        )
+        row = _make_row(model="m", agent="A", params_label="p")
         report = build_report([row])
         assert "m|A|p" in report["metrics_by_combination"]
 
@@ -605,14 +490,8 @@ class TestBuildReport:
             ),
         ]
         report = build_report(rows)
-        levels = report["overall_metrics"][
-            "metrics_by_level"
-        ]
+        levels = report["overall_metrics"]["metrics_by_level"]
         assert levels["Easy"]["total_cases"] == 1
         assert levels["Medium"]["total_cases"] == 1
-        assert (
-            levels["Easy"]["exact_match_score"] == 1.0
-        )
-        assert (
-            levels["Medium"]["exact_match_score"] == 0.0
-        )
+        assert levels["Easy"]["exact_match_score"] == 1.0
+        assert levels["Medium"]["exact_match_score"] == 0.0

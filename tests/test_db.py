@@ -11,9 +11,7 @@ from text_to_sql_benchmark.db.connection import (
 
 def _make_conn(rows, description):
     """Build a connection with mocked cursor."""
-    conn = BenchmarkDBConnection.__new__(
-        BenchmarkDBConnection
-    )
+    conn = BenchmarkDBConnection.__new__(BenchmarkDBConnection)
     cursor = MagicMock()
     cursor.fetchall.return_value = rows
     cursor.description = description
@@ -24,7 +22,6 @@ def _make_conn(rows, description):
 
 
 class TestExecuteQueryWithColumns:
-
     def test_returns_cols_and_rows(self):
         rows = [(1, "a"), (2, "b")]
         description = [("id",), ("name",)]
@@ -40,29 +37,21 @@ class TestExecuteQueryWithColumns:
     def test_empty_description(self):
         conn, _ = _make_conn([], None)
 
-        cols, rows = conn.execute_query_with_columns(
-            "DELETE FROM t"
-        )
+        cols, rows = conn.execute_query_with_columns("DELETE FROM t")
 
         assert cols == []
         assert rows == []
 
     def test_no_connection_raises(self):
-        conn = BenchmarkDBConnection.__new__(
-            BenchmarkDBConnection
-        )
+        conn = BenchmarkDBConnection.__new__(BenchmarkDBConnection)
         conn.connection = None
 
         with pytest.raises(ConnectionError):
-            conn.execute_query_with_columns(
-                "SELECT 1"
-            )
+            conn.execute_query_with_columns("SELECT 1")
 
     def test_query_failure_rolls_back(self):
         conn, cursor = _make_conn([], [])
-        cursor.execute.side_effect = RuntimeError(
-            "syntax error"
-        )
+        cursor.execute.side_effect = RuntimeError("syntax error")
 
         with pytest.raises(RuntimeError):
             conn.execute_query_with_columns("BOGUS")

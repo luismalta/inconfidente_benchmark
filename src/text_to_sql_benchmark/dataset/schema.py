@@ -21,27 +21,23 @@ class AnswerSpec(BaseModel):
     row_order: Optional[Literal["ordered", "irrelevant"]] = None
 
 
-class TestFixture(BaseModel):
-    """A self-contained SQLite fixture used for Test Suite Accuracy
-    (Zhong et al., 2020). Each fixture distinguishes the gold query
-    from semantically-close-but-wrong alternatives."""
-
-    name: str
-    setup_sql: list[str]
-    description: str = ""
-
-
 class BenchmarkQuestion(BaseModel):
     id: str
-    difficulty: str = Field(
-        ..., pattern=r"^(easy|medium|hard)$"
-    )
+    difficulty: str = Field(..., pattern=r"^(easy|medium|hard)$")
     input: str
     gold_sql: str
     sql_components: list[str] = []
     tables: list[str] = []
     answer_spec: Optional[AnswerSpec] = None
-    test_suite: list[TestFixture] = []
+    persona: Optional[
+        Literal["cidadao", "jornalista", "auditor", "gestor"]
+    ] = None
+    tags: Optional[list[str]] = None
+    phrasing_style: Optional[
+        Literal["imperativo", "interrogativo", "indireto"]
+    ] = None
+    sql_features: Optional[list[str]] = None
+    notes: Optional[str] = None
 
 
 class BenchmarkMetadata(BaseModel):

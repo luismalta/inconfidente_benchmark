@@ -1,5 +1,5 @@
 [benchmark]
-dataset = "data/benchmark_50_questions.json"
+dataset = "data/benchmark_transparencia_v1.json"
 results_dir = "results"
 max_cases = 0   # 0 means all
 
@@ -19,21 +19,23 @@ max_cases = 0   # 0 means all
 
 [models]
 list = [
-    "qwen/qwen3-14b",
-    "qwen/qwen3-coder-30b",
+    # gen2: qwen2.5-coder-14b finetunado com ORPO (preferência ancorada em EX)
+    # "qwen2.5-coder-14b-din",
+    "qwen/qwen2.5-coder-14b",   # base (comparação)
+    "qwen/qwen3-coder-30b",   # iter 9 (MoE 30B-A3B)
+    "qwen/qwen3-14b",   # iter 7-8 (base + contexto)
 
     "google/gemma-4-26b-a4b",
     "google/gemma-4-e2b",
 
-    "gpt-oss:20b",
-    "ministral-3:14b",
-    "zai-org/glm-4.7-flash",
+    "openai/gpt-oss-20b",
+    "mistralai/ministral-3-14b-reasoning",
 ]
 
 [agents]
 list = [
-    "Din",
-    "ReactAgent",
+    # "DinFinetuned"
+    "Din"
 ]
 
 [reporting]
@@ -41,14 +43,77 @@ save_json = true
 print_summary = true
 save_log = true
 
+# [[agent_params]]
+# label = "default_4096"
+# provider = "anthropic"
+# temperature = 0.0
+# top_p = 0.9
+# top_k = 30
+# max_tokens = 4096
+
 [[agent_params]]
-label = "temp0.0"
+label = "default"
+provider = "anthropic"
 temperature = 0.0
-num_predict = 10_000
+top_p = 0.9
+top_k = 30
+# n_ctx do servidor: 16384 (uniforme p/ a frota). max_tokens vive DENTRO do
+# n_ctx — 8192 cobre reasoning+SQL e deixa ~8k p/ a entrada (pico ~6k).
+max_tokens = 8192
 
-# Additional [[agent_params]] entries can be appended here when
-# running parameter sweeps. The temperature sweep was removed
-# because EX std across temps 0.0-0.3 measured under 0.04 in the
-# v1 benchmark, so the extra cost was not buying signal.
+# [[model_agent_params]]
+# model = "qwen2.5-coder-14b-din"
+# label = "default"
+# temperature = 0.2
+# top_p = 0.8
+# top_k = 20
 
+[[model_agent_params]]
+model = "qwen/qwen3-14b"
+label = "default"
+temperature = 0.6
+top_p = 0.95
+top_k = 20
 
+[[model_agent_params]]
+model = "qwen/qwen3-coder-30b"
+label = "default"
+temperature = 0.7
+top_p = 0.8
+top_k = 20
+# repetition_penalty = 1.05
+
+[[model_agent_params]]
+model = "google/gemma-4-26b-a4b"
+label = "default"
+temperature = 1.0
+top_p = 0.95
+top_k = 64
+
+[[model_agent_params]]
+model = "google/gemma-4-e2b"
+label = "default"
+temperature = 1.0
+top_p = 0.95
+top_k = 64
+
+[[model_agent_params]]
+model = "openai/gpt-oss-20b"
+label = "default"
+temperature = 1.0
+top_p = 1.0
+top_k = 0
+
+[[model_agent_params]]
+model = "mistralai/ministral-3-14b-reasoning"
+label = "default"
+temperature = 0.7
+top_p = 0.95
+top_k = 30
+
+# [[model_agent_params]]
+# model = "qwen3-14b-din-gen1-iter6"
+# label = "default"
+# temperature = 0.1
+# top_p = 0.95
+# top_k = 20

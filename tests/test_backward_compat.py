@@ -2,7 +2,7 @@
 
 The merge_results.py / analyze_results.py scripts must still
 load old report files even after the runner started writing new
-fields (component_f1_overall, row_f1, test_suite_match, ves).
+fields (component_f1_overall, row_f1, ves).
 """
 
 import json
@@ -26,9 +26,7 @@ LEGACY_FILE = (
 def test_legacy_result_loads_and_rebuilds():
     payload = json.loads(LEGACY_FILE.read_text())
     detailed = payload.get("detailed_results", [])
-    assert detailed, (
-        "legacy file has no detailed_results"
-    )
+    assert detailed, "legacy file has no detailed_results"
 
     report = build_report(detailed)
 

@@ -14,9 +14,12 @@ _AGENT_MAP = {
         "inconfidente_agent.agents.din_agent",
         "Din",
     ),
+    "DinFinetuned": (
+        "inconfidente_agent.agents.din_finetuned_agent",
+        "DinFinetuned",
+    ),
     "DinKnowledge": (
-        "inconfidente_agent.agents"
-        ".din_with_knowledge_agent",
+        "inconfidente_agent.agents.din_with_knowledge_agent",
         "DinKnowledge",
     ),
     "ReactAgent": (
@@ -43,10 +46,7 @@ def get_agent_class(name: str):
     """
     if name not in _AGENT_MAP:
         available = ", ".join(_AGENT_MAP.keys())
-        raise ValueError(
-            f"Unknown agent: {name}. "
-            f"Available: {available}"
-        )
+        raise ValueError(f"Unknown agent: {name}. Available: {available}")
 
     module_path, class_name = _AGENT_MAP[name]
     module = importlib.import_module(module_path)

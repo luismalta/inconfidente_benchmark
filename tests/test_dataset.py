@@ -15,7 +15,6 @@ from text_to_sql_benchmark.dataset.loader import (
 
 
 class TestBenchmarkQuestion:
-
     def test_valid_question(self):
         q = BenchmarkQuestion(
             id="E1",
@@ -63,7 +62,6 @@ class TestBenchmarkQuestion:
             gold_sql="SELECT 1",
         )
         assert q.answer_spec is None
-        assert q.test_suite == []
 
     def test_answer_spec_populated(self):
         q = BenchmarkQuestion(
@@ -77,9 +75,7 @@ class TestBenchmarkQuestion:
                 "row_order": "ordered",
             },
         )
-        assert q.answer_spec.required_columns == [
-            "valor"
-        ]
+        assert q.answer_spec.required_columns == ["valor"]
         assert q.answer_spec.numeric_tolerance == 0.01
         assert q.answer_spec.row_order == "ordered"
 
@@ -90,14 +86,11 @@ class TestBenchmarkQuestion:
                 difficulty="easy",
                 input="Test?",
                 gold_sql="SELECT 1",
-                answer_spec={
-                    "row_order": "bogus"
-                },
+                answer_spec={"row_order": "bogus"},
             )
 
 
 class TestLoadDataset:
-
     def test_load_valid_file(self):
         data = {
             "benchmark_metadata": {
@@ -138,27 +131,19 @@ class TestLoadDataset:
 
 
 class TestFilterByDifficulty:
-
     def test_filter(self):
         questions = [
             {"id": "E1", "difficulty": "easy"},
             {"id": "M1", "difficulty": "medium"},
             {"id": "E2", "difficulty": "easy"},
         ]
-        result = filter_by_difficulty(
-            questions, "easy"
-        )
+        result = filter_by_difficulty(questions, "easy")
         assert len(result) == 2
-        assert all(
-            q["difficulty"] == "easy"
-            for q in result
-        )
+        assert all(q["difficulty"] == "easy" for q in result)
 
     def test_filter_empty(self):
         questions = [
             {"id": "E1", "difficulty": "easy"},
         ]
-        result = filter_by_difficulty(
-            questions, "hard"
-        )
+        result = filter_by_difficulty(questions, "hard")
         assert len(result) == 0

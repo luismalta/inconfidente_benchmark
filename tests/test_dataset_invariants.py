@@ -13,8 +13,7 @@ import pytest
 import sqlglot
 
 DATASET_PATH = (
-    Path(__file__).parent.parent
-    / "data" / "benchmark_50_questions.json"
+    Path(__file__).parent.parent / "data" / "benchmark_50_questions.json"
 )
 
 
@@ -32,48 +31,34 @@ def test_dataset_file_exists():
 
 def test_ids_are_unique():
     ids = [q["id"] for q in _questions()]
-    duplicates = [
-        i for i, c in Counter(ids).items() if c > 1
-    ]
-    assert not duplicates, (
-        f"duplicate IDs: {duplicates}"
-    )
+    duplicates = [i for i, c in Counter(ids).items() if c > 1]
+    assert not duplicates, f"duplicate IDs: {duplicates}"
 
 
 def test_distribution_matches_questions():
     data = _load_dataset()
-    distribution = data["benchmark_metadata"][
-        "distribution"
-    ]
-    counts = Counter(
-        q["difficulty"]
-        for q in data["benchmark_questions"]
-    )
+    distribution = data["benchmark_metadata"]["distribution"]
+    counts = Counter(q["difficulty"] for q in data["benchmark_questions"])
     for level, expected in distribution.items():
         assert counts[level] == expected, (
-            f"{level}: expected {expected} "
-            f"got {counts[level]}"
+            f"{level}: expected {expected} got {counts[level]}"
         )
 
 
 def test_total_questions_matches():
     data = _load_dataset()
-    assert (
-        data["benchmark_metadata"]["total_questions"]
-        == len(data["benchmark_questions"])
+    assert data["benchmark_metadata"]["total_questions"] == len(
+        data["benchmark_questions"]
     )
 
 
 def test_referenced_tables_are_declared():
     data = _load_dataset()
-    declared = set(
-        data["benchmark_metadata"]["tables"]
-    )
+    declared = set(data["benchmark_metadata"]["tables"])
     for q in data["benchmark_questions"]:
         for t in q.get("tables", []):
             assert t in declared, (
-                f"{q['id']} references undeclared "
-                f"table {t!r}"
+                f"{q['id']} references undeclared table {t!r}"
             )
 
 
@@ -84,9 +69,7 @@ def test_referenced_tables_are_declared():
 def test_gold_sql_parses(qid):
     """Every gold SQL must parse with sqlglot — failures here
     mean the curated SQL has a typo or is structurally invalid."""
-    q = next(
-        q for q in _questions() if q["id"] == qid
-    )
+    q = next(q for q in _questions() if q["id"] == qid)
     sqlglot.parse_one(q["gold_sql"])
 
 
@@ -103,6 +86,5 @@ def test_answer_spec_has_known_keys():
             continue
         unknown = set(spec) - allowed
         assert not unknown, (
-            f"{q['id']} answer_spec has unknown keys: "
-            f"{unknown}"
+            f"{q['id']} answer_spec has unknown keys: {unknown}"
         )
