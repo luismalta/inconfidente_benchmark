@@ -142,9 +142,7 @@ def by_difficulty_error_type(results: list[EvaluationResult]) -> list[dict]:
     rows = _by_dim(results, lambda r: r.level)
     for row in rows:
         row["level"] = row.pop("_key")
-    return sorted(
-        rows, key=lambda x: _LEVEL_ORDER.get(x["level"], 999)
-    )
+    return sorted(rows, key=lambda x: _LEVEL_ORDER.get(x["level"], 999))
 
 
 def by_persona_error_type(results: list[EvaluationResult]) -> list[dict]:
@@ -277,9 +275,7 @@ def weakness_report(results: list[EvaluationResult]) -> dict:
             "combo": c["combo"],
             "null_sql_rate": c["null_sql_rate"],
             "exec_error_rate": c["exec_error_rate"],
-            "infra_total_rate": (
-                c["null_sql_rate"] + c["exec_error_rate"]
-            ),
+            "infra_total_rate": (c["null_sql_rate"] + c["exec_error_rate"]),
             "total": c["total"],
         }
         for c in combos[:5]
@@ -514,18 +510,13 @@ def plot_reasoning_failure_by_model_feature(
     }
 
     mat = np.array(
-        [
-            [lookup.get((m, f), float("nan")) for f in features]
-            for m in models
-        ]
+        [[lookup.get((m, f), float("nan")) for f in features] for m in models]
     )
 
     w = max(8, len(features) * 0.7)
     h = max(4, len(models) * 0.6)
     fig, ax = plt.subplots(figsize=(w, h))
-    im = ax.imshow(
-        mat, aspect="auto", cmap="RdYlGn_r", vmin=0, vmax=100
-    )
+    im = ax.imshow(mat, aspect="auto", cmap="RdYlGn_r", vmin=0, vmax=100)
     plt.colorbar(im, ax=ax, label="Reasoning Failure %")
     ax.set_xticks(range(len(features)))
     ax.set_xticklabels(features, rotation=45, ha="right", fontsize=8)
@@ -534,9 +525,7 @@ def plot_reasoning_failure_by_model_feature(
     ax.set_title("Reasoning Failure Rate — Model × SQL Feature")
     plt.tight_layout()
 
-    path = str(
-        Path(output_dir) / "reasoning_model_feature_heatmap.png"
-    )
+    path = str(Path(output_dir) / "reasoning_model_feature_heatmap.png")
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=120)
     plt.close(fig)
@@ -757,31 +746,22 @@ def plot_reasoning_failure_by_model_table(
     }
 
     mat = np.array(
-        [
-            [lookup.get((m, t), float("nan")) for t in tables]
-            for m in models
-        ]
+        [[lookup.get((m, t), float("nan")) for t in tables] for m in models]
     )
 
     w = max(8, len(tables) * 0.7)
     h = max(4, len(models) * 0.6)
     fig, ax = plt.subplots(figsize=(w, h))
-    im = ax.imshow(
-        mat, aspect="auto", cmap="RdYlGn_r", vmin=0, vmax=100
-    )
+    im = ax.imshow(mat, aspect="auto", cmap="RdYlGn_r", vmin=0, vmax=100)
     plt.colorbar(im, ax=ax, label="Reasoning Failure %")
     ax.set_xticks(range(len(tables)))
-    ax.set_xticklabels(
-        tables, rotation=45, ha="right", fontsize=8
-    )
+    ax.set_xticklabels(tables, rotation=45, ha="right", fontsize=8)
     ax.set_yticks(range(len(models)))
     ax.set_yticklabels(models)
     ax.set_title("Reasoning Failure Rate — Model × Table")
     plt.tight_layout()
 
-    path = str(
-        Path(output_dir) / "reasoning_model_table_heatmap.png"
-    )
+    path = str(Path(output_dir) / "reasoning_model_table_heatmap.png")
     Path(output_dir).mkdir(parents=True, exist_ok=True)
     fig.savefig(path, dpi=120)
     plt.close(fig)

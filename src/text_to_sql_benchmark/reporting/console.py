@@ -19,9 +19,7 @@ class _MdWriter:
     def text(self, text: str) -> None:
         self._lines += [text, ""]
 
-    def table(
-        self, title: str, headers: list[str], rows: list[list]
-    ) -> None:
+    def table(self, title: str, headers: list[str], rows: list[list]) -> None:
         self._lines += ["", f"### {title}", ""]
         if not rows:
             return
@@ -35,16 +33,12 @@ class _MdWriter:
         def _row(cells: list[str]) -> str:
             return (
                 "| "
-                + " | ".join(
-                    cells[i].ljust(widths[i]) for i in range(n)
-                )
+                + " | ".join(cells[i].ljust(widths[i]) for i in range(n))
                 + " |"
             )
 
         self._lines.append(_row(headers))
-        self._lines.append(
-            "| " + " | ".join("-" * w for w in widths) + " |"
-        )
+        self._lines.append("| " + " | ".join("-" * w for w in widths) + " |")
         for r in str_rows:
             self._lines.append(_row(r))
         self._lines.append("")
@@ -270,9 +264,7 @@ def _md_pivot_table(
         rk = d[row_key]
         n_by_row[rk] = n_by_row.get(rk, 0) + d.get("n", 0)
 
-    headers = (
-        [row_key.replace("_", " ").title()] + cols_vals + ["N total"]
-    )
+    headers = [row_key.replace("_", " ").title()] + cols_vals + ["N total"]
     md_rows = []
     for row in rows_vals:
         cells = [row]
@@ -733,9 +725,7 @@ def print_analysis(results, plots=False, output_dir=None, md_path=None):
         console.print(f"[green]Analysis saved to: {md_path}[/green]")
 
 
-def print_error_analysis(
-    results, plots=False, output_dir=None, md_path=None
-):
+def print_error_analysis(results, plots=False, output_dir=None, md_path=None):
     """Print structured error analysis separate from standard analysis.
 
     Sections:
@@ -833,11 +823,7 @@ def print_error_analysis(
         (r["count"] for r in taxonomy if r["type"] == "exec_error"), 0
     )
     reasoning_count = next(
-        (
-            r["count"]
-            for r in taxonomy
-            if r["type"] == "reasoning_failure"
-        ),
+        (r["count"] for r in taxonomy if r["type"] == "reasoning_failure"),
         0,
     )
 
@@ -963,9 +949,7 @@ def print_error_analysis(
     # ------------------------------------------------------------------ #
     if exec_count > 0:
         console.print("\n" + "-" * 60)
-        console.print(
-            "[bold red]EXECUTION FAILURES — exec_error[/bold red]"
-        )
+        console.print("[bold red]EXECUTION FAILURES — exec_error[/bold red]")
         console.print(
             "[dim]SQL was generated but failed to execute "
             "(syntax error, wrong column/table).[/dim]"
@@ -1054,9 +1038,7 @@ def print_error_analysis(
     # ------------------------------------------------------------------ #
     if reasoning_count > 0:
         console.print("\n" + "-" * 60)
-        console.print(
-            "[bold yellow]REASONING FAILURES[/bold yellow]"
-        )
+        console.print("[bold yellow]REASONING FAILURES[/bold yellow]")
         console.print(
             "[dim]SQL executed correctly but returned the wrong result "
             "(logic gap).[/dim]"
@@ -1071,9 +1053,7 @@ def print_error_analysis(
         # Model × Difficulty pivot (reasoning_failure_rate)
         from collections import defaultdict as _dd
 
-        _stats: dict = _dd(
-            lambda: {"reasoning_failure": 0, "total": 0}
-        )
+        _stats: dict = _dd(lambda: {"reasoning_failure": 0, "total": 0})
 
         for r in results:
             k = (r.model, r.level)
@@ -1086,9 +1066,7 @@ def print_error_analysis(
                 "model": m,
                 "level": lv,
                 "ex": (
-                    s["reasoning_failure"] / s["total"]
-                    if s["total"]
-                    else 0.0
+                    s["reasoning_failure"] / s["total"] if s["total"] else 0.0
                 ),
                 "n": s["total"],
             }
@@ -1377,6 +1355,4 @@ def print_error_analysis(
 
     if mw and md_path:
         mw.save(md_path)
-        console.print(
-            f"[green]Error analysis saved to: {md_path}[/green]"
-        )
+        console.print(f"[green]Error analysis saved to: {md_path}[/green]")
