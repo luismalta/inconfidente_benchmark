@@ -10,6 +10,7 @@ from text_to_sql_benchmark.config import load_config
 from text_to_sql_benchmark.dataset import load_dataset
 from text_to_sql_benchmark.db import BenchmarkDBConnection
 from text_to_sql_benchmark.agents import resolve_agents
+from text_to_sql_benchmark.model_loader import LMStudioLoader
 from text_to_sql_benchmark.evaluation import (
     TextToSQLBenchmark,
 )
@@ -71,6 +72,12 @@ def cmd_run(args):
         database=config.db.database,
     )
 
+    model_loader = None
+    if config.lmstudio.enabled and not getattr(args, "no_load", False):
+        if getattr(args, "context_length", None) is not None:
+            config.lmstudio.context_length = args.context_length
+        model_loader = LMStudioLoader(config.lmstudio)
+
     benchmark = TextToSQLBenchmark(
         test_cases=test_cases,
         db_connection=db,
@@ -78,6 +85,7 @@ def cmd_run(args):
         agent_classes=agent_classes,
         agent_params=config.agent_params,
         model_agent_params=config.model_agent_params,
+        model_loader=model_loader,
     )
 
     benchmark.run(max_cases=max_cases)
@@ -282,6 +290,17 @@ def main():
     run_parser.add_argument(
         "--dataset",
         help="Path to dataset JSON (overrides config)",
+    )
+    run_parser.add_argument(
+        "--context-length",
+        type=int,
+        default=None,
+        help="Override default LM Studio n_ctx for this run",
+    )
+    run_parser.add_argument(
+        "--no-load",
+        action="store_true",
+        help="Skip LM Studio model (un)loading",
     )
     run_parser.add_argument(
         "--log-file",

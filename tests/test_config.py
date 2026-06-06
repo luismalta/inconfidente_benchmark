@@ -120,6 +120,87 @@ print_summary = true
         Path(tmp_path).unlink()
 
 
+class TestLMStudioConfig:
+    _BASE = b"""
+[benchmark]
+dataset = "data/test.json"
+results_dir = "out"
+max_cases = 0
+
+[models]
+list = ["model-a"]
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = false
+print_summary = true
+"""
+
+    def _load(self, extra: bytes = b""):
+        with tempfile.NamedTemporaryFile(suffix=".toml", delete=False) as f:
+            f.write(self._BASE + extra)
+            tmp_path = f.name
+        try:
+            return load_config(
+                config_path=tmp_path, env_path="nonexistent.env"
+            )
+        finally:
+            Path(tmp_path).unlink()
+
+    def test_defaults_when_section_absent(self):
+        cfg = self._load().lmstudio
+        assert cfg.enabled is False
+        assert cfg.unload_before_load is True
+        assert cfg.gpu is None
+        assert cfg.lms_path is None
+        assert cfg.context_overrides == {}
+
+    def test_parses_section(self):
+        cfg = self._load(
+            b"""
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = false
+gpu = "max"
+
+[lmstudio.context_overrides]
+"google/gemma-4-e2b" = 8192
+"""
+        ).lmstudio
+        assert cfg.enabled is True
+        assert cfg.context_length == 16384
+        assert cfg.unload_before_load is False
+        assert cfg.gpu == "max"
+        assert cfg.context_overrides == {"google/gemma-4-e2b": 8192}
+
+    def test_ctx_for_default_vs_override(self):
+        cfg = self._load(
+            b"""
+[lmstudio]
+enabled = true
+context_length = 16384
+
+[lmstudio.context_overrides]
+"google/gemma-4-e2b" = 8192
+"""
+        ).lmstudio
+        assert cfg.ctx_for("qwen/qwen3-14b") == 16384
+        assert cfg.ctx_for("google/gemma-4-e2b") == 8192
+
+    def test_empty_gpu_string_becomes_none(self):
+        cfg = self._load(
+            b"""
+[lmstudio]
+enabled = true
+gpu = ""
+"""
+        ).lmstudio
+        assert cfg.gpu is None
+
+
 class TestResolveAgentParams:
     def test_no_overrides_returns_global_unchanged(self):
         global_params = [

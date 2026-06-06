@@ -3,6 +3,20 @@ dataset = "data/benchmark_transparencia_v1.json"
 results_dir = "results"
 max_cases = 0   # 0 means all
 
+# n_ctx é load-time no LM Studio (não passa pela API). O benchmark carrega cada
+# modelo com este contexto via `lms` CLI antes de rodar os casos dele.
+# Invariante: entrada (~6k no pico) + max_tokens (8192) <= context_length.
+[lmstudio]
+enabled = true
+context_length = 16384        # n_ctx default aplicado a TODO modelo no load
+unload_before_load = true     # libera VRAM antes de carregar o próximo modelo
+gpu = ""                      # offload ratio ("" = LM Studio decide; evita OOM nos MoE grandes que não cabem em 16 GB)
+# lms_path = ""               # opcional; auto-detectado (PATH / ~/.lmstudio/bin/lms)
+
+[lmstudio.context_overrides]
+# modelos com janela nativa menor que o default
+"google/gemma-4-e2b" = 8192
+
 # Ollama models
 # [models]
 # list = [

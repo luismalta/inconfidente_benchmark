@@ -18,6 +18,28 @@ class DBConfig:
 
 
 @dataclass
+class LMStudioConfig:
+    """Settings for programmatic LM Studio model (un)loading.
+
+    ``context_length`` (n_ctx) is a *load-time* parameter — it cannot be
+    passed per request through the OpenAI/Anthropic-compatible endpoint the
+    agents use. The benchmark therefore (re)loads each model with the right
+    n_ctx via the ``lms`` CLI before running its cases.
+    """
+
+    enabled: bool
+    context_length: int
+    unload_before_load: bool
+    gpu: str | None
+    lms_path: str | None
+    context_overrides: dict[str, int]
+
+    def ctx_for(self, model: str) -> int:
+        """n_ctx for *model* (per-model override or the global default)."""
+        return self.context_overrides.get(model, self.context_length)
+
+
+@dataclass
 class BenchmarkConfig:
     dataset_path: str
     results_dir: str
@@ -30,6 +52,7 @@ class BenchmarkConfig:
     db: DBConfig
     agent_params: list[dict]
     model_agent_params: list[dict]
+    lmstudio: LMStudioConfig
 
 
 def load_config(
@@ -52,6 +75,18 @@ def load_config(
     reporting = toml_data.get("reporting", {})
     agent_params = toml_data.get("agent_params", [{}])
     model_agent_params = toml_data.get("model_agent_params", [])
+    lmstudio = toml_data.get("lmstudio", {})
+
+    gpu = lmstudio.get("gpu") or None
+    lms_path = lmstudio.get("lms_path") or None
+    lmstudio_config = LMStudioConfig(
+        enabled=lmstudio.get("enabled", False),
+        context_length=lmstudio.get("context_length", 4096),
+        unload_before_load=lmstudio.get("unload_before_load", True),
+        gpu=gpu,
+        lms_path=lms_path,
+        context_overrides=lmstudio.get("context_overrides", {}),
+    )
 
     db_config = DBConfig(
         user=os.getenv("DB_USER", "postgres"),
@@ -75,6 +110,7 @@ def load_config(
         db=db_config,
         agent_params=agent_params,
         model_agent_params=model_agent_params,
+        lmstudio=lmstudio_config,
     )
 
 

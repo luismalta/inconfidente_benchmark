@@ -41,6 +41,7 @@ class TextToSQLBenchmark:
         agent_params: list[dict] = None,
         model_agent_params: list[dict] = None,
         ves_repeats: int = 1,
+        model_loader=None,
     ):
         self.test_cases = test_cases
         self.db = db_connection
@@ -48,6 +49,7 @@ class TextToSQLBenchmark:
         self.agent_classes = agent_classes or []
         self.agent_params = agent_params or [{}]
         self.model_agent_params = model_agent_params or []
+        self.model_loader = model_loader
         self.results: list[EvaluationResult] = []
         self._gold_cache: dict = {}
         self._gold_times: dict[str, float] = {}
@@ -253,6 +255,15 @@ class TextToSQLBenchmark:
 
         current = 0
         for model in self.models:
+            if self.model_loader is not None:
+                try:
+                    self.model_loader.ensure_loaded(model)
+                except Exception as e:
+                    logger.error(
+                        "Skipping model %s: load failed: %s", model, e
+                    )
+                    continue
+
             params_for_model = resolve_agent_params(
                 model,
                 self.agent_params,
@@ -278,6 +289,9 @@ class TextToSQLBenchmark:
                             params,
                         )
                         self.results.append(result)
+
+        if self.model_loader is not None:
+            self.model_loader.unload_all()
 
         return calculate_metrics(self.results)
 
