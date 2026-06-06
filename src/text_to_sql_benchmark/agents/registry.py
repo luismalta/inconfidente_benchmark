@@ -14,6 +14,10 @@ _AGENT_MAP = {
         "inconfidente_agent.agents.din_agent",
         "Din",
     ),
+    "DinFinetuned": (
+        "inconfidente_agent.agents.din_finetuned_agent",
+        "DinFinetuned",
+    ),
     "DinKnowledge": (
         "inconfidente_agent.agents.din_with_knowledge_agent",
         "DinKnowledge",
