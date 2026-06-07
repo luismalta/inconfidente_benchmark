@@ -1,8 +1,8 @@
 """Backward compatibility for previously-saved result JSONs.
 
-The merge_results.py / analyze_results.py scripts must still
-load old report files even after the runner started writing new
-fields (component_f1_overall, row_f1, ves).
+``tools.merge.build_report`` must still load old report files even
+after the runner started writing new fields (component_f1_overall,
+row_f1, ves).
 """
 
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from merge_results import build_report
+from text_to_sql_benchmark.tools.merge import build_report
 
 LEGACY_FILE = (
     Path(__file__).parent.parent

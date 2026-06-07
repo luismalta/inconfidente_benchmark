@@ -13,7 +13,7 @@ import pytest
 import sqlglot
 
 DATASET_PATH = (
-    Path(__file__).parent.parent / "data" / "benchmark_50_questions.json"
+    Path(__file__).parent.parent / "data" / "benchmark_transparencia_v1.json"
 )
 
 
