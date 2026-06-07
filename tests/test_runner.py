@@ -322,8 +322,6 @@ class TestRunnerPerModelParams:
             r.generated_sql = "SELECT 1"
             r.exact_match = True
             r.execution_match = True
-            r.component_f1_overall = 1.0
-            r.row_f1 = 1.0
             r.level = "E"
             r.model = model
             r.agent = "MockAgent"

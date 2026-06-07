@@ -3,8 +3,6 @@
 Provides:
 - Exact Match (EM) via SPIDER-style component matching
 - Execution Match (EX) with optional answer_spec contract
-- Component F1 (per-clause partial credit, diagnostic)
-- Row F1 (multiset partial credit on result rows)
 
 Threats T1-T4 from the plan are mitigated here:
 - T1: parse failures from sqlglot are counted and logged.
@@ -20,7 +18,6 @@ import logging
 import math
 import re
 import unicodedata
-from collections import Counter
 from decimal import Decimal
 from typing import Optional
 
@@ -620,10 +617,7 @@ def check_execution_match(
         _, exp_rows = _project_columns(exp_cols, exp_rows, required)
         gold_cols = required
     elif (
-        gen_cols
-        and exp_cols
-        and gen_rows is not None
-        and exp_rows is not None
+        gen_cols and exp_cols and gen_rows is not None and exp_rows is not None
     ):
         aligned = _project_to_gold_columns(gen_cols, gen_rows, exp_cols)
         if aligned is not None:
@@ -661,91 +655,7 @@ def _coerce_rows(value):
 
 
 # ---------------------------------------------------------------------------
-# Component F1 (3b)
-# ---------------------------------------------------------------------------
-
-
-_COMPONENT_KEYS = (
-    "select",
-    "from",
-    "where",
-    "group_by",
-    "having",
-    "order_by",
-    "limit",
-)
-
-
-def _component_pair_f1(gold, gen) -> float:
-    """F1 between two component values (frozenset or tuple)."""
-    if isinstance(gold, frozenset):
-        gen_set = gen if isinstance(gen, frozenset) else frozenset()
-        if not gold and not gen_set:
-            return 1.0
-        intersection = len(gold & gen_set)
-        if intersection == 0:
-            return 0.0
-        precision = intersection / len(gen_set) if gen_set else 0.0
-        recall = intersection / len(gold) if gold else 0.0
-        if precision + recall == 0:
-            return 0.0
-        return 2 * precision * recall / (precision + recall)
-
-    if isinstance(gold, tuple):
-        gen_tup = gen if isinstance(gen, tuple) else ()
-        if not gold and not gen_tup:
-            return 1.0
-        max_len = max(len(gold), len(gen_tup))
-        if max_len == 0:
-            return 1.0
-        matches = sum(
-            1
-            for i, g in enumerate(gold)
-            if i < len(gen_tup) and gen_tup[i] == g
-        )
-        precision = matches / len(gen_tup) if gen_tup else 0.0
-        recall = matches / len(gold) if gold else 0.0
-        if precision + recall == 0:
-            return 0.0
-        return 2 * precision * recall / (precision + recall)
-
-    return 1.0 if gold == gen else 0.0
-
-
-def check_component_f1(
-    generated_sql: Optional[str],
-    gold_sql: Optional[str],
-) -> dict[str, float]:
-    """SPIDER-style F1 per SQL clause, plus ``overall``.
-
-    ``overall`` is the simple mean of the F1 of every clause that
-    appears in the gold SQL. Returns all-zero when either query
-    fails to parse.
-    """
-    breakdown = {k: 0.0 for k in _COMPONENT_KEYS}
-    breakdown["overall"] = 0.0
-
-    if not generated_sql or not gold_sql:
-        return breakdown
-
-    gen = _sql_components(generated_sql)
-    gold = _sql_components(gold_sql)
-    if gen is None or gold is None:
-        return breakdown
-
-    f1s = []
-    for key in _COMPONENT_KEYS:
-        if key not in gold:
-            continue
-        f1 = _component_pair_f1(gold[key], gen.get(key))
-        breakdown[key] = f1
-        f1s.append(f1)
-    breakdown["overall"] = sum(f1s) / len(f1s) if f1s else 0.0
-    return breakdown
-
-
-# ---------------------------------------------------------------------------
-# Row-level F1 (3c)
+# VES (BIRD-style efficiency score)
 # ---------------------------------------------------------------------------
 
 
@@ -768,48 +678,3 @@ def compute_ves(
     if gold_time_s is None or gold_time_s <= 0:
         gold_time_s = 1e-6
     return min(math.sqrt(gold_time_s / gen_time_s), cap)
-
-
-def check_row_f1(
-    generated_result,
-    expected_result,
-    answer_spec: Optional[dict] = None,
-) -> float:
-    """Multiset F1 over result rows.
-
-    Accepts the same input shapes as :func:`check_execution_match`
-    and applies ``answer_spec.required_columns`` projection when
-    present.  Order-insensitive: top-N queries that return 7 of 10
-    correct rows score ~0.7 regardless of order.
-    """
-    if generated_result is None or expected_result is None:
-        return 0.0
-
-    spec = answer_spec or {}
-    required = list(spec.get("required_columns") or [])
-
-    gen_rows, gen_cols = _coerce_rows(generated_result)
-    exp_rows, exp_cols = _coerce_rows(expected_result)
-    if gen_rows is None or exp_rows is None:
-        return 0.0
-
-    if required and gen_cols and exp_cols:
-        _, gen_rows = _project_columns(gen_cols, gen_rows, required)
-        _, exp_rows = _project_columns(exp_cols, exp_rows, required)
-
-    canon_gen = Counter(_canonicalize_row(r) for r in gen_rows)
-    canon_exp = Counter(_canonicalize_row(r) for r in exp_rows)
-    if not canon_gen and not canon_exp:
-        return 1.0
-
-    overlap = sum(
-        min(canon_gen[k], canon_exp[k])
-        for k in canon_gen.keys() & canon_exp.keys()
-    )
-    if overlap == 0:
-        return 0.0
-    precision = overlap / sum(canon_gen.values())
-    recall = overlap / sum(canon_exp.values())
-    if precision + recall == 0:
-        return 0.0
-    return 2 * precision * recall / (precision + recall)

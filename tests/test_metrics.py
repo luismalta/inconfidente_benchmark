@@ -4,10 +4,8 @@ import unicodedata
 from decimal import Decimal
 
 from text_to_sql_benchmark.evaluation.metrics import (
-    check_component_f1,
     check_exact_match,
     check_execution_match,
-    check_row_f1,
     compute_ves,
     get_parse_failure_stats,
     normalize_result,
@@ -353,80 +351,6 @@ class TestExecutionMatchAnswerSpec:
                 answer_spec={"row_order": "irrelevant"},
             )
             is True
-        )
-
-
-class TestComponentF1:
-    def test_identical_queries(self):
-        sql = "SELECT a, b FROM t WHERE c = 1 GROUP BY a ORDER BY a LIMIT 10"
-        f1 = check_component_f1(sql, sql)
-        assert f1["overall"] == 1.0
-        assert f1["select"] == 1.0
-        assert f1["where"] == 1.0
-        assert f1["group_by"] == 1.0
-        assert f1["order_by"] == 1.0
-
-    def test_where_differs(self):
-        f1 = check_component_f1(
-            "SELECT a FROM t WHERE x = 1",
-            "SELECT a FROM t WHERE y = 2",
-        )
-        assert f1["select"] == 1.0
-        assert f1["from"] == 1.0
-        assert f1["where"] == 0.0
-        assert f1["overall"] < 1.0
-        assert f1["overall"] > 0.0
-
-    def test_unparseable_returns_zero(self):
-        f1 = check_component_f1(
-            "GIBBERISH NOT SQL",
-            "SELECT 1",
-        )
-        assert f1["overall"] == 0.0
-
-
-class TestRowF1:
-    def test_identical_rows(self):
-        rows = [(1, "a"), (2, "b"), (3, "c")]
-        assert check_row_f1(rows, rows) == 1.0
-
-    def test_partial_overlap_top_n(self):
-        gen = [(i,) for i in range(7)]
-        gold = [(i,) for i in range(10)]
-        f1 = check_row_f1(gen, gold)
-        # P=7/7=1.0, R=7/10=0.7, F1=2*0.7/1.7
-        assert abs(f1 - 0.8235294117647) < 1e-6
-
-    def test_no_overlap(self):
-        assert check_row_f1([(99,)], [(1,)]) == 0.0
-
-    def test_symmetry(self):
-        a = [(1,), (2,), (3,)]
-        b = [(1,), (2,), (4,)]
-        assert check_row_f1(a, b) == check_row_f1(b, a)
-
-    def test_order_insensitive(self):
-        assert (
-            check_row_f1(
-                [(3,), (1,), (2,)],
-                [(1,), (2,), (3,)],
-            )
-            == 1.0
-        )
-
-    def test_required_columns_projection(self):
-        gen = (
-            ["valor", "extra"],
-            [(1.0, "junk"), (2.0, "junk")],
-        )
-        gold = (["valor"], [(1.0,), (2.0,)])
-        assert (
-            check_row_f1(
-                gen,
-                gold,
-                answer_spec={"required_columns": ["valor"]},
-            )
-            == 1.0
         )
 
 

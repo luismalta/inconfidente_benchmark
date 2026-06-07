@@ -1,8 +1,7 @@
 """Backward compatibility for previously-saved result JSONs.
 
-``tools.merge.build_report`` must still load old report files even
-after the runner started writing new fields (component_f1_overall,
-row_f1, ves).
+``tools.merge.build_report`` must still load and rebuild a report
+from older result files that predate newer per-row fields.
 """
 
 import json
@@ -32,10 +31,6 @@ def test_legacy_result_loads_and_rebuilds():
 
     metrics = report["overall_metrics"]
     assert metrics["total_cases"] == len(detailed)
-    # New fields should default to 0.0 since the legacy rows
-    # don't carry them.
-    assert metrics["component_f1_score"] == 0.0
-    assert metrics["row_f1_score"] == 0.0
 
 
 def test_synthetic_legacy_row_loads():
@@ -59,5 +54,3 @@ def test_synthetic_legacy_row_loads():
 
     metrics = report["overall_metrics"]
     assert metrics["exact_match_score"] == 1.0
-    assert metrics["component_f1_score"] == 0.0
-    assert metrics["row_f1_score"] == 0.0

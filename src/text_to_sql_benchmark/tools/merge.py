@@ -10,15 +10,11 @@ def _calculate_metrics(results: list[dict]) -> dict:
 
     Mirrors runner.py:calculate_metrics() but operates
     on plain dicts instead of EvaluationResult dataclasses.
-    Component F1 / Row F1 / VES default to 0.0 when the row
-    is from a v1 result file that didn't track them.
     """
     if not results:
         return {
             "exact_match_score": 0.0,
             "execution_accuracy_score": 0.0,
-            "component_f1_score": 0.0,
-            "row_f1_score": 0.0,
             "total_cases": 0,
             "metrics_by_level": {},
         }
@@ -26,10 +22,6 @@ def _calculate_metrics(results: list[dict]) -> dict:
     total = len(results)
     em_count = sum(1 for r in results if r["exact_match"])
     ex_count = sum(1 for r in results if r["execution_match"])
-    comp_f1_sum = sum(
-        float(r.get("component_f1_overall") or 0.0) for r in results
-    )
-    row_f1_sum = sum(float(r.get("row_f1") or 0.0) for r in results)
 
     levels: dict[str, list] = {}
     for r in results:
@@ -40,23 +32,15 @@ def _calculate_metrics(results: list[dict]) -> dict:
         lt = len(level_results)
         lem = sum(1 for r in level_results if r["exact_match"])
         lex = sum(1 for r in level_results if r["execution_match"])
-        lcf = sum(
-            float(r.get("component_f1_overall") or 0.0) for r in level_results
-        )
-        lrf = sum(float(r.get("row_f1") or 0.0) for r in level_results)
         metrics_by_level[level] = {
             "exact_match_score": lem / lt,
             "execution_accuracy_score": lex / lt,
-            "component_f1_score": lcf / lt,
-            "row_f1_score": lrf / lt,
             "total_cases": lt,
         }
 
     return {
         "exact_match_score": em_count / total,
         "execution_accuracy_score": ex_count / total,
-        "component_f1_score": comp_f1_sum / total,
-        "row_f1_score": row_f1_sum / total,
         "total_cases": total,
         "metrics_by_level": metrics_by_level,
     }

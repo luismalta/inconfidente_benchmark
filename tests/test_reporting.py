@@ -16,16 +16,12 @@ _REPORT = {
     "overall_metrics": {
         "exact_match_score": 0.5,
         "execution_accuracy_score": 0.7,
-        "component_f1_score": 0.6,
-        "row_f1_score": 0.65,
         "ves_score": 1.1,
         "total_cases": 4,
         "metrics_by_level": {
             "Easy": {
                 "exact_match_score": 1.0,
                 "execution_accuracy_score": 1.0,
-                "component_f1_score": 1.0,
-                "row_f1_score": 1.0,
                 "total_cases": 1,
             },
         },
@@ -34,8 +30,6 @@ _REPORT = {
         "m": {
             "exact_match_score": 0.5,
             "execution_accuracy_score": 0.7,
-            "component_f1_score": 0.6,
-            "row_f1_score": 0.65,
             "total_cases": 4,
             "metrics_by_level": {},
         },
@@ -57,8 +51,6 @@ class TestPrintSummary:
         print_summary(_REPORT, file=str(out))
         text = out.read_text()
         assert "BENCHMARK RESULTS SUMMARY" in text
-        assert "Component F1" in text
-        assert "Row F1" in text
         # parse failure surfaces in console output
         assert "sqlglot parse failures" in text or "normalize_sql=1" in text
 
