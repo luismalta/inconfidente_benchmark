@@ -9,14 +9,13 @@ class AnswerSpec(BaseModel):
     """Optional contract for how the result of a question should be
     matched against the gold result.
 
-    Lets dataset authors declare which output columns are required
-    vs. optional, what numeric tolerance applies, and whether row
-    order matters. The execution comparator falls back to legacy
-    behavior when ``answer_spec`` is absent.
+    Lets dataset authors declare which output columns are required,
+    what numeric tolerance applies, and whether row order matters.
+    The execution comparator falls back to legacy behavior when
+    ``answer_spec`` is absent.
     """
 
     required_columns: list[str] = []
-    optional_columns: list[str] = []
     numeric_tolerance: float = 0.0
     row_order: Optional[Literal["ordered", "irrelevant"]] = None
 

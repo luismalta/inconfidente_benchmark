@@ -41,7 +41,6 @@ model defined in `src/text_to_sql_benchmark/dataset/schema.py`.
 | `tables` | `list[str]` | No (defaults `[]`) | Only the real DB tables named in FROM / JOIN clauses. Do **not** include CTE aliases. | `["fato_despesa", "dim_unidade_gestora"]` |
 | `answer_spec` | `AnswerSpec` object | No | Contract for EX matching (see Section 5). Omit only for legacy questions; fill it for all new entries. | See Section 5 |
 | `answer_spec.required_columns` | `list[str]` | — | Column aliases that must appear in the result. | `["municipio", "total"]` |
-| `answer_spec.optional_columns` | `list[str]` | — | Columns that may or may not be present without failing the test. | `[]` |
 | `answer_spec.numeric_tolerance` | `float` | — | Absolute tolerance for numeric comparisons. | `0.01` |
 | `answer_spec.row_order` | `"ordered"` \| `"irrelevant"` \| `null` | — | Whether row order must match. | `"ordered"` |
 | `persona` | `"cidadao"` \| `"jornalista"` \| `"auditor"` \| `"gestor"` | No | The type of user who would plausibly ask this question. See Section 4. | `"jornalista"` |
@@ -269,7 +268,6 @@ whenever the primary sort column is not guaranteed unique.
 ```json
 {
   "required_columns": ["total"],
-  "optional_columns": [],
   "numeric_tolerance": 0.0,
   "row_order": "irrelevant"
 }
@@ -283,7 +281,6 @@ monetary sum; `row_order` is `"irrelevant"` but the query has `ORDER BY`.
 ```json
 {
   "required_columns": ["municipio", "total"],
-  "optional_columns": [],
   "numeric_tolerance": 0.01,
   "row_order": "ordered"
 }

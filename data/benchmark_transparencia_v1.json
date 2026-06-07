@@ -47,7 +47,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -80,7 +79,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -113,7 +111,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -142,7 +139,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -172,7 +168,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -203,7 +198,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -235,7 +229,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -266,7 +259,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -299,7 +291,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -331,7 +322,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -363,7 +353,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -395,7 +384,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -427,7 +415,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -458,7 +445,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -488,7 +474,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -518,7 +503,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -550,7 +534,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -582,7 +565,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -614,7 +596,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -647,7 +628,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -677,7 +657,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -707,7 +686,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -737,7 +715,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -767,7 +744,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -797,7 +773,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -830,7 +805,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -861,7 +835,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -891,7 +864,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -923,7 +895,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -954,7 +925,6 @@
         "dim_item_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -984,7 +954,6 @@
         "dim_item_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "irrelevant"
       },
@@ -1016,7 +985,6 @@
         "dim_item_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1048,7 +1016,6 @@
         "dim_unidade_gestora"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1082,7 +1049,6 @@
         "dim_unidade_gestora"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1117,7 +1083,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1152,7 +1117,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1189,7 +1153,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1224,7 +1187,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1260,7 +1222,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1295,7 +1256,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1329,7 +1289,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1364,7 +1323,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1399,7 +1357,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1435,7 +1392,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1469,7 +1425,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1502,7 +1457,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1537,7 +1491,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1573,7 +1526,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1607,7 +1559,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1641,7 +1592,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -1676,7 +1626,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1711,7 +1660,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1747,7 +1695,6 @@
         "fato_lancamento"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1781,7 +1728,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1816,7 +1762,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1852,7 +1797,6 @@
         "fato_orcamento_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1885,7 +1829,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1919,7 +1862,6 @@
         "fato_orcamento_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1955,7 +1897,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -1988,7 +1929,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2020,7 +1960,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "irrelevant"
       },
@@ -2054,7 +1993,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2090,7 +2028,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2127,7 +2064,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2165,7 +2101,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2203,7 +2138,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2241,7 +2175,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2274,7 +2207,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2310,7 +2242,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2346,7 +2277,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2386,7 +2316,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2425,7 +2354,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2462,7 +2390,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2496,7 +2423,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2534,7 +2460,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2575,7 +2500,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2613,7 +2537,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0001,
         "row_order": "ordered"
       },
@@ -2653,7 +2576,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0001,
         "row_order": "ordered"
       },
@@ -2694,7 +2616,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2735,7 +2656,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2773,7 +2693,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2807,7 +2726,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2840,7 +2758,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2876,7 +2793,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -2913,7 +2829,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2949,7 +2864,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -2984,7 +2898,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -3025,7 +2938,6 @@
         "fato_receita"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -3065,7 +2977,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -3104,7 +3015,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0001,
         "row_order": "ordered"
       },
@@ -3141,7 +3051,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -3177,7 +3086,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -3215,7 +3123,6 @@
         "dim_nota_fiscal"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -3254,7 +3161,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -3292,7 +3198,6 @@
         "dim_contrato"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -3327,7 +3232,6 @@
         "fato_licitacao"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -3365,7 +3269,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -3399,7 +3302,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },
@@ -3437,7 +3339,6 @@
         "dim_empenho_subempenho"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.0,
         "row_order": "ordered"
       },
@@ -3474,7 +3375,6 @@
         "fato_despesa"
       ],
       "answer_spec": {
-        "optional_columns": [],
         "numeric_tolerance": 0.01,
         "row_order": "ordered"
       },

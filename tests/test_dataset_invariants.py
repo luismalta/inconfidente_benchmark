@@ -76,7 +76,6 @@ def test_gold_sql_parses(qid):
 def test_answer_spec_has_known_keys():
     allowed = {
         "required_columns",
-        "optional_columns",
         "numeric_tolerance",
         "row_order",
     }
