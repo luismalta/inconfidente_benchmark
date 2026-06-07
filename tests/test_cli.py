@@ -1,13 +1,9 @@
 """Tests for CLI output path behaviour."""
 
-import json
-import logging
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import pytest
-
-from text_to_sql_benchmark.cli import cmd_run
+from text_to_sql_benchmark.cli import cmd_analyze, cmd_run
 
 
 def _make_args(**kwargs):
@@ -158,7 +154,7 @@ def test_cmd_run_log_file_override_skips_run_dir_log(
         patches[3],
         patches[4] as mock_benchmark_cls,
         patches[5],
-        patches[6] as mock_save_results,
+        patches[6],
     ):
         mock_benchmark_cls.return_value.get_report_data.return_value = report
 
@@ -166,9 +162,6 @@ def test_cmd_run_log_file_override_skips_run_dir_log(
             cmd_run(_make_args(log_file=custom_log))
 
         assert mock_log.call_args[0][0] == custom_log
-
-
-from text_to_sql_benchmark.cli import cmd_analyze
 
 
 def _make_analyze_args(file, output_dir=None, plots=False):

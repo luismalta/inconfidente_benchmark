@@ -299,7 +299,7 @@ class TestRunnerPerModelParams:
         }
 
     def test_runner_uses_model_specific_params(self):
-        """evaluate_case must be called with the model-specific merged params."""
+        """evaluate_case gets the model-specific merged params."""
         global_params = [{"label": "base", "temperature": 0.0}]
         model_overrides = [
             {"model": "model-x", "label": "base", "think_budget": 99}
