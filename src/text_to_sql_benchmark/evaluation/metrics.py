@@ -426,6 +426,139 @@ def _rows_equal_with_tolerance(
 # ---------------------------------------------------------------------------
 
 
+def _project_to_gold_columns(
+    gen_cols: list[str],
+    gen_rows: list,
+    gold_cols: list[str],
+) -> Optional[list[tuple]]:
+    """Project ``gen_rows`` onto the gold's output columns, matched by
+    name (case-insensitive).
+
+    Neutralises the common projection artifact where the generated query
+    returns extra columns (``SELECT *``) or the same columns in a
+    different order: only the gold's columns are compared, by name.
+    Returns ``None`` (caller falls back to positional comparison) when
+    any gold column is absent from the generated result — e.g. when the
+    generated query renamed an aggregate so the names no longer line up.
+    """
+    gen_lower = [c.lower() for c in gen_cols]
+    indices: list[int] = []
+    for gc in gold_cols:
+        gcl = gc.lower()
+        if gcl not in gen_lower:
+            return None
+        indices.append(gen_lower.index(gcl))
+    return [tuple(row[i] for i in indices) for row in gen_rows]
+
+
+def _primary_order_key(
+    gold_sql: Optional[str],
+    gold_cols: Optional[list[str]],
+) -> Optional[tuple[int, bool]]:
+    """Resolve the gold's primary ORDER BY key to an output column.
+
+    Returns ``(column_index, is_desc)`` when the first ORDER BY
+    expression maps to one of the gold's output columns (by alias/name
+    or 1-based ordinal), else ``None``.
+    """
+    if not gold_sql or not gold_cols:
+        return None
+    try:
+        tree = sqlglot.parse_one(gold_sql)
+    except Exception:
+        return None
+    order = tree.args.get("order")
+    if not order or not order.expressions:
+        return None
+    first = order.expressions[0]
+    desc = bool(first.args.get("desc"))
+    col_expr = first.this
+    lower_cols = [c.lower() for c in gold_cols]
+
+    if isinstance(col_expr, exp.Literal) and col_expr.is_int:
+        idx = int(col_expr.name) - 1
+        if 0 <= idx < len(gold_cols):
+            return (idx, desc)
+        return None
+
+    name = getattr(col_expr, "name", None)
+    if name and name.lower() in lower_cols:
+        return (lower_cols.index(name.lower()), desc)
+    return None
+
+
+def _monotonic(rows: list, idx: int, desc: bool) -> bool:
+    """True if column ``idx`` of ``rows`` is sorted (desc/asc).
+
+    NULLs and non-comparable pairs are skipped rather than failing, so a
+    correct ranking is not rejected over NULLS-ordering or type quirks.
+    """
+    vals = [_canonicalize(r[idx]) for r in rows if idx < len(r)]
+    for a, b in zip(vals, vals[1:]):
+        if a is None or b is None:
+            continue
+        try:
+            if desc and a < b:
+                return False
+            if not desc and a > b:
+                return False
+        except TypeError:
+            continue
+    return True
+
+
+def _ordering_consistent(
+    gen_rows: list,
+    exp_rows: list,
+    gold_sql: Optional[str],
+    gold_cols: Optional[list[str]],
+) -> bool:
+    """Accept an ordered result whose rows match the gold as a multiset
+    and whose primary ORDER BY key is correctly sorted — i.e. the only
+    difference is the order of rows tied on that key."""
+    key = _primary_order_key(gold_sql, gold_cols)
+    if key is None:
+        return False
+    idx, desc = key
+    return _monotonic(gen_rows, idx, desc) and _monotonic(exp_rows, idx, desc)
+
+
+def _results_match(
+    gen_rows: list,
+    exp_rows: list,
+    ordered: bool,
+    tolerance: float,
+    gold_sql: Optional[str],
+    gold_cols: Optional[list[str]],
+) -> bool:
+    """Compare two row lists with optional numeric tolerance and
+    tie-tolerant ordering."""
+    if tolerance > 0:
+        canon_gen = [_canonicalize_row(r) for r in gen_rows]
+        canon_exp = [_canonicalize_row(r) for r in exp_rows]
+        if _rows_equal_with_tolerance(
+            canon_gen, canon_exp, tolerance, ordered
+        ):
+            return True
+        if ordered and _rows_equal_with_tolerance(
+            canon_gen, canon_exp, tolerance, False
+        ):
+            return _ordering_consistent(
+                gen_rows, exp_rows, gold_sql, gold_cols
+            )
+        return False
+
+    if normalize_result(gen_rows, ordered=ordered) == normalize_result(
+        exp_rows, ordered=ordered
+    ):
+        return True
+    if ordered and normalize_result(
+        gen_rows, ordered=False
+    ) == normalize_result(exp_rows, ordered=False):
+        return _ordering_consistent(gen_rows, exp_rows, gold_sql, gold_cols)
+    return False
+
+
 def check_execution_match(
     generated_result,
     expected_result,
@@ -438,6 +571,12 @@ def check_execution_match(
     - the legacy string / list-of-tuples form, or
     - a ``(cols, rows)`` tuple from
       :meth:`BenchmarkDBConnection.execute_query_with_columns`.
+
+    When column names are available, the generated result is projected
+    onto the gold's output columns by name, so extra/reordered columns
+    (e.g. ``SELECT *``) do not break the match. Ordered comparisons
+    accept rows tied on the gold's primary ORDER BY key in a different
+    order (gold queries often add non-deterministic tie-breakers).
 
     When ``answer_spec`` is provided:
     - ``required_columns`` projects both result sets to those
@@ -479,23 +618,28 @@ def check_execution_match(
             return False
         _, gen_rows = _project_columns(gen_cols, gen_rows, required)
         _, exp_rows = _project_columns(exp_cols, exp_rows, required)
+        gold_cols = required
+    elif (
+        gen_cols
+        and exp_cols
+        and gen_rows is not None
+        and exp_rows is not None
+    ):
+        aligned = _project_to_gold_columns(gen_cols, gen_rows, exp_cols)
+        if aligned is not None:
+            gen_rows = aligned
+        gold_cols = exp_cols
+    else:
+        gold_cols = exp_cols
 
-    if tolerance > 0 and gen_rows is not None and exp_rows is not None:
-        canon_gen = [_canonicalize_row(r) for r in gen_rows]
-        canon_exp = [_canonicalize_row(r) for r in exp_rows]
-        return _rows_equal_with_tolerance(
-            canon_gen, canon_exp, tolerance, ordered
-        )
+    if gen_rows is None or exp_rows is None:
+        norm_gen = normalize_result(generated_result, ordered=ordered)
+        norm_exp = normalize_result(expected_result, ordered=ordered)
+        return norm_gen == norm_exp
 
-    norm_gen = normalize_result(
-        gen_rows if gen_rows is not None else generated_result,
-        ordered=ordered,
+    return _results_match(
+        gen_rows, exp_rows, ordered, tolerance, gold_sql, gold_cols
     )
-    norm_exp = normalize_result(
-        exp_rows if exp_rows is not None else expected_result,
-        ordered=ordered,
-    )
-    return norm_gen == norm_exp
 
 
 def _coerce_rows(value):

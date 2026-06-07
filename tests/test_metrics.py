@@ -504,3 +504,90 @@ class TestParseFailureCounter:
         reset_parse_failure_stats()
         stats = get_parse_failure_stats()
         assert all(v == 0 for v in stats.values())
+
+
+class TestExecutionMatchProjection:
+    """EX should match the gold's output columns by name and ignore
+    any extra columns the generated query returns (e.g. SELECT *),
+    without per-case required_columns annotation."""
+
+    def test_extra_generated_column_ignored(self):
+        gold = (["municipio", "valor"], [("X", 100.0), ("Y", 200.0)])
+        gen = (
+            ["municipio", "valor", "funcao"],
+            [("X", 100.0, "saude"), ("Y", 200.0, "educacao")],
+        )
+        assert check_execution_match(gen, gold) is True
+
+    def test_select_star_extra_and_reordered_columns(self):
+        gold = (["municipio", "valor"], [("X", 100.0)])
+        gen = (["valor", "funcao", "municipio"], [(100.0, "saude", "X")])
+        assert check_execution_match(gen, gold) is True
+
+    def test_extra_column_with_wrong_gold_value_fails(self):
+        gold = (["municipio", "valor"], [("X", 100.0)])
+        gen = (["municipio", "valor", "f"], [("X", 999.0, "z")])
+        assert check_execution_match(gen, gold) is False
+
+    def test_missing_gold_column_fails(self):
+        gold = (["municipio", "valor"], [("X", 100.0)])
+        gen = (["municipio"], [("X",)])
+        assert check_execution_match(gen, gold) is False
+
+    def test_projection_preserves_row_correlation(self):
+        # Same columns, equal arity, values swapped across rows: the
+        # rows differ, so this must NOT match (no per-column matching).
+        gold = (["a", "b"], [(1, "x"), (2, "y")])
+        gen = (["a", "b"], [(1, "y"), (2, "x")])
+        assert check_execution_match(gen, gold) is False
+
+
+class TestExecutionMatchOrderingTies:
+    """EX should accept correct rankings whose only difference from the
+    gold is the order of rows tied on the gold's ORDER BY key (gold
+    often adds non-deterministic tie-breaker columns not in the output)."""
+
+    _SQL = "SELECT nome, valor FROM t ORDER BY valor DESC"
+
+    def test_tie_reorder_passes(self):
+        gold = (["nome", "valor"], [("a", 10.0), ("b", 10.0), ("c", 5.0)])
+        gen = (["nome", "valor"], [("b", 10.0), ("a", 10.0), ("c", 5.0)])
+        assert check_execution_match(gen, gold, gold_sql=self._SQL) is True
+
+    def test_exact_order_still_passes(self):
+        gold = (["nome", "valor"], [("a", 10.0), ("c", 5.0)])
+        gen = (["nome", "valor"], [("a", 10.0), ("c", 5.0)])
+        assert check_execution_match(gen, gold, gold_sql=self._SQL) is True
+
+    def test_wrong_primary_order_fails(self):
+        gold = (["nome", "valor"], [("a", 10.0), ("b", 5.0)])
+        gen = (["nome", "valor"], [("b", 5.0), ("a", 10.0)])
+        assert check_execution_match(gen, gold, gold_sql=self._SQL) is False
+
+    def test_missing_row_fails_even_with_tie_relaxation(self):
+        gold = (["nome", "valor"], [("a", 10.0), ("b", 10.0), ("c", 5.0)])
+        gen = (["nome", "valor"], [("b", 10.0), ("c", 5.0)])
+        assert check_execution_match(gen, gold, gold_sql=self._SQL) is False
+
+    def test_tie_reorder_with_extra_column(self):
+        gold = (["nome", "valor"], [("a", 10.0), ("b", 10.0)])
+        gen = (
+            ["nome", "valor", "x"],
+            [("b", 10.0, 1), ("a", 10.0, 2)],
+        )
+        assert check_execution_match(gen, gold, gold_sql=self._SQL) is True
+
+    def test_tie_reorder_with_numeric_tolerance(self):
+        # Real cases pair ORDER BY with numeric_tolerance; tie handling
+        # must survive the tolerance comparison path too.
+        gold = (["nome", "valor"], [("a", 10.0), ("b", 10.0), ("c", 5.0)])
+        gen = (["nome", "valor"], [("b", 10.001), ("a", 10.0), ("c", 5.0)])
+        assert (
+            check_execution_match(
+                gen,
+                gold,
+                gold_sql=self._SQL,
+                answer_spec={"numeric_tolerance": 0.01},
+            )
+            is True
+        )
