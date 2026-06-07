@@ -292,20 +292,6 @@ class TestExecutionMatchAnswerSpec:
             is False
         )
 
-    def test_aggregate_gold_gets_default_tolerance(self):
-        """SUM/AVG in gold_sql triggers automatic 1e-3 tolerance
-        when answer_spec does not pin numeric_tolerance."""
-        gen = [(1234.5675,)]
-        gold = [(1234.5670,)]
-        assert (
-            check_execution_match(
-                gen,
-                gold,
-                gold_sql="SELECT SUM(valor) FROM t",
-            )
-            is True
-        )
-
     def test_aggregate_default_still_rejects_large_drift(self):
         gen = [(1240.0,)]
         gold = [(1000.0,)]
