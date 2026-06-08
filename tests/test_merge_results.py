@@ -1,8 +1,9 @@
-"""Tests for merge_results.py.
+"""Tests for tools.merge.
 
-Uses the real benchmark result files in results/ to verify
-that merging never alters existing data and that all
-aggregate metrics are correctly recomputed.
+Uses small committed synthetic fixtures in tests/fixtures/ to verify
+that merging never alters existing data and that all aggregate
+metrics are correctly recomputed. See generate_merge_fixtures.py for
+how the fixtures are built and the invariants they satisfy.
 """
 
 import json
@@ -18,13 +19,13 @@ from text_to_sql_benchmark.tools.merge import (
 )
 
 # ---------------------------------------------------------------------------
-# Paths to the real result files
+# Paths to the synthetic fixtures (disjoint model/agent/params combos)
 # ---------------------------------------------------------------------------
-RESULTS_DIR = Path(__file__).parent.parent / "results"
-FILE_A = RESULTS_DIR / "benchmark_results_20260330_031012.json"
-FILE_B = RESULTS_DIR / "benchmark_results_20260405_230124.json"
-FILE_C = RESULTS_DIR / "benchmark_results_20260406_052638.json"
-REAL_FILES = [FILE_A, FILE_B, FILE_C]
+FIXTURES_DIR = Path(__file__).parent / "fixtures"
+FILE_A = FIXTURES_DIR / "merge_a.json"
+FILE_B = FIXTURES_DIR / "merge_b.json"
+FILE_C = FIXTURES_DIR / "merge_c.json"
+FIXTURE_FILES = [FILE_A, FILE_B, FILE_C]
 
 
 def _load(path: Path) -> dict:
@@ -73,7 +74,7 @@ def data_c():
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("filepath", REAL_FILES)
+@pytest.mark.parametrize("filepath", FIXTURE_FILES)
 class TestSingleFileRoundTrip:
     def test_detailed_results_unchanged(self, filepath):
         """Rows must be bit-for-bit identical to the source."""
@@ -417,15 +418,11 @@ class TestBuildReport:
         assert report["overall_metrics"] == {
             "exact_match_score": 1.0,
             "execution_accuracy_score": 1.0,
-            "component_f1_score": 0.0,
-            "row_f1_score": 0.0,
             "total_cases": 1,
             "metrics_by_level": {
                 "Easy": {
                     "exact_match_score": 1.0,
                     "execution_accuracy_score": 1.0,
-                    "component_f1_score": 0.0,
-                    "row_f1_score": 0.0,
                     "total_cases": 1,
                 }
             },

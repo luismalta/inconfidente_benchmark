@@ -1,0 +1,177 @@
+{
+  "overall_metrics": {
+    "exact_match_score": 0.4,
+    "execution_accuracy_score": 0.6,
+    "total_cases": 5,
+    "metrics_by_level": {
+      "Easy": {
+        "exact_match_score": 1.0,
+        "execution_accuracy_score": 1.0,
+        "total_cases": 2
+      },
+      "Medium": {
+        "exact_match_score": 0.0,
+        "execution_accuracy_score": 0.5,
+        "total_cases": 2
+      },
+      "Hard": {
+        "exact_match_score": 0.0,
+        "execution_accuracy_score": 0.0,
+        "total_cases": 1
+      }
+    }
+  },
+  "metrics_by_model": {
+    "model-a1": {
+      "exact_match_score": 0.3333333333333333,
+      "execution_accuracy_score": 0.6666666666666666,
+      "total_cases": 3,
+      "metrics_by_level": {
+        "Easy": {
+          "exact_match_score": 1.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 1
+        },
+        "Medium": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 1
+        },
+        "Hard": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 0.0,
+          "total_cases": 1
+        }
+      }
+    },
+    "model-a2": {
+      "exact_match_score": 0.5,
+      "execution_accuracy_score": 0.5,
+      "total_cases": 2,
+      "metrics_by_level": {
+        "Easy": {
+          "exact_match_score": 1.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 1
+        },
+        "Medium": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 0.0,
+          "total_cases": 1
+        }
+      }
+    }
+  },
+  "metrics_by_agent": {
+    "Din": {
+      "exact_match_score": 0.4,
+      "execution_accuracy_score": 0.6,
+      "total_cases": 5,
+      "metrics_by_level": {
+        "Easy": {
+          "exact_match_score": 1.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 2
+        },
+        "Medium": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 0.5,
+          "total_cases": 2
+        },
+        "Hard": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 0.0,
+          "total_cases": 1
+        }
+      }
+    }
+  },
+  "metrics_by_combination": {
+    "model-a1|Din|default": {
+      "exact_match_score": 0.3333333333333333,
+      "execution_accuracy_score": 0.6666666666666666,
+      "total_cases": 3,
+      "metrics_by_level": {
+        "Easy": {
+          "exact_match_score": 1.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 1
+        },
+        "Medium": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 1
+        },
+        "Hard": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 0.0,
+          "total_cases": 1
+        }
+      }
+    },
+    "model-a2|Din|default": {
+      "exact_match_score": 0.5,
+      "execution_accuracy_score": 0.5,
+      "total_cases": 2,
+      "metrics_by_level": {
+        "Easy": {
+          "exact_match_score": 1.0,
+          "execution_accuracy_score": 1.0,
+          "total_cases": 1
+        },
+        "Medium": {
+          "exact_match_score": 0.0,
+          "execution_accuracy_score": 0.0,
+          "total_cases": 1
+        }
+      }
+    }
+  },
+  "detailed_results": [
+    {
+      "test_id": "E1",
+      "model": "model-a1",
+      "agent": "Din",
+      "params_label": "default",
+      "level": "Easy",
+      "exact_match": true,
+      "execution_match": true
+    },
+    {
+      "test_id": "M1",
+      "model": "model-a1",
+      "agent": "Din",
+      "params_label": "default",
+      "level": "Medium",
+      "exact_match": false,
+      "execution_match": true
+    },
+    {
+      "test_id": "H1",
+      "model": "model-a1",
+      "agent": "Din",
+      "params_label": "default",
+      "level": "Hard",
+      "exact_match": false,
+      "execution_match": false
+    },
+    {
+      "test_id": "E2",
+      "model": "model-a2",
+      "agent": "Din",
+      "params_label": "default",
+      "level": "Easy",
+      "exact_match": true,
+      "execution_match": true
+    },
+    {
+      "test_id": "M2",
+      "model": "model-a2",
+      "agent": "Din",
+      "params_label": "default",
+      "level": "Medium",
+      "exact_match": false,
+      "execution_match": false
+    }
+  ]
+}
