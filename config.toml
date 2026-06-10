@@ -1,5 +1,5 @@
 [benchmark]
-dataset = "data/benchmark_transparencia_v1.json"
+dataset = "data/benchmark_transparencia_v2.json"
 results_dir = "results"
 max_cases = 0   # 0 means all
 
