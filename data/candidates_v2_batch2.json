@@ -1,0 +1,573 @@
+[
+  {
+    "id": "H-b2-01",
+    "difficulty": "hard",
+    "input": "Quais despesas de Carandaí em 2025 têm valor acima da média geral de despesas de 2025? (empenho, valor)",
+    "gold_sql": "SELECT empenho, valor FROM fato_despesa WHERE municipio = 'Carandaí' AND exercicio = 2025 AND valor > (SELECT AVG(valor) FROM fato_despesa WHERE exercicio = 2025) ORDER BY valor DESC, id ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-02",
+    "difficulty": "hard",
+    "input": "Para cada função, qual a maior despesa por valor em Tiradentes em 2025 (função, empenho, valor)?",
+    "gold_sql": "SELECT funcao, empenho, valor FROM (SELECT funcao, empenho, valor, ROW_NUMBER() OVER (PARTITION BY funcao ORDER BY valor DESC, id ASC) AS rn FROM fato_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025) t WHERE rn = 1 ORDER BY funcao ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-03",
+    "difficulty": "hard",
+    "input": "Liste as 3 maiores receitas por valor dentro de cada fonte de recursos em São João del Rei em 2025.",
+    "gold_sql": "SELECT fonte_de_recursos, nome, valor FROM (SELECT fonte_de_recursos, nome, valor, ROW_NUMBER() OVER (PARTITION BY fonte_de_recursos ORDER BY valor DESC, id ASC) AS rn FROM fato_receita WHERE municipio = 'São João del Rei' AND exercicio = 2025) t WHERE rn <= 3 ORDER BY fonte_de_recursos ASC, valor DESC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-04",
+    "difficulty": "hard",
+    "input": "Quais funções de despesa de Carandaí em 2025 têm total acima da média dos totais por função? (use CTE)",
+    "gold_sql": "WITH t AS (SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio = 'Carandaí' AND exercicio = 2025 GROUP BY funcao) SELECT funcao, total FROM t WHERE total > (SELECT AVG(total) FROM t) ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa",
+      "t"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "cte",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-05",
+    "difficulty": "hard",
+    "input": "Liste os contratos de São João del Rei em 2025 cujo termo aditivo (JSONB) trata de prazo (contratado e termo).",
+    "gold_sql": "SELECT c.contratado, c.itens_do_contrato->>'termoDoAditivo' AS termo FROM dim_contrato c JOIN fato_licitacao l ON c.fato_licitacao_id = l.id WHERE l.municipio = 'São João del Rei' AND l.exercicio = 2025 AND c.itens_do_contrato::text <> '[]' AND c.itens_do_contrato->>'termoDoAditivo' ILIKE '%prazo%' ORDER BY c.contratado ASC, c.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "join",
+      "jsonb",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "jsonb_operator",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-06",
+    "difficulty": "hard",
+    "input": "Extraia o CNPJ do credor (após 'CPF/CNPJ:') e liste os 10 que mais aparecem em despesas de Carandaí em 2025.",
+    "gold_sql": "SELECT TRIM(SPLIT_PART(credor, 'CPF/CNPJ:', 2)) AS cnpj, COUNT(*) AS qtd FROM fato_despesa WHERE municipio = 'Carandaí' AND exercicio = 2025 AND credor LIKE '%CPF/CNPJ:%' GROUP BY cnpj ORDER BY qtd DESC, cnpj ASC LIMIT 10",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "GROUP BY",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "ranking",
+      "parsing_texto",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "count",
+      "group_by",
+      "limit",
+      "order_by",
+      "split_part",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-07",
+    "difficulty": "hard",
+    "input": "Para cada município, qual a licitação de maior valor em 2025 (município, objeto, valor)?",
+    "gold_sql": "SELECT municipio, objeto, valor FROM fato_licitacao l WHERE exercicio = 2025 AND valor = (SELECT MAX(valor) FROM fato_licitacao l2 WHERE l2.municipio = l.municipio AND l2.exercicio = 2025) ORDER BY municipio ASC, valor DESC",
+    "sql_components": [
+      "FROM",
+      "MAX",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "max",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-08",
+    "difficulty": "hard",
+    "input": "Quais funções têm despesa executada mas não têm orçamento registrado em Tiradentes em 2025?",
+    "gold_sql": "SELECT DISTINCT funcao FROM fato_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025 EXCEPT SELECT DISTINCT funcao FROM fato_orcamento_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025 ORDER BY funcao ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa",
+      "fato_orcamento_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "subconsulta",
+      "set_op",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "set_op",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-09",
+    "difficulty": "hard",
+    "input": "Mostre a arrecadação mensal e o acumulado de receitas ao longo de 2025 em Tiradentes (use CTE e window).",
+    "gold_sql": "WITH m AS (SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio = 'Tiradentes' AND exercicio = 2025 GROUP BY mes) SELECT mes, total, SUM(total) OVER (ORDER BY mes ASC) AS acumulado FROM m ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita",
+      "m"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "cte",
+      "extract",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-10",
+    "difficulty": "hard",
+    "input": "Liste os itens (item e total) das 10 despesas de maior valor de Tiradentes em 2025.",
+    "gold_sql": "SELECT i.item, i.total FROM dim_item_despesa i WHERE i.fato_despesa_id IN (SELECT id FROM fato_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025 ORDER BY valor DESC, id ASC LIMIT 10) ORDER BY i.total DESC, i.fato_despesa_id ASC, i.seq ASC",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "gestor",
+    "tags": [
+      "ranking",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-11",
+    "difficulty": "hard",
+    "input": "Liste os contratos de Carandaí em 2025 que possuem itens registrados no JSONB (contratado e valor global).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM dim_contrato c JOIN fato_licitacao l ON c.fato_licitacao_id = l.id WHERE l.municipio = 'Carandaí' AND l.exercicio = 2025 AND c.itens_do_contrato::text <> '[]' ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-12",
+    "difficulty": "hard",
+    "input": "Quais municípios têm mais de 50 contratos cujo CPF/CNPJ contém '/0001-' em 2025?",
+    "gold_sql": "SELECT l.municipio, COUNT(*) AS qtd FROM dim_contrato c JOIN fato_licitacao l ON c.fato_licitacao_id = l.id WHERE c.cpf_ou_cnpj LIKE '%/0001-%' AND l.exercicio = 2025 GROUP BY l.municipio HAVING COUNT(*) > 50 ORDER BY qtd DESC, l.municipio ASC",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "GROUP BY",
+      "HAVING",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "group_by",
+      "having",
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-13",
+    "difficulty": "hard",
+    "input": "Mostre o ranking (RANK) das 10 maiores despesas por valor em Tiradentes em 2025.",
+    "gold_sql": "SELECT RANK() OVER (ORDER BY valor DESC) AS posicao, empenho, valor FROM fato_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025 ORDER BY valor DESC, id ASC LIMIT 10",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "window",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-14",
+    "difficulty": "hard",
+    "input": "Liste as despesas de Tiradentes em 2025 que possuem nota fiscal registrada (empenho e valor).",
+    "gold_sql": "SELECT d.empenho, d.valor FROM fato_despesa d WHERE d.municipio = 'Tiradentes' AND d.exercicio = 2025 AND EXISTS (SELECT 1 FROM dim_nota_fiscal nf WHERE nf.fato_despesa_id = d.id) ORDER BY d.valor DESC, d.id ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_nota_fiscal",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "exists",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-15",
+    "difficulty": "hard",
+    "input": "Liste os CNPJs distintos (extraídos do credor) das despesas de São João del Rei em 2025.",
+    "gold_sql": "SELECT DISTINCT TRIM(SPLIT_PART(credor, 'CPF/CNPJ:', 2)) AS cnpj FROM fato_despesa WHERE municipio = 'São João del Rei' AND exercicio = 2025 AND credor LIKE '%CPF/CNPJ:%' ORDER BY cnpj ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "parsing_texto",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "split_part",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b2-16",
+    "difficulty": "hard",
+    "input": "Qual a participação (%) de cada função no total de despesas de Tiradentes em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total, ROUND(100.0 * SUM(valor) / (SELECT SUM(valor) FROM fato_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025), 2) AS pct FROM fato_despesa WHERE municipio = 'Tiradentes' AND exercicio = 2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  }
+]

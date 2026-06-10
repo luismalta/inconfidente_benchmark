@@ -1,0 +1,3629 @@
+[
+  {
+    "id": "E-b3-01",
+    "difficulty": "easy",
+    "input": "Qual o valor total de despesas de todos os municípios em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-02",
+    "difficulty": "easy",
+    "input": "Quantas licitações houve no total em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_licitacao WHERE exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-03",
+    "difficulty": "easy",
+    "input": "Qual o valor total de receitas arrecadadas em São João del Rei em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_receita WHERE municipio='São João del Rei' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-04",
+    "difficulty": "easy",
+    "input": "Quantos empenhos de despesa houve em Carandaí em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_despesa WHERE municipio='Carandaí' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-05",
+    "difficulty": "easy",
+    "input": "Qual o valor total de despesas em Resende Costa em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE municipio='Resende Costa' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-06",
+    "difficulty": "easy",
+    "input": "Qual o valor total orçado para despesas em Nazareno em 2025?",
+    "gold_sql": "SELECT SUM(valor_orcado) AS total FROM fato_orcamento_despesa WHERE municipio='Nazareno' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-07",
+    "difficulty": "easy",
+    "input": "Qual a soma das retiradas lançadas em Tiradentes em 2025?",
+    "gold_sql": "SELECT SUM(retirada) AS total FROM fato_lancamento WHERE municipio='Tiradentes' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-08",
+    "difficulty": "easy",
+    "input": "Quantas licitações houve em São Tiago em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_licitacao WHERE municipio='São Tiago' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-09",
+    "difficulty": "easy",
+    "input": "Qual o valor médio das licitações de Prados em 2025?",
+    "gold_sql": "SELECT AVG(valor) AS media FROM fato_licitacao WHERE municipio='Prados' AND exercicio=2025",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-10",
+    "difficulty": "easy",
+    "input": "Liste as fontes de recurso distintas das despesas de Lagoa Dourada em 2025.",
+    "gold_sql": "SELECT DISTINCT fonte_de_recurso FROM fato_despesa WHERE municipio='Lagoa Dourada' AND exercicio=2025 ORDER BY fonte_de_recurso ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-11",
+    "difficulty": "easy",
+    "input": "Liste as modalidades de licitação distintas em Barroso em 2025.",
+    "gold_sql": "SELECT DISTINCT modalidade FROM fato_licitacao WHERE municipio='Barroso' AND exercicio=2025 ORDER BY modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-12",
+    "difficulty": "easy",
+    "input": "Qual o valor total previsto de receitas em Ijaci em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_orcamento_receita WHERE municipio='Ijaci' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-13",
+    "difficulty": "easy",
+    "input": "Quantos empenhos de despesa houve em Resende Costa em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_despesa WHERE municipio='Resende Costa' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-14",
+    "difficulty": "easy",
+    "input": "Qual o valor total de despesas em Nazareno em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE municipio='Nazareno' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-15",
+    "difficulty": "easy",
+    "input": "Qual o valor total orçado para despesas em Tiradentes em 2025?",
+    "gold_sql": "SELECT SUM(valor_orcado) AS total FROM fato_orcamento_despesa WHERE municipio='Tiradentes' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-16",
+    "difficulty": "easy",
+    "input": "Qual a soma das retiradas lançadas em São Tiago em 2025?",
+    "gold_sql": "SELECT SUM(retirada) AS total FROM fato_lancamento WHERE municipio='São Tiago' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-17",
+    "difficulty": "easy",
+    "input": "Quantas licitações houve em Prados em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_licitacao WHERE municipio='Prados' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-18",
+    "difficulty": "easy",
+    "input": "Qual o valor médio das licitações de Lagoa Dourada em 2025?",
+    "gold_sql": "SELECT AVG(valor) AS media FROM fato_licitacao WHERE municipio='Lagoa Dourada' AND exercicio=2025",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-20",
+    "difficulty": "easy",
+    "input": "Liste as modalidades de licitação distintas em Ijaci em 2025.",
+    "gold_sql": "SELECT DISTINCT modalidade FROM fato_licitacao WHERE municipio='Ijaci' AND exercicio=2025 ORDER BY modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-21",
+    "difficulty": "easy",
+    "input": "Qual o valor total previsto de receitas em Luminárias em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_orcamento_receita WHERE municipio='Luminárias' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-22",
+    "difficulty": "easy",
+    "input": "Qual o valor total de receitas arrecadadas em Resende Costa em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_receita WHERE municipio='Resende Costa' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-23",
+    "difficulty": "easy",
+    "input": "Quantos empenhos de despesa houve em Nazareno em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_despesa WHERE municipio='Nazareno' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-24",
+    "difficulty": "easy",
+    "input": "Qual o valor total de despesas em Tiradentes em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE municipio='Tiradentes' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-25",
+    "difficulty": "easy",
+    "input": "Qual o valor total orçado para despesas em São Tiago em 2025?",
+    "gold_sql": "SELECT SUM(valor_orcado) AS total FROM fato_orcamento_despesa WHERE municipio='São Tiago' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-26",
+    "difficulty": "easy",
+    "input": "Qual a soma das retiradas lançadas em Prados em 2025?",
+    "gold_sql": "SELECT SUM(retirada) AS total FROM fato_lancamento WHERE municipio='Prados' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-27",
+    "difficulty": "easy",
+    "input": "Quantas licitações houve em Lagoa Dourada em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_licitacao WHERE municipio='Lagoa Dourada' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-28",
+    "difficulty": "easy",
+    "input": "Qual o valor médio das licitações de Barroso em 2025?",
+    "gold_sql": "SELECT AVG(valor) AS media FROM fato_licitacao WHERE municipio='Barroso' AND exercicio=2025",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-29",
+    "difficulty": "easy",
+    "input": "Liste as fontes de recurso distintas das despesas de Ijaci em 2025.",
+    "gold_sql": "SELECT DISTINCT fonte_de_recurso FROM fato_despesa WHERE municipio='Ijaci' AND exercicio=2025 ORDER BY fonte_de_recurso ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-30",
+    "difficulty": "easy",
+    "input": "Liste as modalidades de licitação distintas em Luminárias em 2025.",
+    "gold_sql": "SELECT DISTINCT modalidade FROM fato_licitacao WHERE municipio='Luminárias' AND exercicio=2025 ORDER BY modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-31",
+    "difficulty": "easy",
+    "input": "Qual o valor total previsto de receitas em Itutinga em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_orcamento_receita WHERE municipio='Itutinga' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-32",
+    "difficulty": "easy",
+    "input": "Qual o valor total de receitas arrecadadas em Nazareno em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_receita WHERE municipio='Nazareno' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-33",
+    "difficulty": "easy",
+    "input": "Quantos empenhos de despesa houve em Tiradentes em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_despesa WHERE municipio='Tiradentes' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-34",
+    "difficulty": "easy",
+    "input": "Qual o valor total de despesas em São Tiago em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_despesa WHERE municipio='São Tiago' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-35",
+    "difficulty": "easy",
+    "input": "Qual a soma das retiradas lançadas em Lagoa Dourada em 2025?",
+    "gold_sql": "SELECT SUM(retirada) AS total FROM fato_lancamento WHERE municipio='Lagoa Dourada' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-36",
+    "difficulty": "easy",
+    "input": "Quantas licitações houve em Barroso em 2025?",
+    "gold_sql": "SELECT COUNT(*) AS qtd FROM fato_licitacao WHERE municipio='Barroso' AND exercicio=2025",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "count",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-37",
+    "difficulty": "easy",
+    "input": "Qual o valor médio das licitações de Ijaci em 2025?",
+    "gold_sql": "SELECT AVG(valor) AS media FROM fato_licitacao WHERE municipio='Ijaci' AND exercicio=2025",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-38",
+    "difficulty": "easy",
+    "input": "Liste as fontes de recurso distintas das despesas de Luminárias em 2025.",
+    "gold_sql": "SELECT DISTINCT fonte_de_recurso FROM fato_despesa WHERE municipio='Luminárias' AND exercicio=2025 ORDER BY fonte_de_recurso ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-39",
+    "difficulty": "easy",
+    "input": "Liste as modalidades de licitação distintas em Itutinga em 2025.",
+    "gold_sql": "SELECT DISTINCT modalidade FROM fato_licitacao WHERE municipio='Itutinga' AND exercicio=2025 ORDER BY modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "distinct",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "E-b3-40",
+    "difficulty": "easy",
+    "input": "Qual o valor total previsto de receitas em Coronel Xavier Chaves em 2025?",
+    "gold_sql": "SELECT SUM(valor) AS total FROM fato_orcamento_receita WHERE municipio='Coronel Xavier Chaves' AND exercicio=2025",
+    "sql_components": [
+      "FROM",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_orcamento_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-01",
+    "difficulty": "medium",
+    "input": "Liste as 5 maiores receitas por valor em São João del Rei em 2025 (nome e valor).",
+    "gold_sql": "SELECT nome, valor FROM fato_receita WHERE municipio='São João del Rei' AND exercicio=2025 ORDER BY valor DESC, id ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-02",
+    "difficulty": "medium",
+    "input": "Qual o total de despesas por função em Carandaí em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Carandaí' AND exercicio=2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-03",
+    "difficulty": "medium",
+    "input": "Qual o total pago por credor em Resende Costa em 2025?",
+    "gold_sql": "SELECT e.credor, SUM(e.valor_pago) AS total FROM fato_despesa d JOIN dim_empenho_subempenho e ON e.fato_despesa_id=d.id WHERE d.municipio='Resende Costa' AND d.exercicio=2025 GROUP BY e.credor ORDER BY total DESC, e.credor ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_empenho_subempenho",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-04",
+    "difficulty": "medium",
+    "input": "Para cada unidade gestora de Nazareno em 2025, qual o total dos itens de despesa?",
+    "gold_sql": "SELECT u.nome, SUM(i.total) AS total FROM fato_despesa d JOIN dim_unidade_gestora u ON u.municipio=d.municipio AND u.exercicio=d.exercicio AND u.id=d.unidade_gestora_id JOIN dim_item_despesa i ON i.fato_despesa_id=d.id WHERE d.municipio='Nazareno' AND d.exercicio=2025 GROUP BY u.nome ORDER BY total DESC, u.nome ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "dim_unidade_gestora",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-05",
+    "difficulty": "medium",
+    "input": "Liste os 5 contratos de maior valor global em Tiradentes em 2025 (contratado e valor).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM fato_licitacao l JOIN dim_contrato c ON c.fato_licitacao_id=l.id WHERE l.municipio='Tiradentes' AND l.exercicio=2025 ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-06",
+    "difficulty": "medium",
+    "input": "Qual o valor total de licitações por modalidade em São Tiago em 2025?",
+    "gold_sql": "SELECT modalidade, SUM(valor) AS total FROM fato_licitacao WHERE municipio='São Tiago' AND exercicio=2025 GROUP BY modalidade ORDER BY total DESC, modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-07",
+    "difficulty": "medium",
+    "input": "Liste os produtos e valores totais dos itens de licitação de Prados em 2025.",
+    "gold_sql": "SELECT il.produto, il.valor_total FROM fato_licitacao l JOIN dim_item_licitacao il ON il.fato_licitacao_id=l.id WHERE l.municipio='Prados' AND l.exercicio=2025 ORDER BY il.valor_total DESC NULLS LAST, l.id ASC, il.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_licitacao",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-08",
+    "difficulty": "medium",
+    "input": "Qual a arrecadação mensal de receitas em Lagoa Dourada em 2025?",
+    "gold_sql": "SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio='Lagoa Dourada' AND exercicio=2025 GROUP BY mes ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "extract",
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-10",
+    "difficulty": "medium",
+    "input": "Liste as notas fiscais (nota fiscal e emissão) das despesas de Ijaci em 2025.",
+    "gold_sql": "SELECT nf.nota_fiscal, nf.emissao FROM fato_despesa d JOIN dim_nota_fiscal nf ON nf.fato_despesa_id=d.id WHERE d.municipio='Ijaci' AND d.exercicio=2025 ORDER BY nf.emissao DESC NULLS LAST, d.id ASC, nf.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_nota_fiscal",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-11",
+    "difficulty": "medium",
+    "input": "Liste os 10 maiores lançamentos por retirada em Luminárias (todos os exercícios).",
+    "gold_sql": "SELECT descricao, retirada FROM fato_lancamento WHERE municipio='Luminárias' AND retirada IS NOT NULL ORDER BY retirada DESC, id ASC LIMIT 10",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-12",
+    "difficulty": "medium",
+    "input": "Liste as 5 maiores receitas por valor em Carandaí em 2025 (nome e valor).",
+    "gold_sql": "SELECT nome, valor FROM fato_receita WHERE municipio='Carandaí' AND exercicio=2025 ORDER BY valor DESC, id ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-13",
+    "difficulty": "medium",
+    "input": "Qual o total de despesas por função em Resende Costa em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Resende Costa' AND exercicio=2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-14",
+    "difficulty": "medium",
+    "input": "Qual o total pago por credor em Nazareno em 2025?",
+    "gold_sql": "SELECT e.credor, SUM(e.valor_pago) AS total FROM fato_despesa d JOIN dim_empenho_subempenho e ON e.fato_despesa_id=d.id WHERE d.municipio='Nazareno' AND d.exercicio=2025 GROUP BY e.credor ORDER BY total DESC, e.credor ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_empenho_subempenho",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-15",
+    "difficulty": "medium",
+    "input": "Para cada unidade gestora de Tiradentes em 2025, qual o total dos itens de despesa?",
+    "gold_sql": "SELECT u.nome, SUM(i.total) AS total FROM fato_despesa d JOIN dim_unidade_gestora u ON u.municipio=d.municipio AND u.exercicio=d.exercicio AND u.id=d.unidade_gestora_id JOIN dim_item_despesa i ON i.fato_despesa_id=d.id WHERE d.municipio='Tiradentes' AND d.exercicio=2025 GROUP BY u.nome ORDER BY total DESC, u.nome ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "dim_unidade_gestora",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-16",
+    "difficulty": "medium",
+    "input": "Liste os 5 contratos de maior valor global em São Tiago em 2025 (contratado e valor).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM fato_licitacao l JOIN dim_contrato c ON c.fato_licitacao_id=l.id WHERE l.municipio='São Tiago' AND l.exercicio=2025 ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "ranking",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-17",
+    "difficulty": "medium",
+    "input": "Qual o valor total de licitações por modalidade em Prados em 2025?",
+    "gold_sql": "SELECT modalidade, SUM(valor) AS total FROM fato_licitacao WHERE municipio='Prados' AND exercicio=2025 GROUP BY modalidade ORDER BY total DESC, modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-18",
+    "difficulty": "medium",
+    "input": "Liste os produtos e valores totais dos itens de licitação de Lagoa Dourada em 2025.",
+    "gold_sql": "SELECT il.produto, il.valor_total FROM fato_licitacao l JOIN dim_item_licitacao il ON il.fato_licitacao_id=l.id WHERE l.municipio='Lagoa Dourada' AND l.exercicio=2025 ORDER BY il.valor_total DESC NULLS LAST, l.id ASC, il.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_licitacao",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-19",
+    "difficulty": "medium",
+    "input": "Qual a arrecadação mensal de receitas em Barroso em 2025?",
+    "gold_sql": "SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio='Barroso' AND exercicio=2025 GROUP BY mes ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "extract",
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-20",
+    "difficulty": "medium",
+    "input": "Qual o total de despesas por categoria econômica em Ijaci em 2025?",
+    "gold_sql": "SELECT categoria_economica, SUM(valor) AS total FROM fato_despesa WHERE municipio='Ijaci' AND exercicio=2025 GROUP BY categoria_economica ORDER BY total DESC, categoria_economica ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-21",
+    "difficulty": "medium",
+    "input": "Liste as notas fiscais (nota fiscal e emissão) das despesas de Luminárias em 2025.",
+    "gold_sql": "SELECT nf.nota_fiscal, nf.emissao FROM fato_despesa d JOIN dim_nota_fiscal nf ON nf.fato_despesa_id=d.id WHERE d.municipio='Luminárias' AND d.exercicio=2025 ORDER BY nf.emissao DESC NULLS LAST, d.id ASC, nf.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_nota_fiscal",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-22",
+    "difficulty": "medium",
+    "input": "Liste os 10 maiores lançamentos por retirada em Itutinga (todos os exercícios).",
+    "gold_sql": "SELECT descricao, retirada FROM fato_lancamento WHERE municipio='Itutinga' AND retirada IS NOT NULL ORDER BY retirada DESC, id ASC LIMIT 10",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-23",
+    "difficulty": "medium",
+    "input": "Liste as 5 maiores receitas por valor em Resende Costa em 2025 (nome e valor).",
+    "gold_sql": "SELECT nome, valor FROM fato_receita WHERE municipio='Resende Costa' AND exercicio=2025 ORDER BY valor DESC, id ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-24",
+    "difficulty": "medium",
+    "input": "Qual o total de despesas por função em Nazareno em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Nazareno' AND exercicio=2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-25",
+    "difficulty": "medium",
+    "input": "Qual o total pago por credor em Tiradentes em 2025?",
+    "gold_sql": "SELECT e.credor, SUM(e.valor_pago) AS total FROM fato_despesa d JOIN dim_empenho_subempenho e ON e.fato_despesa_id=d.id WHERE d.municipio='Tiradentes' AND d.exercicio=2025 GROUP BY e.credor ORDER BY total DESC, e.credor ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_empenho_subempenho",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-26",
+    "difficulty": "medium",
+    "input": "Para cada unidade gestora de São Tiago em 2025, qual o total dos itens de despesa?",
+    "gold_sql": "SELECT u.nome, SUM(i.total) AS total FROM fato_despesa d JOIN dim_unidade_gestora u ON u.municipio=d.municipio AND u.exercicio=d.exercicio AND u.id=d.unidade_gestora_id JOIN dim_item_despesa i ON i.fato_despesa_id=d.id WHERE d.municipio='São Tiago' AND d.exercicio=2025 GROUP BY u.nome ORDER BY total DESC, u.nome ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "dim_unidade_gestora",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-27",
+    "difficulty": "medium",
+    "input": "Liste os 5 contratos de maior valor global em Prados em 2025 (contratado e valor).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM fato_licitacao l JOIN dim_contrato c ON c.fato_licitacao_id=l.id WHERE l.municipio='Prados' AND l.exercicio=2025 ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "ranking",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-28",
+    "difficulty": "medium",
+    "input": "Qual o valor total de licitações por modalidade em Lagoa Dourada em 2025?",
+    "gold_sql": "SELECT modalidade, SUM(valor) AS total FROM fato_licitacao WHERE municipio='Lagoa Dourada' AND exercicio=2025 GROUP BY modalidade ORDER BY total DESC, modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-29",
+    "difficulty": "medium",
+    "input": "Liste os produtos e valores totais dos itens de licitação de Barroso em 2025.",
+    "gold_sql": "SELECT il.produto, il.valor_total FROM fato_licitacao l JOIN dim_item_licitacao il ON il.fato_licitacao_id=l.id WHERE l.municipio='Barroso' AND l.exercicio=2025 ORDER BY il.valor_total DESC NULLS LAST, l.id ASC, il.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_licitacao",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-30",
+    "difficulty": "medium",
+    "input": "Qual a arrecadação mensal de receitas em Ijaci em 2025?",
+    "gold_sql": "SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio='Ijaci' AND exercicio=2025 GROUP BY mes ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "extract",
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-31",
+    "difficulty": "medium",
+    "input": "Qual o total de despesas por categoria econômica em Luminárias em 2025?",
+    "gold_sql": "SELECT categoria_economica, SUM(valor) AS total FROM fato_despesa WHERE municipio='Luminárias' AND exercicio=2025 GROUP BY categoria_economica ORDER BY total DESC, categoria_economica ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-32",
+    "difficulty": "medium",
+    "input": "Liste as notas fiscais (nota fiscal e emissão) das despesas de Itutinga em 2025.",
+    "gold_sql": "SELECT nf.nota_fiscal, nf.emissao FROM fato_despesa d JOIN dim_nota_fiscal nf ON nf.fato_despesa_id=d.id WHERE d.municipio='Itutinga' AND d.exercicio=2025 ORDER BY nf.emissao DESC NULLS LAST, d.id ASC, nf.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_nota_fiscal",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-33",
+    "difficulty": "medium",
+    "input": "Liste os 10 maiores lançamentos por retirada em Coronel Xavier Chaves (todos os exercícios).",
+    "gold_sql": "SELECT descricao, retirada FROM fato_lancamento WHERE municipio='Coronel Xavier Chaves' AND retirada IS NOT NULL ORDER BY retirada DESC, id ASC LIMIT 10",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_lancamento"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "gestor",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-34",
+    "difficulty": "medium",
+    "input": "Liste as 5 maiores receitas por valor em Nazareno em 2025 (nome e valor).",
+    "gold_sql": "SELECT nome, valor FROM fato_receita WHERE municipio='Nazareno' AND exercicio=2025 ORDER BY valor DESC, id ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-35",
+    "difficulty": "medium",
+    "input": "Qual o total de despesas por função em Tiradentes em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Tiradentes' AND exercicio=2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-36",
+    "difficulty": "medium",
+    "input": "Qual o total pago por credor em São Tiago em 2025?",
+    "gold_sql": "SELECT e.credor, SUM(e.valor_pago) AS total FROM fato_despesa d JOIN dim_empenho_subempenho e ON e.fato_despesa_id=d.id WHERE d.municipio='São Tiago' AND d.exercicio=2025 GROUP BY e.credor ORDER BY total DESC, e.credor ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_empenho_subempenho",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-37",
+    "difficulty": "medium",
+    "input": "Para cada unidade gestora de Prados em 2025, qual o total dos itens de despesa?",
+    "gold_sql": "SELECT u.nome, SUM(i.total) AS total FROM fato_despesa d JOIN dim_unidade_gestora u ON u.municipio=d.municipio AND u.exercicio=d.exercicio AND u.id=d.unidade_gestora_id JOIN dim_item_despesa i ON i.fato_despesa_id=d.id WHERE d.municipio='Prados' AND d.exercicio=2025 GROUP BY u.nome ORDER BY total DESC, u.nome ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "dim_unidade_gestora",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "group_by",
+      "inner_join",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-38",
+    "difficulty": "medium",
+    "input": "Liste os 5 contratos de maior valor global em Lagoa Dourada em 2025 (contratado e valor).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM fato_licitacao l JOIN dim_contrato c ON c.fato_licitacao_id=l.id WHERE l.municipio='Lagoa Dourada' AND l.exercicio=2025 ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC LIMIT 5",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "limit",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "M-b3-39",
+    "difficulty": "medium",
+    "input": "Qual o valor total de licitações por modalidade em Barroso em 2025?",
+    "gold_sql": "SELECT modalidade, SUM(valor) AS total FROM fato_licitacao WHERE municipio='Barroso' AND exercicio=2025 GROUP BY modalidade ORDER BY total DESC, modalidade ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-01",
+    "difficulty": "hard",
+    "input": "Quais despesas de São João del Rei em 2025 têm valor acima da média geral de 2025? (empenho, valor)",
+    "gold_sql": "SELECT empenho, valor FROM fato_despesa WHERE municipio='São João del Rei' AND exercicio=2025 AND valor > (SELECT AVG(valor) FROM fato_despesa WHERE exercicio=2025) ORDER BY valor DESC, id ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-02",
+    "difficulty": "hard",
+    "input": "Para cada função, qual a maior despesa por valor em Carandaí em 2025?",
+    "gold_sql": "SELECT funcao, empenho, valor FROM (SELECT funcao, empenho, valor, ROW_NUMBER() OVER (PARTITION BY funcao ORDER BY valor DESC, id ASC) AS rn FROM fato_despesa WHERE municipio='Carandaí' AND exercicio=2025) t WHERE rn=1 ORDER BY funcao ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-03",
+    "difficulty": "hard",
+    "input": "Liste as 3 maiores receitas por valor dentro de cada fonte de recursos em Resende Costa em 2025.",
+    "gold_sql": "SELECT fonte_de_recursos, nome, valor FROM (SELECT fonte_de_recursos, nome, valor, ROW_NUMBER() OVER (PARTITION BY fonte_de_recursos ORDER BY valor DESC, id ASC) AS rn FROM fato_receita WHERE municipio='Resende Costa' AND exercicio=2025) t WHERE rn<=3 ORDER BY fonte_de_recursos ASC, valor DESC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-04",
+    "difficulty": "hard",
+    "input": "Quais funções de despesa de Nazareno em 2025 têm total acima da média dos totais por função? (use CTE)",
+    "gold_sql": "WITH t AS (SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Nazareno' AND exercicio=2025 GROUP BY funcao) SELECT funcao, total FROM t WHERE total > (SELECT AVG(total) FROM t) ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa",
+      "t"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "cte",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-05",
+    "difficulty": "hard",
+    "input": "Extraia o CNPJ do credor (após 'CPF/CNPJ:') e liste os 10 que mais aparecem em despesas de São Tiago em 2025.",
+    "gold_sql": "SELECT TRIM(SPLIT_PART(credor,'CPF/CNPJ:',2)) AS cnpj, COUNT(*) AS qtd FROM fato_despesa WHERE municipio='São Tiago' AND exercicio=2025 AND credor LIKE '%CPF/CNPJ:%' GROUP BY cnpj ORDER BY qtd DESC, cnpj ASC LIMIT 10",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "GROUP BY",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "ranking",
+      "parsing_texto",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "count",
+      "group_by",
+      "limit",
+      "order_by",
+      "split_part",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-06",
+    "difficulty": "hard",
+    "input": "Liste as despesas de Prados em 2025 que possuem nota fiscal registrada (empenho e valor).",
+    "gold_sql": "SELECT d.empenho, d.valor FROM fato_despesa d WHERE d.municipio='Prados' AND d.exercicio=2025 AND EXISTS (SELECT 1 FROM dim_nota_fiscal nf WHERE nf.fato_despesa_id=d.id) ORDER BY d.valor DESC, d.id ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_nota_fiscal",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "exists",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-07",
+    "difficulty": "hard",
+    "input": "Liste os itens (item e total) das 10 despesas de maior valor de Lagoa Dourada em 2025.",
+    "gold_sql": "SELECT i.item, i.total FROM dim_item_despesa i WHERE i.fato_despesa_id IN (SELECT id FROM fato_despesa WHERE municipio='Lagoa Dourada' AND exercicio=2025 ORDER BY valor DESC, id ASC LIMIT 10) ORDER BY i.total DESC NULLS LAST, i.fato_despesa_id ASC, i.seq ASC",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "ranking",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-08",
+    "difficulty": "hard",
+    "input": "Mostre a arrecadação mensal e o acumulado de receitas ao longo de 2025 em Barroso (use CTE e window).",
+    "gold_sql": "WITH m AS (SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio='Barroso' AND exercicio=2025 GROUP BY mes) SELECT mes, total, SUM(total) OVER (ORDER BY mes ASC) AS acumulado FROM m ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita",
+      "m"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "cte",
+      "extract",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-09",
+    "difficulty": "hard",
+    "input": "Liste os contratos de Ijaci em 2025 que possuem itens registrados no JSONB (contratado e valor global).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM dim_contrato c JOIN fato_licitacao l ON c.fato_licitacao_id=l.id WHERE l.municipio='Ijaci' AND l.exercicio=2025 AND c.itens_do_contrato::text <> '[]' ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-10",
+    "difficulty": "hard",
+    "input": "Quais despesas de Carandaí em 2025 têm valor acima da média geral de 2025? (empenho, valor)",
+    "gold_sql": "SELECT empenho, valor FROM fato_despesa WHERE municipio='Carandaí' AND exercicio=2025 AND valor > (SELECT AVG(valor) FROM fato_despesa WHERE exercicio=2025) ORDER BY valor DESC, id ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-11",
+    "difficulty": "hard",
+    "input": "Para cada função, qual a maior despesa por valor em Resende Costa em 2025?",
+    "gold_sql": "SELECT funcao, empenho, valor FROM (SELECT funcao, empenho, valor, ROW_NUMBER() OVER (PARTITION BY funcao ORDER BY valor DESC, id ASC) AS rn FROM fato_despesa WHERE municipio='Resende Costa' AND exercicio=2025) t WHERE rn=1 ORDER BY funcao ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-12",
+    "difficulty": "hard",
+    "input": "Liste as 3 maiores receitas por valor dentro de cada fonte de recursos em Nazareno em 2025.",
+    "gold_sql": "SELECT fonte_de_recursos, nome, valor FROM (SELECT fonte_de_recursos, nome, valor, ROW_NUMBER() OVER (PARTITION BY fonte_de_recursos ORDER BY valor DESC, id ASC) AS rn FROM fato_receita WHERE municipio='Nazareno' AND exercicio=2025) t WHERE rn<=3 ORDER BY fonte_de_recursos ASC, valor DESC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-13",
+    "difficulty": "hard",
+    "input": "Quais funções de despesa de Tiradentes em 2025 têm total acima da média dos totais por função? (use CTE)",
+    "gold_sql": "WITH t AS (SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Tiradentes' AND exercicio=2025 GROUP BY funcao) SELECT funcao, total FROM t WHERE total > (SELECT AVG(total) FROM t) ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa",
+      "t"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "cte",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-14",
+    "difficulty": "hard",
+    "input": "Qual a participação (%) de cada função no total de despesas de São Tiago em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total, ROUND(100.0*SUM(valor)/(SELECT SUM(valor) FROM fato_despesa WHERE municipio='São Tiago' AND exercicio=2025),2) AS pct FROM fato_despesa WHERE municipio='São Tiago' AND exercicio=2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-15",
+    "difficulty": "hard",
+    "input": "Extraia o CNPJ do credor (após 'CPF/CNPJ:') e liste os 10 que mais aparecem em despesas de Prados em 2025.",
+    "gold_sql": "SELECT TRIM(SPLIT_PART(credor,'CPF/CNPJ:',2)) AS cnpj, COUNT(*) AS qtd FROM fato_despesa WHERE municipio='Prados' AND exercicio=2025 AND credor LIKE '%CPF/CNPJ:%' GROUP BY cnpj ORDER BY qtd DESC, cnpj ASC LIMIT 10",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "GROUP BY",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "ranking",
+      "parsing_texto",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "count",
+      "group_by",
+      "limit",
+      "order_by",
+      "split_part",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-16",
+    "difficulty": "hard",
+    "input": "Liste as despesas de Lagoa Dourada em 2025 que possuem nota fiscal registrada (empenho e valor).",
+    "gold_sql": "SELECT d.empenho, d.valor FROM fato_despesa d WHERE d.municipio='Lagoa Dourada' AND d.exercicio=2025 AND EXISTS (SELECT 1 FROM dim_nota_fiscal nf WHERE nf.fato_despesa_id=d.id) ORDER BY d.valor DESC, d.id ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_nota_fiscal",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "exists",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-18",
+    "difficulty": "hard",
+    "input": "Mostre a arrecadação mensal e o acumulado de receitas ao longo de 2025 em Ijaci (use CTE e window).",
+    "gold_sql": "WITH m AS (SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio='Ijaci' AND exercicio=2025 GROUP BY mes) SELECT mes, total, SUM(total) OVER (ORDER BY mes ASC) AS acumulado FROM m ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita",
+      "m"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "cte",
+      "extract",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-19",
+    "difficulty": "hard",
+    "input": "Liste os contratos de Luminárias em 2025 que possuem itens registrados no JSONB (contratado e valor global).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM dim_contrato c JOIN fato_licitacao l ON c.fato_licitacao_id=l.id WHERE l.municipio='Luminárias' AND l.exercicio=2025 AND c.itens_do_contrato::text <> '[]' ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-20",
+    "difficulty": "hard",
+    "input": "Quais despesas de Resende Costa em 2025 têm valor acima da média geral de 2025? (empenho, valor)",
+    "gold_sql": "SELECT empenho, valor FROM fato_despesa WHERE municipio='Resende Costa' AND exercicio=2025 AND valor > (SELECT AVG(valor) FROM fato_despesa WHERE exercicio=2025) ORDER BY valor DESC, id ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-21",
+    "difficulty": "hard",
+    "input": "Para cada função, qual a maior despesa por valor em Nazareno em 2025?",
+    "gold_sql": "SELECT funcao, empenho, valor FROM (SELECT funcao, empenho, valor, ROW_NUMBER() OVER (PARTITION BY funcao ORDER BY valor DESC, id ASC) AS rn FROM fato_despesa WHERE municipio='Nazareno' AND exercicio=2025) t WHERE rn=1 ORDER BY funcao ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-22",
+    "difficulty": "hard",
+    "input": "Liste as 3 maiores receitas por valor dentro de cada fonte de recursos em Tiradentes em 2025.",
+    "gold_sql": "SELECT fonte_de_recursos, nome, valor FROM (SELECT fonte_de_recursos, nome, valor, ROW_NUMBER() OVER (PARTITION BY fonte_de_recursos ORDER BY valor DESC, id ASC) AS rn FROM fato_receita WHERE municipio='Tiradentes' AND exercicio=2025) t WHERE rn<=3 ORDER BY fonte_de_recursos ASC, valor DESC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-23",
+    "difficulty": "hard",
+    "input": "Quais funções de despesa de São Tiago em 2025 têm total acima da média dos totais por função? (use CTE)",
+    "gold_sql": "WITH t AS (SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='São Tiago' AND exercicio=2025 GROUP BY funcao) SELECT funcao, total FROM t WHERE total > (SELECT AVG(total) FROM t) ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa",
+      "t"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "cte",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-24",
+    "difficulty": "hard",
+    "input": "Qual a participação (%) de cada função no total de despesas de Prados em 2025?",
+    "gold_sql": "SELECT funcao, SUM(valor) AS total, ROUND(100.0*SUM(valor)/(SELECT SUM(valor) FROM fato_despesa WHERE municipio='Prados' AND exercicio=2025),2) AS pct FROM fato_despesa WHERE municipio='Prados' AND exercicio=2025 GROUP BY funcao ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-25",
+    "difficulty": "hard",
+    "input": "Extraia o CNPJ do credor (após 'CPF/CNPJ:') e liste os 10 que mais aparecem em despesas de Lagoa Dourada em 2025.",
+    "gold_sql": "SELECT TRIM(SPLIT_PART(credor,'CPF/CNPJ:',2)) AS cnpj, COUNT(*) AS qtd FROM fato_despesa WHERE municipio='Lagoa Dourada' AND exercicio=2025 AND credor LIKE '%CPF/CNPJ:%' GROUP BY cnpj ORDER BY qtd DESC, cnpj ASC LIMIT 10",
+    "sql_components": [
+      "COUNT",
+      "FROM",
+      "GROUP BY",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "ranking",
+      "parsing_texto",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "count",
+      "group_by",
+      "limit",
+      "order_by",
+      "split_part",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-27",
+    "difficulty": "hard",
+    "input": "Liste os itens (item e total) das 10 despesas de maior valor de Ijaci em 2025.",
+    "gold_sql": "SELECT i.item, i.total FROM dim_item_despesa i WHERE i.fato_despesa_id IN (SELECT id FROM fato_despesa WHERE municipio='Ijaci' AND exercicio=2025 ORDER BY valor DESC, id ASC LIMIT 10) ORDER BY i.total DESC NULLS LAST, i.fato_despesa_id ASC, i.seq ASC",
+    "sql_components": [
+      "FROM",
+      "LIMIT",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_item_despesa",
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "ordered"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "ranking",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "limit",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-28",
+    "difficulty": "hard",
+    "input": "Mostre a arrecadação mensal e o acumulado de receitas ao longo de 2025 em Luminárias (use CTE e window).",
+    "gold_sql": "WITH m AS (SELECT EXTRACT(MONTH FROM data) AS mes, SUM(valor) AS total FROM fato_receita WHERE municipio='Luminárias' AND exercicio=2025 GROUP BY mes) SELECT mes, total, SUM(total) OVER (ORDER BY mes ASC) AS acumulado FROM m ORDER BY mes ASC",
+    "sql_components": [
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita",
+      "m"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "cte",
+      "extract",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-29",
+    "difficulty": "hard",
+    "input": "Liste os contratos de Itutinga em 2025 que possuem itens registrados no JSONB (contratado e valor global).",
+    "gold_sql": "SELECT c.contratado, c.valor_global FROM dim_contrato c JOIN fato_licitacao l ON c.fato_licitacao_id=l.id WHERE l.municipio='Itutinga' AND l.exercicio=2025 AND c.itens_do_contrato::text <> '[]' ORDER BY c.valor_global DESC NULLS LAST, c.fato_licitacao_id ASC, c.seq ASC",
+    "sql_components": [
+      "FROM",
+      "JOIN",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "dim_contrato",
+      "fato_licitacao"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "join",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "inner_join",
+      "order_by",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-30",
+    "difficulty": "hard",
+    "input": "Quais despesas de Nazareno em 2025 têm valor acima da média geral de 2025? (empenho, valor)",
+    "gold_sql": "SELECT empenho, valor FROM fato_despesa WHERE municipio='Nazareno' AND exercicio=2025 AND valor > (SELECT AVG(valor) FROM fato_despesa WHERE exercicio=2025) ORDER BY valor DESC, id ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "cidadao",
+    "tags": [
+      "agregacao",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "order_by",
+      "subquery",
+      "where"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-31",
+    "difficulty": "hard",
+    "input": "Para cada função, qual a maior despesa por valor em Tiradentes em 2025?",
+    "gold_sql": "SELECT funcao, empenho, valor FROM (SELECT funcao, empenho, valor, ROW_NUMBER() OVER (PARTITION BY funcao ORDER BY valor DESC, id ASC) AS rn FROM fato_despesa WHERE municipio='Tiradentes' AND exercicio=2025) t WHERE rn=1 ORDER BY funcao ASC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "jornalista",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "indireto",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-32",
+    "difficulty": "hard",
+    "input": "Liste as 3 maiores receitas por valor dentro de cada fonte de recursos em São Tiago em 2025.",
+    "gold_sql": "SELECT fonte_de_recursos, nome, valor FROM (SELECT fonte_de_recursos, nome, valor, ROW_NUMBER() OVER (PARTITION BY fonte_de_recursos ORDER BY valor DESC, id ASC) AS rn FROM fato_receita WHERE municipio='São Tiago' AND exercicio=2025) t WHERE rn<=3 ORDER BY fonte_de_recursos ASC, valor DESC",
+    "sql_components": [
+      "FROM",
+      "ORDER BY",
+      "SELECT",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_receita"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.0,
+      "row_order": "irrelevant"
+    },
+    "persona": "gestor",
+    "tags": [
+      "window",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "imperativo",
+    "sql_features": [
+      "order_by",
+      "subquery",
+      "where",
+      "window"
+    ],
+    "notes": null
+  },
+  {
+    "id": "H-b3-33",
+    "difficulty": "hard",
+    "input": "Quais funções de despesa de Prados em 2025 têm total acima da média dos totais por função? (use CTE)",
+    "gold_sql": "WITH t AS (SELECT funcao, SUM(valor) AS total FROM fato_despesa WHERE municipio='Prados' AND exercicio=2025 GROUP BY funcao) SELECT funcao, total FROM t WHERE total > (SELECT AVG(total) FROM t) ORDER BY total DESC, funcao ASC",
+    "sql_components": [
+      "AVG",
+      "FROM",
+      "GROUP BY",
+      "ORDER BY",
+      "SELECT",
+      "SUM",
+      "WHERE"
+    ],
+    "tables": [
+      "fato_despesa",
+      "t"
+    ],
+    "answer_spec": {
+      "numeric_tolerance": 0.01,
+      "row_order": "irrelevant"
+    },
+    "persona": "auditor",
+    "tags": [
+      "agregacao",
+      "agrupamento",
+      "subconsulta",
+      "filtro_municipio"
+    ],
+    "phrasing_style": "interrogativo",
+    "sql_features": [
+      "avg",
+      "cte",
+      "group_by",
+      "order_by",
+      "subquery",
+      "sum",
+      "where"
+    ],
+    "notes": null
+  }
+]
