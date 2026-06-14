@@ -601,20 +601,32 @@ def check_execution_match(
     exp_rows, exp_cols = _coerce_rows(expected_result)
 
     if required and gen_cols and exp_cols:
-        missing_gen = [
-            c
-            for c in required
-            if c.lower() not in [g.lower() for g in gen_cols]
-        ]
-        missing_exp = [
-            c
-            for c in required
-            if c.lower() not in [g.lower() for g in exp_cols]
-        ]
-        if missing_gen or missing_exp:
+        gen_lower = [g.lower() for g in gen_cols]
+        exp_lower = [g.lower() for g in exp_cols]
+        # required_columns derive from the gold's own output, so the gold
+        # must contain them all by name.
+        if any(c.lower() not in exp_lower for c in required):
             return False
-        _, gen_rows = _project_columns(gen_cols, gen_rows, required)
-        _, exp_rows = _project_columns(exp_cols, exp_rows, required)
+        exp_rows = [
+            tuple(r[exp_lower.index(c.lower())] for c in required)
+            for r in exp_rows
+        ]
+        if all(c.lower() in gen_lower for c in required):
+            # Present by name in the generated result: project by name
+            # (tolerates extra / reordered columns).
+            gen_rows = [
+                tuple(r[gen_lower.index(c.lower())] for c in required)
+                for r in gen_rows
+            ]
+        else:
+            # Alias divergence: the generated query computed the right
+            # columns but renamed an aggregate (``SUM(x) AS total`` vs
+            # ``AS soma``). Fall back to the gold's ordinal positions — the
+            # generated query selects the same expressions in the same order.
+            idx = [exp_lower.index(c.lower()) for c in required]
+            if any(i >= len(gen_cols) for i in idx):
+                return False
+            gen_rows = [tuple(r[i] for i in idx) for r in gen_rows]
         gold_cols = required
     elif (
         gen_cols and exp_cols and gen_rows is not None and exp_rows is not None

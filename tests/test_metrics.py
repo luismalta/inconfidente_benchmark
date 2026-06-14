@@ -254,7 +254,10 @@ class TestExecutionMatchAnswerSpec:
             is True
         )
 
-    def test_required_columns_missing_fails(self):
+    def test_required_columns_alias_divergence_passes(self):
+        # Gold alias pinned in required_columns, but the generated query
+        # computed the right column under a different name. Same value at
+        # the same position -> match (the alias is arbitrary).
         gen = (["other"], [(1,)])
         gold = (["valor"], [(1,)])
         assert (
@@ -262,6 +265,32 @@ class TestExecutionMatchAnswerSpec:
                 gen,
                 gold,
                 answer_spec={"required_columns": ["valor"]},
+            )
+            is True
+        )
+
+    def test_required_columns_wrong_value_fails(self):
+        # Alias divergence but the value is wrong -> still fails.
+        gen = (["other"], [(2,)])
+        gold = (["valor"], [(1,)])
+        assert (
+            check_execution_match(
+                gen,
+                gold,
+                answer_spec={"required_columns": ["valor"]},
+            )
+            is False
+        )
+
+    def test_required_columns_under_selection_fails(self):
+        # Generated result has fewer columns than required -> fails.
+        gen = (["a"], [(1,)])
+        gold = (["municipio", "valor"], [("X", 1)])
+        assert (
+            check_execution_match(
+                gen,
+                gold,
+                answer_spec={"required_columns": ["municipio", "valor"]},
             )
             is False
         )
