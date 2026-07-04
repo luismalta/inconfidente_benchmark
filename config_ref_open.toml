@@ -1,0 +1,33 @@
+# REF-open (Fase 1): teto open-source da RQ comparativa.
+# Qwen3-30B-A3B (MoE) + Din + contexto COMPLETO (DDL + domínio), no TESTE 240
+# congelado — mesmo dataset da escada S0–S4. Temp 0. Único arm.
+[benchmark]
+dataset = "data/benchmark_transparencia_v2.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = true
+gpu = ""
+
+[models]
+list = ["qwen/qwen3-coder-30b"]
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "REF-open"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+context_mode = "full"

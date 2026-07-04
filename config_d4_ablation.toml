@@ -1,0 +1,59 @@
+# D4 — ablação de estágios sobre o S2full (não-treinado, Din + full), teste 240.
+# Serve via LM Studio (qwen/qwen3-14b, provider anthropic), context 16384. Um run, 4 arms via flags do DinAblation. A0_full deve
+# reproduzir o S2full (~58.8) — baseline pareado; as ablações medem cada estágio.
+[benchmark]
+dataset = "data/benchmark_transparencia_v2.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = true
+gpu = ""
+
+[models]
+list = ["qwen/qwen3-14b"]
+
+[agents]
+list = ["DinAblation"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "A0_full"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+context_mode = "full"
+
+[[agent_params]]
+label = "A1_noclass"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+context_mode = "full"
+ablate_classification = true
+
+[[agent_params]]
+label = "A2_noselfcorr"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+context_mode = "full"
+ablate_self_correction = true
+
+[[agent_params]]
+label = "A3_noerrcorr"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+context_mode = "full"
+ablate_error_correction = true

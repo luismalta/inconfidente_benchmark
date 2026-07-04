@@ -1,0 +1,35 @@
+# Avaliação do braço S3-FULL (Fase 1) no TESTE 240, context_mode=full.
+# Espelha config_eval_enxuto.toml, mudando só: dataset (teste v2, não dev) e
+# context_mode="full" (DDL + DOMAIN_CONTEXT) — paridade com o treino do S3-full
+# e com o S2full. models/agents sobrescritos pela CLI do eval_checkpoint.sh
+# (--models <ckpt> --agents DinFinetuned). Use com EVAL_CONFIG + SPLIT=test.
+[benchmark]
+dataset = "data/benchmark_transparencia_v2.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = true
+gpu = ""
+
+[models]
+list = ["qwen3-14b-s3-full"]
+
+[agents]
+list = ["DinFinetuned"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "default"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+context_mode = "full"

@@ -1,0 +1,35 @@
+# Config de avaliação dos arms de FT enxutos (Fase 1) no DEV, temp 0.
+# Diferença vs config_temp0.toml: agent_params com context_mode="enxuto" — o
+# agente injeta só DOMAIN_CONTEXT (sem DDL), idêntico ao treino do S3/S4
+# (paridade T3). Usado pelo eval_checkpoint.sh. models/agents são sobrescritos
+# pela CLI (--models <ckpt>@q4_k_m --agents DinFinetuned).
+[benchmark]
+dataset = "data/benchmark_transparencia_dev.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = true
+gpu = ""
+
+[models]
+list = ["qwen3-14b-s3-enxuto@q4_k_m"]
+
+[agents]
+list = ["DinFinetuned"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "default"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+context_mode = "enxuto"

@@ -1,0 +1,45 @@
+# REF-comm (Fase 1): teto COMERCIAL da RQ. Claude via API REAL da Anthropic
+# (não LM Studio). Din + contexto full, teste 240. Mesmo harness/agente do
+# S2full/REF-open (comparação pareada), só muda o modelo.
+#
+# >>> DECISÕES (knobs) <<<
+#   [models].list : "claude-sonnet-4-6" (teto barato) OU "claude-opus-4-8" (teto forte)
+#   thinking      : COMENTADO = off (custo previsível). Descomente p/ ligar
+#                   (adaptive) — tokens de thinking contam como OUTPUT (custo!).
+#   temperature   : 0.0 vale p/ Sonnet. Para Opus 4.8 o agente IGNORA temperature/
+#                   top_p/top_k automaticamente (a API os rejeita com 400).
+#
+# PRÉ-REQUISITOS antes de rodar:
+#   - export ANTHROPIC_API_KEY=... (o agente lê do ambiente quando real_api=true)
+#   - SMOKE primeiro: `... run --config config_ref_comm.toml --max-cases 2`
+#     valida auth + parsing + usage ANTES do run completo (custo real).
+[benchmark]
+dataset = "data/benchmark_transparencia_v2.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = false          # API real da Anthropic; nada a carregar localmente
+unload_before_load = false
+
+[models]
+list = ["claude-opus-4-8"]        # decisão: Opus 4.8 (teto forte). thinking OFF, K=1 calibração.
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "REF-comm"
+provider = "anthropic"
+real_api = true
+context_mode = "full"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+# thinking = { type = "adaptive" }   # <<< descomente p/ ligar (custo de output!)

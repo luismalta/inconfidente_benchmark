@@ -1,0 +1,54 @@
+# Baselines NÃO-treinados da escada (Fase 1) no TESTE 240, base M* = qwen3-14b,
+# agente Din (tool-calling). Um run, 3 arms via 3 param-sets (context_mode):
+#   S1     = Din + DDL só          (isola o pipeline; S1-S0)
+#   S2full = Din + DDL + domínio   (S2full-S1 = efeito do domínio)
+#   S2enx  = Din + domínio só      (baseline pareado dos FT)
+# Temp 0. NÃO confundir com o dev (este é o teste congelado).
+[benchmark]
+dataset = "data/benchmark_transparencia_v2.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = true
+gpu = ""
+
+[models]
+list = ["qwen/qwen3-14b"]
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "S1_ddl"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+context_mode = "ddl_only"
+
+[[agent_params]]
+label = "S2full"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+context_mode = "full"
+
+[[agent_params]]
+label = "S2enx"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
+context_mode = "enxuto"

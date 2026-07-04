@@ -1,0 +1,40 @@
+# Config de desempate da Fase 0a: todos os modelos a temp 0 (greedy,
+# determinístico, comparável). Sem [[model_agent_params]] → tudo usa o default.
+[benchmark]
+dataset = "data/benchmark_transparencia_dev.json"
+results_dir = "results"
+max_cases = 0
+
+[lmstudio]
+enabled = true
+context_length = 16384
+unload_before_load = true
+gpu = ""
+
+[lmstudio.context_overrides]
+"google/gemma-4-e2b" = 8192
+
+[models]
+list = [
+    "qwen/qwen2.5-coder-14b",
+    "qwen/qwen3-14b",
+    "mistralai/ministral-3-14b-reasoning",
+    "google/gemma-4-e2b",
+    "openai/gpt-oss-20b",
+]
+
+[agents]
+list = ["Din"]
+
+[reporting]
+save_json = true
+print_summary = true
+save_log = true
+
+[[agent_params]]
+label = "default"
+provider = "anthropic"
+temperature = 0.0
+top_p = 0.9
+top_k = 30
+max_tokens = 8192
