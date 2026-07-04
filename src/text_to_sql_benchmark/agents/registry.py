@@ -10,9 +10,17 @@ import logging
 logger = logging.getLogger(__name__)
 
 _AGENT_MAP = {
+    "Raw": (
+        "inconfidente_agent.agents.raw_agent",
+        "Raw",
+    ),
     "Din": (
         "inconfidente_agent.agents.din_agent",
         "Din",
+    ),
+    "DinAblation": (
+        "inconfidente_agent.agents.din_ablation",
+        "DinAblation",
     ),
     "DinFinetuned": (
         "inconfidente_agent.agents.din_finetuned_agent",
