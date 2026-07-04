@@ -1,89 +1,96 @@
 # Text-to-SQL Benchmark
 
-![Python](https://img.shields.io/badge/python-3.12-blue)
+![Python](https://img.shields.io/badge/python-3.12.3-blue)
 
-A standalone evaluation framework for benchmarking Text-to-SQL agents against a curated dataset of natural-language questions over a municipal public-finance database. The benchmark measures agent quality using two standard metrics -- Exact Match (EM) and Execution Accuracy (EX) -- and supports evaluating multiple model/agent combinations in a single run.
+A standalone evaluation framework for benchmarking **Text-to-SQL agents**
+against a curated dataset of natural-language questions over a Brazilian
+municipal public-finance database. It measures agent quality with two standard
+metrics — **Exact Match (EM)** and **Execution Accuracy (EX)** — and evaluates
+any combination of models, agents, and agent parameter sets in a single run.
+
+The agents themselves live in the
+[`inconfidente_agent`](../inconfidente_agent) package, linked here as an
+editable dependency.
 
 ## Features
 
-- **SPIDER-aligned Exact Match (EM):** Compares generated and gold SQL at the clause level (SELECT, WHERE, GROUP BY as sets; ORDER BY as a tuple) so that logically equivalent queries with reordered clauses are treated as equal.
-- **Execution Accuracy (EX):** Executes both generated and gold SQL against the real database and compares result sets. Order-sensitive when the gold query contains ORDER BY.
-- **Multi-agent, multi-model:** Configure any combination of agent implementations and LLM models in a single benchmark run.
-- **Difficulty stratification:** Questions are classified as Easy, Medium (Non-Nested), or Advanced (Nested), following the DIN-SQL routing scheme. Metrics are reported per difficulty level.
-- **Pydantic-validated dataset:** The benchmark dataset is loaded and validated against a strict schema before execution.
-- **JSON result export:** Full per-question results and aggregated metrics are persisted to timestamped JSON files for later analysis.
-- **CLI interface:** A single `text-to-sql-bench` command with `run` and `view` subcommands.
+- **Exact Match (EM):** Clause-level comparison of generated vs. gold SQL via
+  `sqlglot` (SELECT / WHERE / GROUP BY as sets, ORDER BY as a tuple, FROM as a
+  set of table names), so logically equivalent queries with reordered clauses
+  are treated as equal.
+- **Execution Accuracy (EX):** Executes both queries against the real database
+  and compares result sets — order-insensitive unless the gold query has an
+  `ORDER BY`.
+- **Multi-model, multi-agent, multi-params:** Evaluate the full
+  model × agent × parameter-set × question grid in one run.
+- **Difficulty stratification:** Questions are Easy / Medium (Non-Nested) /
+  Advanced (Nested), following the DIN-SQL routing scheme; metrics are reported
+  per level.
+- **LM Studio integration:** Optionally loads each model into LM Studio with a
+  configured context length (via the `lms` CLI) before running its cases.
+- **Pydantic-validated datasets** and **timestamped JSON result exports** for
+  later analysis.
+- **Rich CLI:** `run`, `view`, `analyze`, `errors`, and `merge` subcommands.
 
-## Project Structure
+## Agents
+
+Agent names in `config.toml` are resolved by `agents/registry.py` to classes in
+the `inconfidente_agent` package:
+
+| Name           | Description                                                        |
+|----------------|-------------------------------------------------------------------|
+| `Raw`          | Single-call baseline (question + schema → SQL, no pipeline).       |
+| `Din`          | Full DIN-SQL pipeline (schema linking → routing → self-correction → error correction). |
+| `DinAblation`  | `Din` with individual stages toggled off (stage-contribution study).|
+| `DinFinetuned` | DIN pipeline tuned for a fine-tuned model's structured output.     |
+| `ReactAgent`   | ReAct tool-calling loop.                                           |
+
+## Project structure
 
 ```
 .
 ├── config.toml                          # Runtime benchmark configuration
 ├── example.env                          # Template for database credentials
-├── pyproject.toml                       # Project manifest (dependencies, scripts, tooling)
+├── pyproject.toml                       # Manifest (deps, scripts, tooling)
 ├── data/
-│   ├── benchmark_50_questions.json      # 50-question dataset
-│   └── benchmark_questions.json         # Extended question set
+│   ├── benchmark_transparencia_v2.json  # Main dataset (240 questions) — default
+│   ├── benchmark_transparencia_dev.json # Dev/selection split
+│   ├── benchmark_transparencia_v1.json  # Previous dataset version
+│   ├── candidates_v2_batch*.json        # Candidate pools used to build v2
+│   └── legacy/                           # Older datasets (kept for reference)
 ├── results/                             # Benchmark output (git-ignored)
 ├── src/text_to_sql_benchmark/
-│   ├── __init__.py
-│   ├── cli.py                           # CLI entry point (run / view)
+│   ├── cli.py                           # CLI entry point (run/view/analyze/errors/merge)
 │   ├── config.py                        # TOML + .env configuration loader
-│   ├── agents/
-│   │   └── registry.py                  # Agent name -> class resolver
-│   ├── dataset/
-│   │   ├── loader.py                    # JSON dataset loader
-│   │   └── schema.py                    # Pydantic validation models
-│   ├── db/
-│   │   └── connection.py                # PostgreSQL connection wrapper
+│   ├── agents/registry.py               # Agent name → class resolver
+│   ├── dataset/                         # JSON loader + Pydantic schema
+│   ├── db/connection.py                 # PostgreSQL connection wrapper
 │   ├── evaluation/
-│   │   ├── metrics.py                   # EM and EX metric implementations
+│   │   ├── metrics.py                   # EM and EX implementations
 │   │   ├── result.py                    # EvaluationResult dataclass
 │   │   └── runner.py                    # Benchmark orchestrator
-│   └── reporting/
-│       ├── console.py                   # Terminal summary printer
-│       └── json_export.py              # JSON result serializer
-└── tests/
-    ├── conftest.py                      # Shared pytest fixtures
-    ├── test_config.py
-    ├── test_dataset.py
-    ├── test_metrics.py
-    └── test_runner.py
+│   └── reporting/                       # Console tables + JSON export + analysis
+└── tests/                               # pytest suite
 ```
 
 ## Prerequisites
 
 - **Python 3.12.3** (exact version required)
-- **uv** package manager ([install instructions](https://docs.astral.sh/uv/getting-started/installation/))
-- **PostgreSQL** database with the `inconfidente_llm` schema loaded
-- **inconfidente_agent** package available locally at `../inconfidente_agent` (provides the agent implementations: `Din`, `DinKnowledge`, `ReactAgent`)
+- **uv** package manager ([install](https://docs.astral.sh/uv/getting-started/installation/))
+- **PostgreSQL** with the `inconfidente_llm` schema loaded (see
+  [`inconfidente-ingest-data`](../inconfidente-ingest-data))
+- The **`inconfidente_agent`** package at `../inconfidente_agent` (linked
+  automatically by `uv sync` as an editable dependency)
+- *(optional)* **LM Studio** with the `lms` CLI, if `[lmstudio].enabled = true`
 
 ## Installation
 
-1. Clone the repository:
-
 ```bash
-git clone <repository-url>
-cd inconfidente_benchmark
+uv sync                 # creates the venv, installs deps + editable inconfidente_agent
+cp example.env .env     # then edit with your DB credentials
 ```
 
-2. Install dependencies with uv:
-
-```bash
-uv sync
-```
-
-This will create a virtual environment, install all runtime and dev dependencies, and link the local `inconfidente_agent` package as an editable dependency.
-
-3. Set up environment variables by copying the template and filling in your database credentials:
-
-```bash
-cp example.env .env
-```
-
-Edit `.env` with your PostgreSQL connection details:
-
-```
+```dotenv
 DB_USER="postgres"
 DB_PASSWORD="postgres"
 DB_HOST="localhost"
@@ -93,40 +100,50 @@ DB_NAME="inconfidente_llm"
 
 ## Configuration
 
-Runtime settings are controlled via `config.toml`:
+Runtime settings live in `config.toml`. CLI flags override it.
 
 ```toml
 [benchmark]
-dataset = "data/benchmark_questions.json"
+dataset = "data/benchmark_transparencia_v2.json"
 results_dir = "results"
-max_cases = 0   # 0 means run all questions
+max_cases = 0                 # 0 = run all questions
+
+[lmstudio]
+enabled = true
+context_length = 16384        # n_ctx applied to every model at load time
+unload_before_load = true     # free VRAM before loading the next model
 
 [models]
-list = [
-    "qwen3:14b",
-]
+list = ["qwen/qwen3-14b"]
 
 [agents]
-list = [
-    "Din",
-    "DinKnowledge",
-    "ReactAgent",
-]
+list = ["Din"]
 
 [reporting]
 save_json = true
 print_summary = true
+
+# Optional: parameter sets swept per agent (each entry needs a `label`)
+[[agent_params]]
+label = "full"
+context_mode = "full"
+
+# Optional: per-model overrides, matched to an agent_params entry by `label`
+[[model_agent_params]]
 ```
 
-| Section       | Key            | Description                                         |
-|---------------|----------------|-----------------------------------------------------|
-| `benchmark`   | `dataset`      | Path to the benchmark questions JSON file           |
-| `benchmark`   | `results_dir`  | Directory for output files                          |
-| `benchmark`   | `max_cases`    | Limit questions per model/agent combo (0 = all)     |
-| `models`      | `list`         | LLM model identifiers to evaluate                   |
-| `agents`      | `list`         | Agent class names to evaluate                        |
-| `reporting`   | `save_json`    | Whether to persist results to JSON                   |
-| `reporting`   | `print_summary`| Whether to print a summary table to the terminal     |
+| Section            | Key              | Description                                               |
+|--------------------|------------------|-----------------------------------------------------------|
+| `benchmark`        | `dataset`        | Path to the benchmark questions JSON                       |
+| `benchmark`        | `results_dir`    | Output directory                                          |
+| `benchmark`        | `max_cases`      | Limit questions per combo (0 = all)                       |
+| `lmstudio`         | `enabled`        | Load models into LM Studio before running their cases     |
+| `lmstudio`         | `context_length` | `n_ctx` applied at load time                              |
+| `models`           | `list`           | Model identifiers to evaluate                             |
+| `agents`           | `list`           | Agent names (see the table above)                         |
+| `[[agent_params]]` | *(array)*        | Parameter sets swept per agent, each keyed by `label`     |
+| `[[model_agent_params]]` | *(array)*  | Per-model overrides of a param set, matched by `label`    |
+| `reporting`        | `save_json` / `print_summary` | Persist JSON / print the summary table       |
 
 ## Usage
 
@@ -134,48 +151,41 @@ print_summary = true
 
 ```bash
 uv run text-to-sql-bench run
+uv run text-to-sql-bench run --max-cases 10
+uv run text-to-sql-bench run --models "qwen3:14b" --agents "Din,ReactAgent"
+uv run text-to-sql-bench run --dataset data/benchmark_transparencia_dev.json
+uv run text-to-sql-bench run --config config_ref_open.toml
+uv run text-to-sql-bench -v run                 # debug logging
 ```
 
-With custom options:
+Each run writes a timestamped directory:
+
+```
+results/<YYYYMMDD_HHMMSS>/
+├── results.json        # full per-question results + aggregated metrics
+├── benchmark.log       # run log
+└── analysis/           # plots/tables (when analysis is produced)
+```
+
+### Inspect and analyze results
 
 ```bash
-# Use a specific config file and limit to 10 questions
-uv run text-to-sql-bench run --config config.toml --max-cases 10
-
-# Override models and agents from the command line
-uv run text-to-sql-bench run --models "qwen3:14b,llama3:8b" --agents "Din,ReactAgent"
-
-# Use a different dataset
-uv run text-to-sql-bench run --dataset data/benchmark_50_questions.json
-
-# Enable debug logging
-uv run text-to-sql-bench -v run
+uv run text-to-sql-bench view    results/<timestamp>/results.json   # summary tables
+uv run text-to-sql-bench analyze results/<timestamp>/results.json   # analysis report + plots
+uv run text-to-sql-bench errors  results/<timestamp>/results.json   # error breakdown
+uv run text-to-sql-bench merge   ...                                # merge multiple run files
 ```
 
-Results are saved to the `results/` directory as timestamped JSON files (e.g., `benchmark_results_20260225_214434.json`).
+## Dataset format
 
-### View previous results
-
-```bash
-uv run text-to-sql-bench view results/benchmark_results_20260225_214434.json
-```
-
-This prints a formatted summary including overall EM/EX scores, breakdowns by difficulty level, by model, by agent, and by model+agent combination.
-
-## Dataset Format
-
-Benchmark datasets are JSON files validated by Pydantic. The expected structure:
+Datasets are JSON validated by the Pydantic schemas in `dataset/schema.py`:
 
 ```json
 {
   "benchmark_metadata": {
-    "name": "Inconfidente DIN-SQL Aligned Benchmark",
-    "version": "1.0",
-    "total_questions": 50,
-    "distribution": { "easy (E)": 17, "non_nested (M)": 17, "nested (A)": 16 },
+    "name": "...", "version": "2.0", "total_questions": 240,
     "database": "inconfidente",
-    "tables": ["receita", "detalhes_despesa", "item_despesa", "fatura_despesa"],
-    "description": "..."
+    "tables": ["receita", "detalhes_despesa", "item_despesa", "fatura_despesa"]
   },
   "benchmark_questions": [
     {
@@ -190,62 +200,49 @@ Benchmark datasets are JSON files validated by Pydantic. The expected structure:
 }
 ```
 
-Each question has a difficulty level that maps to the DIN-SQL routing classification:
+Difficulty maps to the DIN-SQL routing classification:
 
-| Level      | DIN-SQL Route | Characteristics                                          |
-|------------|---------------|----------------------------------------------------------|
-| Easy       | E             | Single table, no JOINs, no subqueries                    |
-| Medium     | M (Non-Nested)| JOINs between 2+ tables, no subqueries/CTEs/window functions |
-| Advanced   | A (Nested)    | Subqueries, CTEs, window functions, or set operations    |
+| Level    | DIN-SQL Route  | Characteristics                                            |
+|----------|----------------|------------------------------------------------------------|
+| Easy     | E              | Single table, no JOINs, no subqueries                      |
+| Medium   | M (Non-Nested) | JOINs across 2+ tables, no subqueries / CTEs / windows     |
+| Advanced | A (Nested)     | Subqueries, CTEs, window functions, or set operations      |
 
-## Evaluation Metrics
+## Evaluation metrics
 
 ### Exact Match (EM)
 
-Compares the SQL structure of the generated query against the gold query at the clause level using sqlglot parsing:
+Parses both queries with `sqlglot` and compares clauses:
 
-- **SELECT** and **GROUP BY** clauses are compared as unordered sets.
-- **WHERE** conditions are split on AND and compared as an unordered set.
-- **FROM** tables (including JOINs) are compared as an unordered set.
-- **ORDER BY** is compared as an ordered tuple.
-- **HAVING** and **LIMIT** are compared as strings.
+- **SELECT** and **GROUP BY** → unordered sets
+- **WHERE** conditions (split on `AND`) → unordered set
+- **FROM** tables (including JOINs) → set of table names
+- **ORDER BY** → ordered tuple
+- **HAVING** / **LIMIT** → string comparison
 
-This means two queries that differ only in column ordering or WHERE-condition ordering are considered equivalent. If parsing fails, a normalized string comparison is used as a fallback.
+Two queries differing only in clause/column ordering are equal. If parsing
+fails, a normalized string comparison is used as a fallback.
 
 ### Execution Accuracy (EX)
 
-Both the generated and gold SQL are executed against the real PostgreSQL database. The resulting row sets are compared:
+Executes both queries against PostgreSQL and compares the result sets:
 
-- **Without ORDER BY:** Results are sorted before comparison (order-insensitive).
-- **With ORDER BY:** Results are compared in their returned order (order-sensitive).
+- **Without `ORDER BY`:** sorted before comparison (order-insensitive).
+- **With `ORDER BY`:** compared in returned order (order-sensitive).
 
-Decimal values are converted to floats for consistent comparison.
+Tolerant to projection artifacts and column aliasing; `Decimal` values are
+compared as floats.
 
 ## Testing
 
 ```bash
 uv run pytest
+uv run pytest tests/test_metrics.py     # single file
 ```
-
-To run with verbose output:
-
-```bash
-uv run pytest -v
-```
-
-The test suite covers SQL normalization, exact match logic, execution match logic, dataset loading, configuration parsing, and the benchmark runner.
 
 ## Development
 
-### Linting and formatting
-
-The project uses Ruff with a line length of 79 characters:
-
 ```bash
-uv run ruff check src/ tests/
+uv run ruff check src/ tests/           # line length: 79
 uv run ruff format src/ tests/
 ```
-
-## License
-
-No license file was found. Consider adding a `LICENSE` file to define how others may use this project.
